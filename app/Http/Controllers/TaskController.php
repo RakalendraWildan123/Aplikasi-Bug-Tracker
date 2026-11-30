@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
@@ -129,6 +130,8 @@ class TaskController extends Controller
             'target_date' => ['nullable', 'date'],
             'blocker_notes' => ['nullable', 'string'],
             'source_bug_id' => ['nullable', 'exists:bugs,id'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
             'title.max' => 'Judul tugas tidak boleh melebihi 255 karakter.',
@@ -142,7 +145,17 @@ class TaskController extends Controller
             'status.in' => 'Status tugas yang dipilih tidak valid.',
             'start_date.date' => 'Format tanggal mulai tidak valid.',
             'target_date.date' => 'Format target deadline tidak valid.',
+            'attachment.file' => 'Lampiran harus berupa file yang valid.',
+            'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $validated['attachment_path'] = $file->store('attachments/tasks', 'public');
+            $validated['attachment_name'] = $file->getClientOriginalName();
+        }
+        unset($validated['attachment'], $validated['hapus_attachment']);
 
         $user = $request->user() ?? Auth::user();
         $validated['created_by'] = $user?->id ?? Auth::id();
@@ -205,6 +218,8 @@ class TaskController extends Controller
             'target_date' => ['nullable', 'date'],
             'blocker_notes' => ['nullable', 'string'],
             'source_bug_id' => ['nullable', 'exists:bugs,id'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
             'title.max' => 'Judul tugas tidak boleh melebihi 255 karakter.',
@@ -218,7 +233,25 @@ class TaskController extends Controller
             'status.in' => 'Status tugas yang dipilih tidak valid.',
             'start_date.date' => 'Format tanggal mulai tidak valid.',
             'target_date.date' => 'Format target deadline tidak valid.',
+            'attachment.file' => 'Lampiran harus berupa file yang valid.',
+            'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
+
+        $oldAttachment = $task->attachment_path;
+        $shouldDeleteOld = false;
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $validated['attachment_path'] = $file->store('attachments/tasks', 'public');
+            $validated['attachment_name'] = $file->getClientOriginalName();
+            $shouldDeleteOld = $oldAttachment !== null && $oldAttachment !== $validated['attachment_path'];
+        } elseif ($request->boolean('hapus_attachment')) {
+            $validated['attachment_path'] = null;
+            $validated['attachment_name'] = null;
+            $shouldDeleteOld = $oldAttachment !== null;
+        }
+        unset($validated['attachment'], $validated['hapus_attachment']);
 
         if (! $request->has('assigned_to') || (! $request->user()?->isAdmin() && is_null($request->input('assigned_to')))) {
             unset($validated['assigned_to']);
@@ -231,6 +264,10 @@ class TaskController extends Controller
         }
 
         $task->update($validated);
+
+        if ($shouldDeleteOld && $oldAttachment) {
+            Storage::disk('public')->delete($oldAttachment);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -264,7 +301,12 @@ class TaskController extends Controller
             return redirect()->route('tasks.index')->with('error_message', $errorMessage);
         }
 
+        $oldAttachment = $task->attachment_path;
         $task->delete();
+
+        if ($oldAttachment) {
+            Storage::disk('public')->delete($oldAttachment);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

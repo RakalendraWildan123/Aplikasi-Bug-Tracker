@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
 class Task extends Model
@@ -53,8 +54,17 @@ class Task extends Model
         'target_date',
         'completed_at',
         'blocker_notes',
+        'attachment_path',
+        'attachment_name',
         'handover_logs',
         'pending_handover',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    protected $appends = [
+        'attachment_url',
     ];
 
     /**
@@ -161,6 +171,11 @@ class Task extends Model
     public function repoHistories(): HasMany
     {
         return $this->hasMany(RepoHistory::class, 'task_id');
+    }
+
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        return $this->attachment_path ? Storage::disk('public')->url($this->attachment_path) : null;
     }
 
 

@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class BugController extends Controller
@@ -95,12 +96,23 @@ class BugController extends Controller
             'status' => ['required', 'string', Rule::in(Bug::STATUSES)],
             'root_cause' => ['nullable', 'string'],
             'solution_notes' => ['nullable', 'string'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
         ], [
             'title.required' => 'Judul bug wajib diisi.',
             'project_id.required' => 'Proyek wajib dipilih.',
             'severity.required' => 'Tingkat keparahan (severity) wajib dipilih.',
             'status.required' => 'Status bug wajib dipilih.',
+            'attachment.file' => 'Lampiran harus berupa file yang valid.',
+            'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $validated['attachment_path'] = $file->store('attachments/bugs', 'public');
+            $validated['attachment_name'] = $file->getClientOriginalName();
+        }
+        unset($validated['attachment']);
 
         $user = $request->user();
         $validated['created_by'] = $user->id;
@@ -165,12 +177,32 @@ class BugController extends Controller
             'status' => ['sometimes', 'required', 'string', Rule::in(Bug::STATUSES)],
             'root_cause' => ['nullable', 'string'],
             'solution_notes' => ['nullable', 'string'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
             'title.required' => 'Judul bug wajib diisi.',
             'project_id.required' => 'Proyek wajib dipilih.',
             'severity.required' => 'Tingkat keparahan (severity) wajib dipilih.',
             'status.required' => 'Status bug wajib dipilih.',
+            'attachment.file' => 'Lampiran harus berupa file yang valid.',
+            'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
+
+        $oldAttachment = $bug->attachment_path;
+        $shouldDeleteOld = false;
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $validated['attachment_path'] = $file->store('attachments/bugs', 'public');
+            $validated['attachment_name'] = $file->getClientOriginalName();
+            $shouldDeleteOld = $oldAttachment !== null && $oldAttachment !== $validated['attachment_path'];
+        } elseif ($request->boolean('hapus_attachment')) {
+            $validated['attachment_path'] = null;
+            $validated['attachment_name'] = null;
+            $shouldDeleteOld = $oldAttachment !== null;
+        }
+        unset($validated['attachment'], $validated['hapus_attachment']);
 
         if (! $request->has('assigned_to') || (! $request->user()?->isAdmin() && is_null($request->input('assigned_to')))) {
             unset($validated['assigned_to']);
@@ -185,6 +217,10 @@ class BugController extends Controller
         }
 
         $bug->update($validated);
+
+        if ($shouldDeleteOld && $oldAttachment) {
+            Storage::disk('public')->delete($oldAttachment);
+        }
 
 
 
@@ -203,7 +239,12 @@ class BugController extends Controller
     {
 
 
+        $oldAttachment = $bug->attachment_path;
         $bug->delete();
+
+        if ($oldAttachment) {
+            Storage::disk('public')->delete($oldAttachment);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

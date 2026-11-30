@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
 class Bug extends Model
@@ -42,9 +43,18 @@ class Bug extends Model
         'status',
         'root_cause',
         'solution_notes',
+        'attachment_path',
+        'attachment_name',
         'resolved_at',
         'handover_logs',
         'converted_task_id',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    protected $appends = [
+        'attachment_url',
     ];
 
     /**
@@ -83,6 +93,11 @@ class Bug extends Model
     public function convertedTask(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'converted_task_id');
+    }
+
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        return $this->attachment_path ? Storage::disk('public')->url($this->attachment_path) : null;
     }
 
     /**

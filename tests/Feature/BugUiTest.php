@@ -534,4 +534,43 @@ class BugUiTest extends TestCase
         $res->assertCreated();
         $res->assertJsonPath('bug.assigned_to', $dev->id);
     }
+
+    public function test_user_can_upload_update_and_delete_bug_attachment(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $dev = User::factory()->create();
+        $project = Project::factory()->create();
+
+        $file = \Illuminate\Http\UploadedFile::fake()->image('screenshot-error.png');
+
+        $res = $this->actingAs($dev)->post('/bugs', [
+            'project_id' => $project->id,
+            'title' => 'Bug Dengan Lampiran',
+            'severity' => 'high',
+            'status' => 'open',
+            'attachment' => $file,
+        ]);
+
+        $res->assertRedirect(route('bugs.index'));
+        $bug = Bug::where('title', 'Bug Dengan Lampiran')->firstOrFail();
+
+        $this->assertNotNull($bug->attachment_path);
+        $this->assertSame('screenshot-error.png', $bug->attachment_name);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($bug->attachment_path);
+
+        // Lampiran tampil di halaman /bugs
+        $this->actingAs($dev)->get('/bugs')
+            ->assertOk()
+            ->assertSee('screenshot-error.png');
+
+        // Hapus lampiran via update
+        $oldPath = $bug->attachment_path;
+        $this->actingAs($dev)->put("/bugs/{$bug->id}", [
+            'title' => 'Bug Dengan Lampiran',
+            'hapus_attachment' => '1',
+        ])->assertRedirect(route('bugs.index'));
+
+        $this->assertNull($bug->fresh()->attachment_path);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($oldPath);
+    }
 }

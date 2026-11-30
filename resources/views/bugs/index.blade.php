@@ -513,6 +513,8 @@
                                 'solution_notes' => $bug->solution_notes,
                                 'resolved_at' => $bug->resolved_at ? $bug->resolved_at->format('d M Y, H:i') : null,
                                 'created_at' => $bug->created_at ? $bug->created_at->format('d M Y, H:i') : '-',
+                                'attachment_url' => $bug->attachment_url,
+                                'attachment_name' => $bug->attachment_name,
                                 'handover_logs' => $bug->handover_logs ?? [],
                             ];
                         @endphp
@@ -610,8 +612,13 @@
                                         <span class="text-xs text-slate-400 italic">Belum Ditugaskan</span>
                                     @endif
                                 </div>
-                                <div class="text-[11px] text-slate-400">
-                                    {{ $bug->reported_by ?: '-' }} • {{ $bug->reported_date ? $bug->reported_date->format('d M Y') : '-' }}
+                                <div class="text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
+                                    <span>{{ $bug->reported_by ?: '-' }} • {{ $bug->reported_date ? $bug->reported_date->format('d M Y') : '-' }}</span>
+                                    @if ($bug->attachment_url)
+                                        <a href="{{ $bug->attachment_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline">
+                                            <span>📎 {{ Str::limit($bug->attachment_name ?: 'Lampiran', 20) }}</span>
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
 
@@ -826,6 +833,11 @@
                                         <div class="text-[11px] text-slate-400 mt-0.5">
                                             {{ $bug->reported_date ? $bug->reported_date->format('d M Y') : '-' }}
                                         </div>
+                                        @if ($bug->attachment_url)
+                                            <a href="{{ $bug->attachment_url }}" target="_blank" rel="noopener noreferrer" class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline" title="{{ $bug->attachment_name }}">
+                                                <span>📎 {{ Str::limit($bug->attachment_name ?: 'Lampiran', 18) }}</span>
+                                            </a>
+                                        @endif
                                     </td>
 
                                     {{-- 6. Ditugaskan Kepada --}}
@@ -970,7 +982,7 @@
             </div>
 
             {{-- Form Edit Detail Bug --}}
-            <form method="POST" id="form-detail-bug" class="flex-1 overflow-y-auto py-5 space-y-4 pr-1 text-sm">
+            <form method="POST" id="form-detail-bug" enctype="multipart/form-data" class="flex-1 overflow-y-auto py-5 space-y-4 pr-1 text-sm">
                 @csrf
                 @method('PUT')
 
@@ -1064,6 +1076,22 @@
                 <div>
                     <label for="detail-edit-description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Deskripsi Permasalahan</label>
                     <textarea id="detail-edit-description" name="description" rows="3" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900" placeholder="Detail langkah reproduksi bug..."></textarea>
+                </div>
+
+                {{-- Lampiran File Bug --}}
+                <div>
+                    <label for="detail-edit-attachment" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lampiran File</label>
+                    <div id="detail-attachment-current" class="hidden mb-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+                        <a id="detail-attachment-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline truncate">
+                            📎 <span id="detail-attachment-name"></span>
+                        </a>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-600 cursor-pointer">
+                            <input type="checkbox" id="detail-hapus-attachment" name="hapus_attachment" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                            <span>Hapus lampiran</span>
+                        </label>
+                    </div>
+                    <input type="file" id="detail-edit-attachment" name="attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                    <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
                 </div>
 
                 {{-- Riwayat Aktivitas & Handover (Timeline) --}}
@@ -1209,7 +1237,7 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ route('bugs.store') }}" id="form-create-bug" class="space-y-4">
+            <form method="POST" action="{{ route('bugs.store') }}" id="form-create-bug" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <div>
                     <label for="create-bug-title" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Judul Bug <span class="text-rose-500">*</span></label>
@@ -1302,6 +1330,12 @@
                 <div>
                     <label for="create-bug-root-cause" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Akar Masalah (Root Cause)</label>
                     <textarea id="create-bug-root-cause" name="root_cause" rows="2" placeholder="Catatan analisa penyebab bug jika telah ditemukan..." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900"></textarea>
+                </div>
+
+                <div>
+                    <label for="create-bug-attachment" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lampiran File (Opsional)</label>
+                    <input type="file" id="create-bug-attachment" name="attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                    <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
                 </div>
 
                 <div>
@@ -1448,6 +1482,23 @@
                 const detailAssignedSelect = document.getElementById('detail-edit-assigned-to');
                 if (detailAssignedSelect) detailAssignedSelect.value = data.assigned_to || '';
                 document.getElementById('detail-edit-description').value = data.description || '';
+
+                const detailAttachCurrent = document.getElementById('detail-attachment-current');
+                const detailAttachLink = document.getElementById('detail-attachment-link');
+                const detailAttachName = document.getElementById('detail-attachment-name');
+                const detailHapusAttach = document.getElementById('detail-hapus-attachment');
+                const detailEditAttach = document.getElementById('detail-edit-attachment');
+                if (detailHapusAttach) detailHapusAttach.checked = false;
+                if (detailEditAttach) detailEditAttach.value = '';
+                if (detailAttachCurrent && detailAttachLink && detailAttachName) {
+                    if (data.attachment_url) {
+                        detailAttachLink.href = data.attachment_url;
+                        detailAttachName.textContent = data.attachment_name || 'Lihat Lampiran';
+                        detailAttachCurrent.classList.remove('hidden');
+                    } else {
+                        detailAttachCurrent.classList.add('hidden');
+                    }
+                }
 
                 // Render Timeline Riwayat & Handover
                 const timelineContainer = document.getElementById('detail-timeline-container');

@@ -728,4 +728,38 @@ class TaskUiTest extends TestCase
 
         $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
     }
+
+    public function test_user_can_upload_update_and_delete_task_attachment(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $dev = User::factory()->create();
+        $project = Project::factory()->create();
+
+        $file = \Illuminate\Http\UploadedFile::fake()->create('spesifikasi-fitur.pdf', 200, 'application/pdf');
+
+        $res = $this->actingAs($dev)->post('/tasks', [
+            'project_id' => $project->id,
+            'title' => 'Tugas Dengan Lampiran',
+            'task_type' => 'feature',
+            'status' => 'todo',
+            'attachment' => $file,
+        ]);
+
+        $res->assertRedirect(route('tasks.index'));
+        $task = Task::where('title', 'Tugas Dengan Lampiran')->firstOrFail();
+
+        $this->assertNotNull($task->attachment_path);
+        $this->assertSame('spesifikasi-fitur.pdf', $task->attachment_name);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($task->attachment_path);
+
+        // Lampiran tampil di halaman /tasks
+        $this->actingAs($dev)->get('/tasks')
+            ->assertOk()
+            ->assertSee('spesifikasi-fitur.pdf');
+
+        // Hapus tugas ikut menghapus file lampiran dari storage
+        $oldPath = $task->attachment_path;
+        $this->actingAs($dev)->deleteJson("/tasks/{$task->id}")->assertOk();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($oldPath);
+    }
 }

@@ -628,6 +628,11 @@
                                             Deadline Hari Ini
                                         </span>
                                     @endif
+                                    @if ($task->attachment_url)
+                                        <a href="{{ $task->attachment_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline">
+                                            <span>📎 {{ \Illuminate\Support\Str::limit($task->attachment_name ?: 'Lampiran', 20) }}</span>
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
 
@@ -777,6 +782,8 @@
                                     data-blocker-notes="{{ $task->blocker_notes }}"
                                     data-assigned-to="{{ $task->assigned_to }}"
                                     data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
+                                    data-attachment-url="{{ $task->attachment_url ?? '' }}"
+                                    data-attachment-name="{{ $task->attachment_name ?? '' }}"
                                 >
                                     <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
@@ -845,6 +852,13 @@
                                             <div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                                                 <span>Kendala:</span>
                                                 <span class="truncate max-w-[200px]">{{ $task->blocker_notes }}</span>
+                                            </div>
+                                        @endif
+                                        @if ($task->attachment_url)
+                                            <div class="mt-1.5">
+                                                <a href="{{ $task->attachment_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition" title="{{ $task->attachment_name }}">
+                                                    <span>📎 {{ \Illuminate\Support\Str::limit($task->attachment_name ?: 'Lampiran', 28) }}</span>
+                                                </a>
                                             </div>
                                         @endif
                                     </td>
@@ -1078,6 +1092,8 @@
                                                 data-blocker-notes="{{ $task->blocker_notes }}"
                                                 data-assigned-to="{{ $task->assigned_to }}"
                                                 data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
+                                                data-attachment-url="{{ $task->attachment_url ?? '' }}"
+                                                data-attachment-name="{{ $task->attachment_name ?? '' }}"
                                             >
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
@@ -1365,6 +1381,30 @@
                         placeholder="Uraikan instruksi atau kriteria tugas secara ringkas..."
                         class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 transition focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 resize-none"
                     ></textarea>
+                </div>
+
+                {{-- 7. Lampiran File (Opsional) --}}
+                <div>
+                    <label for="input-task-attachment" class="block text-xs font-semibold text-slate-800 mb-1">
+                        Lampiran File (Opsional)
+                    </label>
+                    <div id="task-attachment-current" class="hidden mb-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+                        <a id="task-attachment-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline truncate">
+                            📎 <span id="task-attachment-name"></span>
+                        </a>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-600 cursor-pointer">
+                            <input type="checkbox" id="input-task-hapus-attachment" name="hapus_attachment" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                            <span>Hapus lampiran</span>
+                        </label>
+                    </div>
+                    <input
+                        id="input-task-attachment"
+                        name="attachment"
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
+                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer"
+                    >
+                    <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
                 </div>
 
                 {{-- Tombol Aksi Modal Form --}}
@@ -1730,6 +1770,11 @@
             const displayAssignedBadge = document.getElementById('display-task-assigned-badge');
             const blockerInput = document.getElementById('input-task-blocker');
             const descriptionInput = document.getElementById('input-task-description');
+            const attachmentInput = document.getElementById('input-task-attachment');
+            const attachmentCurrent = document.getElementById('task-attachment-current');
+            const attachmentLink = document.getElementById('task-attachment-link');
+            const attachmentNameEl = document.getElementById('task-attachment-name');
+            const hapusAttachmentCheckbox = document.getElementById('input-task-hapus-attachment');
 
             const formError = document.getElementById('task-form-error');
             const formErrorText = document.getElementById('task-form-error-text');
@@ -1753,6 +1798,9 @@
                 if (sourceBugContainer) sourceBugContainer.classList.remove('hidden');
                 if (sourceBugInput) sourceBugInput.value = '';
                 if (assignedToInput) assignedToInput.value = '';
+                if (attachmentInput) attachmentInput.value = '';
+                if (hapusAttachmentCheckbox) hapusAttachmentCheckbox.checked = false;
+                if (attachmentCurrent) attachmentCurrent.classList.add('hidden');
                 filterTaskModules();
                 if (displayAssignedName) {
                     displayAssignedName.textContent = isUserAdmin ? 'Belum Ditugaskan' : '{{ $user->name }} (Anda)';
@@ -1814,6 +1862,20 @@
                 }
                 blockerInput.value = blocker;
                 descriptionInput.value = desc;
+
+                const attachUrl = btnEdit.getAttribute('data-attachment-url') || '';
+                const attachName = btnEdit.getAttribute('data-attachment-name') || '';
+                if (attachmentInput) attachmentInput.value = '';
+                if (hapusAttachmentCheckbox) hapusAttachmentCheckbox.checked = false;
+                if (attachmentCurrent && attachmentLink && attachmentNameEl) {
+                    if (attachUrl) {
+                        attachmentLink.href = attachUrl;
+                        attachmentNameEl.textContent = attachName || 'Lihat Lampiran';
+                        attachmentCurrent.classList.remove('hidden');
+                    } else {
+                        attachmentCurrent.classList.add('hidden');
+                    }
+                }
 
                 modalTitle.textContent = 'Edit Data Tugas';
                 submitText.textContent = 'Simpan Perubahan';
@@ -1884,20 +1946,27 @@
                 const taskId = taskIdInput.value;
                 const isEditing = Boolean(taskId);
                 const url = isEditing ? `/tasks/${taskId}` : '{{ route("tasks.store") }}';
-                const method = isEditing ? 'PUT' : 'POST';
 
-                const payload = {
-                    title: titleInput.value.trim(),
-                    project_id: projectInput.value,
-                    module_id: moduleInput.value || null,
-                    task_type: typeInput.value,
-                    status: statusInput.value,
-                    target_date: targetDateInput.value || null,
-                    blocker_notes: blockerInput.value.trim() || null,
-                    source_bug_id: (!isEditing && sourceBugInput?.value) ? sourceBugInput.value : null,
-                    ...(assignedToInput ? { assigned_to: assignedToInput.value || null } : {}),
-                    description: descriptionInput.value.trim() || null,
-                };
+                const formData = new FormData();
+                if (isEditing) {
+                    formData.append('_method', 'PUT');
+                }
+                formData.append('title', titleInput.value.trim());
+                formData.append('project_id', projectInput.value);
+                if (moduleInput.value) formData.append('module_id', moduleInput.value);
+                formData.append('task_type', typeInput.value);
+                formData.append('status', statusInput.value);
+                if (targetDateInput.value) formData.append('target_date', targetDateInput.value);
+                if (blockerInput.value.trim()) formData.append('blocker_notes', blockerInput.value.trim());
+                if (!isEditing && sourceBugInput?.value) formData.append('source_bug_id', sourceBugInput.value);
+                if (assignedToInput) formData.append('assigned_to', assignedToInput.value || '');
+                if (descriptionInput.value.trim()) formData.append('description', descriptionInput.value.trim());
+                if (attachmentInput?.files?.length) {
+                    formData.append('attachment', attachmentInput.files[0]);
+                }
+                if (isEditing && hapusAttachmentCheckbox?.checked) {
+                    formData.append('hapus_attachment', '1');
+                }
 
                 btnSubmit.disabled = true;
                 submitText.textContent = isEditing ? 'Menyimpan...' : 'Menambahkan...';
@@ -1910,14 +1979,13 @@
                         || "{{ csrf_token() }}";
 
                     const response = await fetch(url, {
-                        method: method,
+                        method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
                             'X-CSRF-TOKEN': token,
                             'Accept': 'application/json',
                             'X-Requested-With': 'XMLHttpRequest'
                         },
-                        body: JSON.stringify(payload)
+                        body: formData
                     });
 
                     const data = await response.json();
