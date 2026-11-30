@@ -676,4 +676,31 @@ class TaskUiTest extends TestCase
             ->assertOk()
             ->assertSee('Dirilis');
     }
+
+    public function test_admin_can_choose_assignee_on_tasks_page_while_developer_cannot(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Kepala IT']);
+        $dev = User::factory()->create(['name' => 'Developer Target']);
+        $project = Project::factory()->create();
+
+        $this->actingAs($admin)->get('/tasks')
+            ->assertOk()
+            ->assertSee('id="input-task-assigned-to"', false)
+            ->assertSee('Developer Target');
+
+        $this->actingAs($dev)->get('/tasks')
+            ->assertOk()
+            ->assertDontSee('id="input-task-assigned-to"', false);
+
+        $res = $this->actingAs($admin)->postJson('/tasks', [
+            'project_id' => $project->id,
+            'assigned_to' => $dev->id,
+            'title' => 'Tugas Ditunjuk Admin ke Dev',
+            'task_type' => 'feature',
+            'status' => 'todo',
+        ]);
+
+        $res->assertCreated();
+        $res->assertJsonPath('task.assigned_to', $dev->id);
+    }
 }

@@ -170,7 +170,7 @@ class BugController extends Controller
             'status.required' => 'Status bug wajib dipilih.',
         ]);
 
-        if (! $request->has('assigned_to') || is_null($request->input('assigned_to'))) {
+        if (! $request->has('assigned_to') || (! $request->user()?->isAdmin() && is_null($request->input('assigned_to')))) {
             unset($validated['assigned_to']);
         }
 

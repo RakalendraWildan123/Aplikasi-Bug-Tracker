@@ -220,7 +220,7 @@ class TaskController extends Controller
             'target_date.date' => 'Format target deadline tidak valid.',
         ]);
 
-        if (! $request->has('assigned_to') || is_null($request->input('assigned_to'))) {
+        if (! $request->has('assigned_to') || (! $request->user()?->isAdmin() && is_null($request->input('assigned_to')))) {
             unset($validated['assigned_to']);
         }
 

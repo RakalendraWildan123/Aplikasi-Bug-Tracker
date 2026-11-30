@@ -1311,21 +1311,31 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-800 mb-1">
+                        <label for="{{ $user->isAdmin() ? 'input-task-assigned-to' : '' }}" class="block text-xs font-semibold text-slate-800 mb-1">
                             Penanggung Jawab
                         </label>
-                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 {{ $user->isAdmin() ? 'text-amber-500' : 'text-indigo-600' }} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-                                </svg>
-                                <span id="display-task-assigned-name" class="font-semibold text-slate-900">{{ $user->isAdmin() ? 'Belum Ditugaskan' : $user->name }}</span>
-                                @if ($user->isAdmin())
-                                    <span class="text-xs text-slate-500 font-normal">(Terbuka)</span>
-                                @endif
+                        @if ($user->isAdmin())
+                            <select
+                                id="input-task-assigned-to"
+                                name="assigned_to"
+                                class="block w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 transition focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
+                            >
+                                <option value="">-- Belum Ditugaskan (Open) --</option>
+                                @foreach ($developers as $dev)
+                                    <option value="{{ $dev->id }}">{{ $dev->name }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                                    </svg>
+                                    <span id="display-task-assigned-name" class="font-semibold text-slate-900">{{ $user->name }}</span>
+                                </div>
+                                <span id="display-task-assigned-badge" class="hidden"></span>
                             </div>
-                            <span id="display-task-assigned-badge" class="{{ $user->isAdmin() ? '' : 'hidden' }} text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{{ $user->isAdmin() ? 'Open' : '' }}</span>
-                        </div>
+                        @endif
                     </div>
                 </div>
 
@@ -1715,6 +1725,7 @@
             const typeInput = document.getElementById('input-task-type');
             const statusInput = document.getElementById('input-task-status');
             const targetDateInput = document.getElementById('input-task-target-date');
+            const assignedToInput = document.getElementById('input-task-assigned-to');
             const displayAssignedName = document.getElementById('display-task-assigned-name');
             const displayAssignedBadge = document.getElementById('display-task-assigned-badge');
             const blockerInput = document.getElementById('input-task-blocker');
@@ -1741,6 +1752,7 @@
                 taskIdInput.value = '';
                 if (sourceBugContainer) sourceBugContainer.classList.remove('hidden');
                 if (sourceBugInput) sourceBugInput.value = '';
+                if (assignedToInput) assignedToInput.value = '';
                 filterTaskModules();
                 if (displayAssignedName) {
                     displayAssignedName.textContent = isUserAdmin ? 'Belum Ditugaskan' : '{{ $user->name }} (Anda)';
@@ -1789,6 +1801,7 @@
                 typeInput.value = type;
                 statusInput.value = status;
                 targetDateInput.value = targetDate;
+                if (assignedToInput) assignedToInput.value = assignedTo;
                 if (displayAssignedName) displayAssignedName.textContent = assigneeName;
                 if (displayAssignedBadge) {
                     if (!hasAssignee) {
@@ -1882,6 +1895,7 @@
                     target_date: targetDateInput.value || null,
                     blocker_notes: blockerInput.value.trim() || null,
                     source_bug_id: (!isEditing && sourceBugInput?.value) ? sourceBugInput.value : null,
+                    ...(assignedToInput ? { assigned_to: assignedToInput.value || null } : {}),
                     description: descriptionInput.value.trim() || null,
                 };
 

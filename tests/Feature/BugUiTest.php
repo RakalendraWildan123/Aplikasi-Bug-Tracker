@@ -506,4 +506,32 @@ class BugUiTest extends TestCase
         $this->actingAs($dev)->postJson("/bugs/{$bug->id}/convert-to-task")->assertCreated();
         $this->actingAs($dev)->postJson("/bugs/{$bug->id}/convert-to-task")->assertStatus(422);
     }
+
+    public function test_admin_can_choose_assignee_on_bugs_page_while_developer_cannot(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Kepala IT']);
+        $dev = User::factory()->create(['name' => 'Developer Target Bug']);
+        $project = Project::factory()->create();
+
+        $this->actingAs($admin)->get('/bugs')
+            ->assertOk()
+            ->assertSee('id="create-bug-assigned-to"', false)
+            ->assertSee('id="detail-edit-assigned-to"', false)
+            ->assertSee('Developer Target Bug');
+
+        $this->actingAs($dev)->get('/bugs')
+            ->assertOk()
+            ->assertDontSee('id="create-bug-assigned-to"', false);
+
+        $res = $this->actingAs($admin)->postJson('/bugs', [
+            'project_id' => $project->id,
+            'assigned_to' => $dev->id,
+            'title' => 'Bug Ditunjuk Admin ke Dev',
+            'severity' => 'high',
+            'status' => 'open',
+        ]);
+
+        $res->assertCreated();
+        $res->assertJsonPath('bug.assigned_to', $dev->id);
+    }
 }
