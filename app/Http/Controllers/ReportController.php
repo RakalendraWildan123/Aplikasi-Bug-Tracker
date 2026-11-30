@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\AppEvaluation;
 use App\Models\Bug;
-use App\Models\Developer;
 use App\Models\Project;
 use App\Models\RepoHistory;
 use App\Models\Task;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +27,7 @@ class ReportController extends Controller
         [$startDate, $endDate] = $this->resolveDateRange($preset, $customStart, $customEnd);
 
         $projects = Project::query()->orderBy('name')->get();
-        $developers = Developer::query()->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
 
         // Base queries
         $tasksQuery = Task::query()->with(['project', 'assignee']);

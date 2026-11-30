@@ -434,6 +434,7 @@
                             @forelse ($column['tasks'] as $task)
                                 @php
                                     $isAssignee = (int)$task->assigned_to === (int)$user->id;
+                                    $canMove = $isAssignee || $user->isAdmin();
                                     $todayWib = \Carbon\Carbon::now('Asia/Jakarta')->startOfDay();
                                     $targetDay = $task->target_date ? \Carbon\Carbon::parse($task->target_date)->startOfDay() : null;
                                     $isActiveDeadline = $targetDay && $task->status !== 'done';
@@ -441,15 +442,15 @@
                                     $isDueToday = $isActiveDeadline && $targetDay->equalTo($todayWib);
                                 @endphp
                                 <div
-                                    class="kanban-card bg-white border {{ $isOverdue ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200' }} border-l-4 {{ $statusBorderClasses[$task->status] ?? 'border-l-slate-400' }} rounded-xl p-4 shadow-2xs hover:shadow-sm hover:border-y-slate-300 hover:border-r-slate-300 transition-all select-none {{ $isAssignee ? 'cursor-grab active:cursor-grabbing' : 'cursor-default' }} relative"
-                                    draggable="{{ $isAssignee ? 'true' : 'false' }}"
+                                    class="kanban-card bg-white border {{ $isOverdue ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200' }} border-l-4 {{ $statusBorderClasses[$task->status] ?? 'border-l-slate-400' }} rounded-xl p-4 shadow-2xs hover:shadow-sm hover:border-y-slate-300 hover:border-r-slate-300 transition-all select-none {{ $canMove ? 'cursor-grab active:cursor-grabbing' : 'cursor-default' }} relative"
+                                    draggable="{{ $canMove ? 'true' : 'false' }}"
                                     id="card-task-{{ $task->id }}"
                                     data-task-id="{{ $task->id }}"
                                     data-current-status="{{ $task->status }}"
                                     data-project-id="{{ $task->project_id ?? '' }}"
                                     data-assigned-to="{{ $task->assigned_to ?? '' }}"
                                     data-target-date="{{ $task->target_date ? \Carbon\Carbon::parse($task->target_date)->format('Y-m-d') : '' }}"
-                                    data-can-move="{{ $isAssignee ? 'true' : 'false' }}"
+                                    data-can-move="{{ $canMove ? 'true' : 'false' }}"
                                 >
                                     {{-- Baris Atas: Badge Proyek & Modul, Tipe Tugas & TOMBOL EDIT KARTU --}}
                                     <div class="flex items-center justify-between gap-2 mb-2">

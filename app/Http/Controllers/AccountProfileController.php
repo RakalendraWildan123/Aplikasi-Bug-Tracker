@@ -93,15 +93,13 @@ class AccountProfileController extends Controller
             $userPayload['password'] = $validated['new_password'];
         }
 
-        if ($user->isDeveloper()) {
-            $avatarInput = trim((string) ($validated['avatar'] ?? ''));
-            $userPayload['avatar'] = $avatarInput !== ''
-                ? Str::upper(Str::substr($avatarInput, 0, 10))
-                : $this->generateInitials($validated['name']);
+        $avatarInput = trim((string) ($validated['avatar'] ?? ''));
+        $userPayload['avatar'] = $avatarInput !== ''
+            ? Str::upper(Str::substr($avatarInput, 0, 10))
+            : $this->generateInitials($validated['name']);
 
-            if (! empty($validated['avatar_bg'])) {
-                $userPayload['avatar_bg'] = $validated['avatar_bg'];
-            }
+        if (! empty($validated['avatar_bg'])) {
+            $userPayload['avatar_bg'] = $validated['avatar_bg'];
         }
 
         $user->update($userPayload);

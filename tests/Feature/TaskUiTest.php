@@ -703,4 +703,29 @@ class TaskUiTest extends TestCase
         $res->assertCreated();
         $res->assertJsonPath('task.assigned_to', $dev->id);
     }
+
+    public function test_admin_appears_in_assignee_dropdown_and_can_delete_any_task(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Kepala IT Admin']);
+        $dev = User::factory()->create(['name' => 'Developer Biasa']);
+        $project = Project::factory()->create();
+
+        $task = Task::factory()->create([
+            'project_id' => $project->id,
+            'assigned_to' => $dev->id,
+            'title' => 'Tugas Dev yang Dihapus Admin',
+        ]);
+
+        // Admin muncul di dropdown penanggung jawab
+        $this->actingAs($admin)->get('/tasks')
+            ->assertOk()
+            ->assertSee('Kepala IT Admin');
+
+        // Admin bisa menghapus tugas milik developer
+        $this->actingAs($admin)
+            ->deleteJson("/tasks/{$task->id}")
+            ->assertOk();
+
+        $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
+    }
 }

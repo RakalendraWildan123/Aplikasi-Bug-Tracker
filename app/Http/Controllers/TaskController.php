@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bug;
-use App\Models\Developer;
 use App\Models\Module;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -63,7 +63,7 @@ class TaskController extends Controller
 
         $projects = Project::query()->orderBy('name')->get(['id', 'name', 'code', 'color']);
         $modules = Module::query()->orderBy('name')->get(['id', 'name', 'project_id']);
-        $developers = Developer::query()->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
         $availableBugs = Bug::query()
             ->with(['project:id,code,name'])
             ->whereNull('converted_task_id')
@@ -247,8 +247,8 @@ class TaskController extends Controller
     {
         $user = $request->user();
 
-        // Validasi hak akses: hanya orang yang mengerjakan task tersebut (assigned_to) yang dapat menghapusnya
-        if ((int) $task->assigned_to !== (int) $user->id) {
+        // Validasi hak akses: pemilik tugas atau Admin dapat menghapusnya
+        if (! $user->isAdmin() && (int) $task->assigned_to !== (int) $user->id) {
             $assigneeName = $task->assignee?->name ?? 'pengembang lain';
             $errorMessage = $task->assigned_to
                 ? "Hanya orang yang mengerjakan task ini ({$assigneeName}) yang dapat menghapusnya."

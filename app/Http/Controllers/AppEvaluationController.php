@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\ActionItem;
 use App\Models\AppEvaluation;
-use App\Models\Developer;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use App\Services\AppEvaluationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -70,7 +70,7 @@ class AppEvaluationController extends Controller
 
         $evaluations = $query->get();
         $projects = Project::query()->orderBy('name')->get();
-        $developers = Developer::query()->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
         $periods = AppEvaluation::query()->select('period_review')->distinct()->orderBy('period_review')->pluck('period_review');
 
         $metrics = [

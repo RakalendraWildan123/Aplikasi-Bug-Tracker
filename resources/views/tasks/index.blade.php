@@ -784,8 +784,8 @@
                                     <span>Edit</span>
                                 </button>
 
-                                {{-- Tombol Hapus (Hanya untuk orang yang mengerjakan tugas tersebut) --}}
-                                @if ((int) $task->assigned_to === (int) $user->id)
+                                {{-- Tombol Hapus (Untuk pemilik tugas atau Admin) --}}
+                                @if ($user->isAdmin() || (int) $task->assigned_to === (int) $user->id)
                                     <button
                                         type="button"
                                         class="btn-delete-task p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
@@ -1084,8 +1084,8 @@
                                                 </svg>
                                             </button>
 
-                                            {{-- Tombol Hapus (Hanya untuk orang yang mengerjakan tugas tersebut) --}}
-                                            @if ((int) $task->assigned_to === (int) $user->id)
+                                            {{-- Tombol Hapus (Untuk pemilik tugas atau Admin) --}}
+                                            @if ($user->isAdmin() || (int) $task->assigned_to === (int) $user->id)
                                                 <button
                                                     type="button"
                                                     class="btn-delete-task p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bug;
-use App\Models\Developer;
 use App\Models\Module;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +55,7 @@ class BugController extends Controller
 
         $projects = Project::query()->orderBy('name')->get(['id', 'name', 'code', 'color']);
         $modules = Module::query()->orderBy('name')->get(['id', 'name', 'project_id']);
-        $developers = Developer::query()->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -109,7 +109,9 @@ class BugController extends Controller
             if (empty($validated['assigned_to'])) {
                 $validated['assigned_to'] = null;
             }
-            $validated['status'] = 'open';
+            if (empty($validated['status'])) {
+                $validated['status'] = 'open';
+            }
         } else {
             if (empty($validated['assigned_to'])) {
                 $validated['assigned_to'] = $validated['created_by'];

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Developer;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -75,7 +75,7 @@ class KanbanController extends Controller
         ];
 
         $projects = Project::query()->orderBy('name')->get(['id', 'name', 'code', 'color']);
-        $developers = Developer::query()->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
         $currentUser = $request->user();
 
         $pendingApprovals = Task::query()
@@ -151,8 +151,8 @@ class KanbanController extends Controller
     {
         $user = $request->user();
 
-        // Validasi otoritas: hanya orang yang mengerjakan task tersebut (assigned_to) yang dapat memindahkan status kartu
-        if ((int) $task->assigned_to !== (int) $user->id) {
+        // Validasi otoritas: pemilik tugas atau Admin dapat memindahkan status kartu
+        if (! $user->isAdmin() && (int) $task->assigned_to !== (int) $user->id) {
             $assigneeName = $task->assignee?->name ?? 'pengembang lain';
             $errorMessage = $task->assigned_to
                 ? "Hanya orang yang mengerjakan task ini ({$assigneeName}) yang dapat memindahkan kartu tugas."

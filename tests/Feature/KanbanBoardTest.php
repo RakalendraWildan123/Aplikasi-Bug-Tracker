@@ -393,4 +393,24 @@ class KanbanBoardTest extends TestCase
         $response->assertSee('Pindahkan ke Review');
         $response->assertSee('Pindahkan ke Done');
     }
+
+    public function test_admin_can_move_any_task_on_kanban_board(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Admin IT']);
+        $dev = User::factory()->create(['name' => 'Developer A']);
+        $task = Task::factory()->create([
+            'assigned_to' => $dev->id,
+            'status' => 'todo',
+        ]);
+
+        $this->actingAs($admin)->get('/kanban')
+            ->assertOk()
+            ->assertSee('data-can-move="true"', false);
+
+        $this->actingAs($admin)
+            ->patchJson("/kanban/tasks/{$task->id}/status", ['status' => 'review'])
+            ->assertOk();
+
+        $this->assertSame('review', $task->fresh()->status);
+    }
 }
