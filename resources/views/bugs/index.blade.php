@@ -1081,14 +1081,17 @@
                 {{-- Lampiran File Bug --}}
                 <div>
                     <label for="detail-edit-attachment" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lampiran File</label>
-                    <div id="detail-attachment-current" class="hidden mb-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
-                        <a id="detail-attachment-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline truncate">
-                            📎 <span id="detail-attachment-name"></span>
-                        </a>
-                        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-600 cursor-pointer">
-                            <input type="checkbox" id="detail-hapus-attachment" name="hapus_attachment" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
-                            <span>Hapus lampiran</span>
-                        </label>
+                    <div id="detail-attachment-current" class="hidden mb-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <a id="detail-attachment-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline truncate">
+                                📎 <span id="detail-attachment-name"></span>
+                            </a>
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-600 cursor-pointer">
+                                <input type="checkbox" id="detail-hapus-attachment" name="hapus_attachment" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                                <span>Hapus lampiran</span>
+                            </label>
+                        </div>
+                        <img id="detail-attachment-preview" src="" alt="Preview lampiran" class="hidden max-h-36 rounded-lg border border-slate-200 bg-white object-contain">
                     </div>
                     <input type="file" id="detail-edit-attachment" name="attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
                     <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
@@ -1486,6 +1489,7 @@
                 const detailAttachCurrent = document.getElementById('detail-attachment-current');
                 const detailAttachLink = document.getElementById('detail-attachment-link');
                 const detailAttachName = document.getElementById('detail-attachment-name');
+                const detailAttachPreview = document.getElementById('detail-attachment-preview');
                 const detailHapusAttach = document.getElementById('detail-hapus-attachment');
                 const detailEditAttach = document.getElementById('detail-edit-attachment');
                 if (detailHapusAttach) detailHapusAttach.checked = false;
@@ -1494,8 +1498,21 @@
                     if (data.attachment_url) {
                         detailAttachLink.href = data.attachment_url;
                         detailAttachName.textContent = data.attachment_name || 'Lihat Lampiran';
+                        if (detailAttachPreview) {
+                            if (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(data.attachment_url)) {
+                                detailAttachPreview.src = data.attachment_url;
+                                detailAttachPreview.classList.remove('hidden');
+                            } else {
+                                detailAttachPreview.src = '';
+                                detailAttachPreview.classList.add('hidden');
+                            }
+                        }
                         detailAttachCurrent.classList.remove('hidden');
                     } else {
+                        if (detailAttachPreview) {
+                            detailAttachPreview.src = '';
+                            detailAttachPreview.classList.add('hidden');
+                        }
                         detailAttachCurrent.classList.add('hidden');
                     }
                 }

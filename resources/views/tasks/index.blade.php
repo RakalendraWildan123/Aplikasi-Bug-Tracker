@@ -1388,14 +1388,17 @@
                     <label for="input-task-attachment" class="block text-xs font-semibold text-slate-800 mb-1">
                         Lampiran File (Opsional)
                     </label>
-                    <div id="task-attachment-current" class="hidden mb-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
-                        <a id="task-attachment-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline truncate">
-                            📎 <span id="task-attachment-name"></span>
-                        </a>
-                        <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-600 cursor-pointer">
-                            <input type="checkbox" id="input-task-hapus-attachment" name="hapus_attachment" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
-                            <span>Hapus lampiran</span>
-                        </label>
+                    <div id="task-attachment-current" class="hidden mb-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <a id="task-attachment-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline truncate">
+                                📎 <span id="task-attachment-name"></span>
+                            </a>
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-600 cursor-pointer">
+                                <input type="checkbox" id="input-task-hapus-attachment" name="hapus_attachment" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                                <span>Hapus lampiran</span>
+                            </label>
+                        </div>
+                        <img id="task-attachment-preview" src="" alt="Preview lampiran" class="hidden max-h-36 rounded-lg border border-slate-200 bg-white object-contain">
                     </div>
                     <input
                         id="input-task-attachment"
@@ -1865,14 +1868,28 @@
 
                 const attachUrl = btnEdit.getAttribute('data-attachment-url') || '';
                 const attachName = btnEdit.getAttribute('data-attachment-name') || '';
+                const attachmentPreview = document.getElementById('task-attachment-preview');
                 if (attachmentInput) attachmentInput.value = '';
                 if (hapusAttachmentCheckbox) hapusAttachmentCheckbox.checked = false;
                 if (attachmentCurrent && attachmentLink && attachmentNameEl) {
                     if (attachUrl) {
                         attachmentLink.href = attachUrl;
                         attachmentNameEl.textContent = attachName || 'Lihat Lampiran';
+                        if (attachmentPreview) {
+                            if (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(attachUrl)) {
+                                attachmentPreview.src = attachUrl;
+                                attachmentPreview.classList.remove('hidden');
+                            } else {
+                                attachmentPreview.src = '';
+                                attachmentPreview.classList.add('hidden');
+                            }
+                        }
                         attachmentCurrent.classList.remove('hidden');
                     } else {
+                        if (attachmentPreview) {
+                            attachmentPreview.src = '';
+                            attachmentPreview.classList.add('hidden');
+                        }
                         attachmentCurrent.classList.add('hidden');
                     }
                 }

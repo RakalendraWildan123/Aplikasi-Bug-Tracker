@@ -21,32 +21,67 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // 1. Ringkasan Metrik Cepat (4 Kartu Utama)
+        // 1. Ringkasan Metrik Cepat (5 query agregat terpadu, menggantikan 24 query COUNT terpisah)
+        $projectAgg = Project::selectRaw("
+            COUNT(*) as total_projects,
+            SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_projects
+        ")->first();
+
+        $taskAgg = Task::selectRaw("
+            COUNT(*) as total_tasks,
+            SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as tasks_in_progress,
+            SUM(CASE WHEN status = 'todo' THEN 1 ELSE 0 END) as tasks_todo,
+            SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END) as tasks_review,
+            SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) as tasks_done,
+            SUM(CASE WHEN status != 'done' AND blocker_notes IS NOT NULL AND blocker_notes != '' THEN 1 ELSE 0 END) as blocker_tasks
+        ")->first();
+
+        $bugAgg = Bug::selectRaw("
+            COUNT(*) as total_bugs,
+            SUM(CASE WHEN status IN ('open', 'in_progress') THEN 1 ELSE 0 END) as open_bugs,
+            SUM(CASE WHEN status IN ('open', 'in_progress') AND severity = 'critical' THEN 1 ELSE 0 END) as critical_bugs,
+            SUM(CASE WHEN status IN ('open', 'in_progress') AND severity = 'high' THEN 1 ELSE 0 END) as high_bugs,
+            SUM(CASE WHEN status IN ('open', 'in_progress') AND severity = 'medium' THEN 1 ELSE 0 END) as medium_bugs,
+            SUM(CASE WHEN status IN ('open', 'in_progress') AND severity = 'low' THEN 1 ELSE 0 END) as low_bugs,
+            SUM(CASE WHEN severity = 'critical' THEN 1 ELSE 0 END) as bugs_critical_total,
+            SUM(CASE WHEN severity = 'high' THEN 1 ELSE 0 END) as bugs_high_total,
+            SUM(CASE WHEN severity = 'medium' THEN 1 ELSE 0 END) as bugs_medium_total,
+            SUM(CASE WHEN severity = 'low' THEN 1 ELSE 0 END) as bugs_low_total
+        ")->first();
+
+        $userAgg = User::selectRaw("
+            COUNT(*) as total_accounts_count,
+            SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_accounts_count,
+            SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END) as inactive_accounts_count,
+            SUM(CASE WHEN role = 'developer' AND is_active = 1 THEN 1 ELSE 0 END) as active_developers_count,
+            SUM(CASE WHEN role = 'admin' AND is_active = 1 THEN 1 ELSE 0 END) as active_admins_count
+        ")->first();
+
         $metrics = [
-            'active_projects' => Project::where('status', 'active')->count(),
-            'total_projects' => Project::count(),
-            'tasks_in_progress' => Task::where('status', 'in_progress')->count(),
-            'tasks_todo' => Task::where('status', 'todo')->count(),
-            'tasks_review' => Task::where('status', 'review')->count(),
-            'tasks_done' => Task::where('status', 'done')->count(),
-            'total_tasks' => Task::count(),
-            'open_bugs' => Bug::whereIn('status', ['open', 'in_progress'])->count(),
-            'critical_bugs' => Bug::whereIn('status', ['open', 'in_progress'])->where('severity', 'critical')->count(),
-            'high_bugs' => Bug::whereIn('status', ['open', 'in_progress'])->where('severity', 'high')->count(),
-            'medium_bugs' => Bug::whereIn('status', ['open', 'in_progress'])->where('severity', 'medium')->count(),
-            'low_bugs' => Bug::whereIn('status', ['open', 'in_progress'])->where('severity', 'low')->count(),
-            'total_bugs' => Bug::count(),
-            'bugs_critical_total' => Bug::where('severity', 'critical')->count(),
-            'bugs_high_total' => Bug::where('severity', 'high')->count(),
-            'bugs_medium_total' => Bug::where('severity', 'medium')->count(),
-            'bugs_low_total' => Bug::where('severity', 'low')->count(),
+            'active_projects' => (int) ($projectAgg->active_projects ?? 0),
+            'total_projects' => (int) ($projectAgg->total_projects ?? 0),
+            'tasks_in_progress' => (int) ($taskAgg->tasks_in_progress ?? 0),
+            'tasks_todo' => (int) ($taskAgg->tasks_todo ?? 0),
+            'tasks_review' => (int) ($taskAgg->tasks_review ?? 0),
+            'tasks_done' => (int) ($taskAgg->tasks_done ?? 0),
+            'total_tasks' => (int) ($taskAgg->total_tasks ?? 0),
+            'open_bugs' => (int) ($bugAgg->open_bugs ?? 0),
+            'critical_bugs' => (int) ($bugAgg->critical_bugs ?? 0),
+            'high_bugs' => (int) ($bugAgg->high_bugs ?? 0),
+            'medium_bugs' => (int) ($bugAgg->medium_bugs ?? 0),
+            'low_bugs' => (int) ($bugAgg->low_bugs ?? 0),
+            'total_bugs' => (int) ($bugAgg->total_bugs ?? 0),
+            'bugs_critical_total' => (int) ($bugAgg->bugs_critical_total ?? 0),
+            'bugs_high_total' => (int) ($bugAgg->bugs_high_total ?? 0),
+            'bugs_medium_total' => (int) ($bugAgg->bugs_medium_total ?? 0),
+            'bugs_low_total' => (int) ($bugAgg->bugs_low_total ?? 0),
             'total_releases' => RepoHistory::count(),
-            'blocker_tasks' => Task::where('status', '!=', 'done')->whereNotNull('blocker_notes')->where('blocker_notes', '!=', '')->count(),
-            'active_accounts_count' => User::where('is_active', true)->count(),
-            'inactive_accounts_count' => User::where('is_active', false)->count(),
-            'total_accounts_count' => User::count(),
-            'active_developers_count' => User::where('role', 'developer')->where('is_active', true)->count(),
-            'active_admins_count' => User::where('role', 'admin')->where('is_active', true)->count(),
+            'blocker_tasks' => (int) ($taskAgg->blocker_tasks ?? 0),
+            'active_accounts_count' => (int) ($userAgg->active_accounts_count ?? 0),
+            'inactive_accounts_count' => (int) ($userAgg->inactive_accounts_count ?? 0),
+            'total_accounts_count' => (int) ($userAgg->total_accounts_count ?? 0),
+            'active_developers_count' => (int) ($userAgg->active_developers_count ?? 0),
+            'active_admins_count' => (int) ($userAgg->active_admins_count ?? 0),
         ];
 
         // 2. Rilis Kode Terbaru
