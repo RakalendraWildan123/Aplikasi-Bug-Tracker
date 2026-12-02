@@ -25,6 +25,8 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();
+
+            $table->index(['role', 'is_active'], 'users_role_active_idx');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

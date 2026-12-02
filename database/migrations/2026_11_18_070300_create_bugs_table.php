@@ -38,13 +38,21 @@ return new class extends Migration
                 ->default('open');
             $table->text('root_cause')->nullable();
             $table->text('solution_notes')->nullable();
+            $table->string('attachment_path', 255)->nullable();
+            $table->string('attachment_name', 255)->nullable();
             $table->timestamp('resolved_at')->nullable();
             $table->json('handover_logs')->nullable();
+            $table->foreignId('converted_task_id')
+                ->nullable()
+                ->constrained('tasks')
+                ->nullOnDelete();
             $table->timestamps();
 
             $table->index(['project_id', 'status']);
             $table->index(['severity', 'status']);
             $table->index(['assigned_to', 'status']);
+            $table->index(['status', 'severity'], 'bugs_status_severity_idx');
+            $table->index('created_at', 'bugs_created_at_idx');
         });
     }
 

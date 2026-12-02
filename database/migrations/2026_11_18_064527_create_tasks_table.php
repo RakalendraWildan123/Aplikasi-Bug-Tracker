@@ -38,11 +38,15 @@ return new class extends Migration
             $table->date('target_date')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->text('blocker_notes')->nullable();
+            $table->string('attachment_path', 255)->nullable();
+            $table->string('attachment_name', 255)->nullable();
             $table->json('handover_logs')->nullable();
+            $table->json('pending_handover')->nullable();
             $table->timestamps();
 
             $table->index(['project_id', 'status']);
             $table->index(['assigned_to', 'status']);
+            $table->index(['status', 'updated_at'], 'tasks_status_updated_idx');
         });
     }
 

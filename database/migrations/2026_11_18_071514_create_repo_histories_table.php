@@ -16,6 +16,10 @@ return new class extends Migration
             $table->foreignId('project_id')
                 ->constrained('projects')
                 ->cascadeOnDelete();
+            $table->foreignId('task_id')
+                ->nullable()
+                ->constrained('tasks')
+                ->nullOnDelete();
             $table->date('release_date');
             $table->string('release_tags', 50)->nullable();
             $table->string('branch_name', 100);
@@ -25,6 +29,7 @@ return new class extends Migration
 
             $table->unique(['project_id', 'commit_hash']);
             $table->index(['project_id', 'release_date']);
+            $table->index('release_date', 'repo_histories_release_date_idx');
         });
     }
 
