@@ -34,7 +34,7 @@ return new class extends Migration
             $table->date('reported_date')->nullable();
             $table->enum('severity', ['critical', 'high', 'medium', 'low'])
                 ->default('medium');
-            $table->enum('status', ['open', 'in_progress', 'resolved'])
+            $table->enum('status', ['open', 'in_progress', 'review', 'resolved'])
                 ->default('open');
             $table->text('root_cause')->nullable();
             $table->text('solution_notes')->nullable();

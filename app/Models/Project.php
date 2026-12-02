@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class Project extends Model
@@ -27,9 +28,32 @@ class Project extends Model
         'code',
         'description',
         'repo_url',
+        'api_key',
         'status',
         'color',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Project $project): void {
+            if (empty($project->api_key)) {
+                $project->api_key = self::generateApiKey();
+            }
+        });
+    }
+
+    public static function generateApiKey(): string
+    {
+        return 'bt_' . Str::random(40);
+    }
+
+    public function regenerateApiKey(): string
+    {
+        $this->api_key = self::generateApiKey();
+        $this->save();
+
+        return $this->api_key;
+    }
 
     /**
      * Scope a query to only include active projects.

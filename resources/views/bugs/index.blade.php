@@ -410,6 +410,7 @@
                             <option value="">Semua Status</option>
                             <option value="open" {{ $selectedStatus === 'open' ? 'selected' : '' }}>Open</option>
                             <option value="in_progress" {{ $selectedStatus === 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                            <option value="review" {{ $selectedStatus === 'review' ? 'selected' : '' }}>Review</option>
                             <option value="resolved" {{ $selectedStatus === 'resolved' ? 'selected' : '' }}>Resolved</option>
                         </select>
                     </div>
@@ -469,16 +470,19 @@
                     $statusBadges = [
                         'open' => 'bg-rose-50 text-rose-700 border-rose-200',
                         'in_progress' => 'bg-sky-50 text-sky-700 border-sky-200',
+                        'review' => 'bg-violet-50 text-violet-700 border-violet-200',
                         'resolved' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     ];
                     $statusDots = [
                         'open' => 'bg-rose-500',
                         'in_progress' => 'bg-sky-500',
+                        'review' => 'bg-violet-500',
                         'resolved' => 'bg-emerald-500',
                     ];
                     $statusLabels = [
                         'open' => 'Open',
                         'in_progress' => 'In Progress',
+                        'review' => 'Review',
                         'resolved' => 'Resolved',
                     ];
                 @endphp
@@ -1031,6 +1035,7 @@
                         <select id="detail-edit-status" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer">
                             <option value="open">Open</option>
                             <option value="in_progress">In Progress</option>
+                            <option value="review">Review</option>
                             <option value="resolved">Resolved</option>
                         </select>
                     </div>
@@ -1536,23 +1541,37 @@
                 `;
                 timelineContainer.appendChild(reportEvent);
 
-                // Event 2: Handover Logs
+                // Event 2: Handover Logs & Git Commits
                 if (Array.isArray(data.handover_logs) && data.handover_logs.length > 0) {
                     data.handover_logs.forEach((log) => {
-                        const logDate = log.handed_over_at ? new Date(log.handed_over_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Waktu Handover';
+                        const logDate = log.handed_over_at ? new Date(log.handed_over_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Waktu Aktivitas';
                         const handoverEvent = document.createElement('div');
                         handoverEvent.className = 'relative flex items-start gap-3 text-xs';
-                        handoverEvent.innerHTML = `
-                            <div class="w-3 h-3 rounded-full bg-indigo-500 border-2 border-white shrink-0 mt-0.5 -ml-[19px]"></div>
-                            <div class="flex-1 bg-indigo-50/50 border border-indigo-200/80 rounded-lg p-2.5">
-                                <div class="flex items-center justify-between font-semibold text-indigo-950">
-                                    <span>Pengalihan Penanganan (Handover)</span>
-                                    <span class="text-[10px] text-indigo-600 font-normal">${logDate}</span>
+                        if (log.type === 'git_commit') {
+                            handoverEvent.innerHTML = `
+                                <div class="w-3 h-3 rounded-full bg-violet-500 border-2 border-white shrink-0 mt-0.5 -ml-[19px]"></div>
+                                <div class="flex-1 bg-violet-50/60 border border-violet-200 rounded-lg p-2.5">
+                                    <div class="flex items-center justify-between font-semibold text-violet-950 gap-2 flex-wrap">
+                                        <span>Git Commit (${log.branch || 'main'})</span>
+                                        <span class="text-[10px] text-violet-700 font-mono">${log.commit_hash || '-'}</span>
+                                    </div>
+                                    <p class="text-violet-900 mt-1">${log.message || ''}</p>
+                                    <p class="text-violet-700 mt-0.5 text-[11px]">Oleh <strong>${log.author || 'Developer'}</strong> &bull; ${logDate}</p>
                                 </div>
-                                <p class="text-indigo-900 mt-1">Dialihkan dari <strong>${log.from_developer_name || 'Sebelumnya'}</strong> ke <strong>${log.to_developer_name || 'Pengembang Baru'}</strong>.</p>
-                                ${log.note ? `<p class="text-indigo-700 italic mt-0.5 text-[11px]">Catatan: "${log.note}"</p>` : ''}
-                            </div>
-                        `;
+                            `;
+                        } else {
+                            handoverEvent.innerHTML = `
+                                <div class="w-3 h-3 rounded-full bg-indigo-500 border-2 border-white shrink-0 mt-0.5 -ml-[19px]"></div>
+                                <div class="flex-1 bg-indigo-50/50 border border-indigo-200/80 rounded-lg p-2.5">
+                                    <div class="flex items-center justify-between font-semibold text-indigo-950">
+                                        <span>Pengalihan Penanganan (Handover)</span>
+                                        <span class="text-[10px] text-indigo-600 font-normal">${logDate}</span>
+                                    </div>
+                                    <p class="text-indigo-900 mt-1">Dialihkan dari <strong>${log.from_developer_name || 'Sebelumnya'}</strong> ke <strong>${log.to_developer_name || 'Pengembang Baru'}</strong>.</p>
+                                    ${log.note ? `<p class="text-indigo-700 italic mt-0.5 text-[11px]">Catatan: "${log.note}"</p>` : ''}
+                                </div>
+                            `;
+                        }
                         timelineContainer.appendChild(handoverEvent);
                     });
                 }

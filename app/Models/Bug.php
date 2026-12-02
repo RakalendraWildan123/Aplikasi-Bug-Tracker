@@ -24,6 +24,7 @@ class Bug extends Model
     public const STATUSES = [
         'open',
         'in_progress',
+        'review',
         'resolved',
     ];
 

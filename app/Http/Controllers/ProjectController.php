@@ -146,4 +146,20 @@ class ProjectController extends Controller
             ->route('projects.index')
             ->with('status', "Proyek {$name} berhasil dihapus.");
     }
+
+    public function regenerateApiKey(Request $request, Project $project): JsonResponse|RedirectResponse
+    {
+        $newKey = $project->regenerateApiKey();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'API Key proyek berhasil diperbarui.',
+                'api_key' => $newKey,
+            ]);
+        }
+
+        return redirect()
+            ->route('projects.index')
+            ->with('status', "API Key untuk proyek {$project->name} berhasil dibuat ulang.");
+    }
 }

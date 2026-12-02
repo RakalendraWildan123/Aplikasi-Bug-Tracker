@@ -81,6 +81,7 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::post('/projects', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
     Route::get('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
     Route::put('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
+    Route::post('/projects/{project}/regenerate-key', [\App\Http\Controllers\ProjectController::class, 'regenerateApiKey'])->name('projects.regenerate-key');
     Route::delete('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'destroy'])->name('projects.destroy');
 
     // Master Modul / CRUD Modul

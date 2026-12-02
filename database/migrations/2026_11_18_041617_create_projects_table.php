@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('code', 150)->unique();
             $table->text('description')->nullable();
             $table->string('repo_url', 255)->nullable();
+            $table->string('api_key', 64)->nullable()->unique();
             $table->enum('status', ['active', 'maintenance', 'archived'])
                 ->default('active')
                 ->index();

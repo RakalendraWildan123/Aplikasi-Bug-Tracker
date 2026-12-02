@@ -394,6 +394,7 @@
                                         'code' => $project->code,
                                         'description' => $project->description,
                                         'repo_url' => $project->repo_url,
+                                        'api_key' => $project->api_key,
                                         'status' => $project->status,
                                         'color' => $project->color ?? '#4F46E5',
                                         'modules_count' => $project->modules_count ?? 0,
@@ -772,6 +773,39 @@
                 ></textarea>
             </div>
 
+            {{-- API Key & Integrasi Webhook --}}
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="edit-api-key" class="block text-xs font-bold text-slate-700">API Key &amp; Webhook Proyek</label>
+                    <button
+                        type="button"
+                        id="btn-regenerate-api-key"
+                        class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                    >
+                        Buat Ulang Key
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input
+                        type="text"
+                        id="edit-api-key"
+                        readonly
+                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-700 select-all focus:outline-none"
+                    />
+                    <button
+                        type="button"
+                        id="btn-copy-api-key"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer shrink-0"
+                    >
+                        Salin
+                    </button>
+                </div>
+                <div class="text-[11px] text-slate-500 space-y-0.5">
+                    <p>Git Webhook: <code class="font-mono text-slate-700">POST {{ url('/api/webhooks/git') }}</code></p>
+                    <p>Error Receiver: <code class="font-mono text-slate-700">POST {{ url('/api/errors') }}</code> (header <code class="font-mono text-slate-700">X-API-Key</code>)</p>
+                </div>
+            </div>
+
             {{-- Tombol Aksi Modal Edit --}}
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
@@ -1007,9 +1041,14 @@
         // 4. KONTROL MODAL EDIT PROYEK
         const modalEdit = document.getElementById('modal-edit-project');
         const formEdit = document.getElementById('form-edit-project');
+        const editApiKeyInput = document.getElementById('edit-api-key');
+        const btnCopyApiKey = document.getElementById('btn-copy-api-key');
+        const btnRegenerateApiKey = document.getElementById('btn-regenerate-api-key');
+        let activeEditBtn = null;
 
         document.querySelectorAll('.btn-edit-project').forEach(btn => {
             btn.addEventListener('click', () => {
+                activeEditBtn = btn;
                 const data = JSON.parse(btn.dataset.project);
                 formEdit.action = `/projects/${data.id}`;
 
@@ -1019,9 +1058,45 @@
                 document.getElementById('edit-color').value = data.color || '#4F46E5';
                 document.getElementById('edit-repo-url').value = data.repo_url || '';
                 document.getElementById('edit-description').value = data.description || '';
+                if (editApiKeyInput) editApiKeyInput.value = data.api_key || '-';
 
                 modalEdit?.classList.remove('hidden');
             });
+        });
+
+        btnCopyApiKey?.addEventListener('click', async () => {
+            if (!editApiKeyInput?.value) return;
+            try {
+                await navigator.clipboard.writeText(editApiKeyInput.value);
+                const oldText = btnCopyApiKey.textContent;
+                btnCopyApiKey.textContent = 'Tersalin!';
+                setTimeout(() => { btnCopyApiKey.textContent = oldText; }, 1500);
+            } catch (_) {
+                editApiKeyInput.select();
+            }
+        });
+
+        btnRegenerateApiKey?.addEventListener('click', async () => {
+            if (!activeEditBtn) return;
+            const data = JSON.parse(activeEditBtn.dataset.project);
+            btnRegenerateApiKey.disabled = true;
+            try {
+                const res = await fetch(`/projects/${data.id}/regenerate-key`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                    },
+                });
+                const json = await res.json();
+                if (res.ok && json.api_key) {
+                    editApiKeyInput.value = json.api_key;
+                    data.api_key = json.api_key;
+                    activeEditBtn.dataset.project = JSON.stringify(data);
+                }
+            } finally {
+                btnRegenerateApiKey.disabled = false;
+            }
         });
 
         // 5. KONTROL MODAL HAPUS PROYEK
