@@ -487,6 +487,59 @@
                 isDirty = false;
             };
         })();
+
+        @if (auth()->user()?->usesDefaultPassword() && session('force_password_reminder'))
+        // 8. Pop-up Notifikasi Segera Ubah Password Saat Login Pertama Kali
+        (function initDefaultPasswordLoginModal() {
+            if (document.getElementById('modal-first-login-password-reminder')) return;
+
+            const modal = document.createElement('div');
+            modal.id = 'modal-first-login-password-reminder';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.className = 'fixed inset-0 z-[90] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-2xl space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 border border-rose-200">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Segera Ubah Password Default Anda</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Anda baru saja masuk menggunakan kata sandi bawaan (<code class="px-1 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">password</code>). Demi keamanan akun, segera ubah kata sandi Anda sekarang.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                        <button type="button" id="btn-dismiss-first-login-pw" class="px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                            Nanti Saja
+                        </button>
+                        <button type="button" id="btn-go-change-first-login-pw" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-xs cursor-pointer">
+                            Ubah Password Sekarang
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            document.getElementById('btn-dismiss-first-login-pw')?.addEventListener('click', () => {
+                modal.remove();
+            });
+
+            document.getElementById('btn-go-change-first-login-pw')?.addEventListener('click', () => {
+                modal.remove();
+                const openChangePwBtn = document.getElementById('btn-open-modal');
+                if (openChangePwBtn) {
+                    openChangePwBtn.click();
+                } else {
+                    window.location.href = '{{ route('account.edit') }}';
+                }
+            });
+        })();
+        @endif
     });
 </script>
 @endauth

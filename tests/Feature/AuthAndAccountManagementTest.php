@@ -476,4 +476,23 @@ class AuthAndAccountManagementTest extends TestCase
             ->assertSee('Lupa password atau terkendala masuk?')
             ->assertSee('Master Akun');
     }
+
+    public function test_first_login_with_default_password_triggers_immediate_reminder_modal(): void
+    {
+        $dev = User::factory()->create([
+            'email' => 'firstlogin@bugtracker.test',
+            'password' => 'password',
+            'role' => 'developer',
+            'is_active' => true,
+        ]);
+
+        $response = $this->followingRedirects()->post('/login', [
+            'email' => 'firstlogin@bugtracker.test',
+            'password' => 'password',
+        ]);
+
+        $response->assertOk()
+            ->assertSee('modal-first-login-password-reminder', false)
+            ->assertSee('Segera Ubah Password Default Anda');
+    }
 }

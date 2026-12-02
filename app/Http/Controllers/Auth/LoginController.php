@@ -87,6 +87,10 @@ class LoginController extends Controller
 
         $authenticated = $request->user();
 
+        if ($authenticated && $authenticated->usesDefaultPassword()) {
+            $request->session()->flash('force_password_reminder', true);
+        }
+
         if ($request->wantsJson()) {
             return response()->json([
                 'message' => 'Login Berhasil',
