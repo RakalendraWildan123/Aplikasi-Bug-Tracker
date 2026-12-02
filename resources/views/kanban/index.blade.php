@@ -492,6 +492,15 @@
                                         </div>
                                     </div>
 
+                                    @php
+                                        $taskCode = 'TASK-' . str_pad((string) $task->id, 3, '0', STR_PAD_LEFT);
+                                        $taskCommitPrefix = match($task->task_type) { 'feature' => 'FEAT', 'enhancement' => 'IMPR', 'refactor' => 'REFACTOR', default => 'CHORE' };
+                                        $taskCommitRef = "[{$taskCommitPrefix}] #{$taskCode}: {$task->title}";
+                                    @endphp
+                                    <div class="mb-1.5">
+                                        @include('partials.copy-ticket-badge', ['code' => $taskCode, 'commitRef' => $taskCommitRef])
+                                    </div>
+
                                     {{-- Judul Tugas --}}
                                     <h4 class="card-title font-bold text-slate-900 text-sm leading-snug mb-1.5">
                                         {{ $task->title }}
@@ -875,6 +884,9 @@
                         class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 transition focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
                     >
                 </div>
+
+                {{-- Diskusi & Komentar Tugas --}}
+                @include('partials.comments', ['prefix' => 'kanban-task'])
 
                 {{-- Tombol Aksi Modal --}}
                 <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
@@ -1371,6 +1383,9 @@
                 modalTaskProject.textContent = projCode ? `[${projCode}] ${projName}` : 'Tugas';
 
                 editTaskError.classList.add('hidden');
+                if (window.CommentsManager && taskId) {
+                    window.CommentsManager.load('kanban-task', `/tasks/${taskId}/comments`);
+                }
                 modalEdit.classList.remove('hidden');
                 setTimeout(() => editTaskTitle.focus(), 100);
             });

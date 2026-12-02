@@ -68,7 +68,7 @@ class AppEvaluationTableTest extends TestCase
 
         $this->assertDatabaseCount('app_evaluations', 2);
 
-        $project->delete();
+        $project->forceDelete();
 
         foreach ($evaluations as $evaluation) {
             $this->assertDatabaseMissing('app_evaluations', ['id' => $evaluation->id]);

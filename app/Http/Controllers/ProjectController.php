@@ -16,8 +16,9 @@ class ProjectController extends Controller
     {
         $search = $request->string('search')->toString();
         $statusFilter = $request->string('status')->toString();
+        $showTrashed = $request->boolean('trashed');
 
-        $query = Project::query()
+        $query = ($showTrashed ? Project::onlyTrashed() : Project::query())
             ->withCount(['modules', 'tasks', 'bugs'])
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
@@ -38,6 +39,7 @@ class ProjectController extends Controller
             'active' => Project::query()->where('status', 'active')->count(),
             'maintenance' => Project::query()->where('status', 'maintenance')->count(),
             'archived' => Project::query()->where('status', 'archived')->count(),
+            'trashed' => Project::onlyTrashed()->count(),
         ];
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -54,6 +56,7 @@ class ProjectController extends Controller
             'metrics' => $metrics,
             'search' => $search,
             'statusFilter' => $statusFilter,
+            'showTrashed' => $showTrashed,
             'statuses' => Project::STATUSES,
         ]);
     }
@@ -138,13 +141,29 @@ class ProjectController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'message' => "Proyek {$name} berhasil dihapus.",
+                'message' => "Proyek {$name} berhasil diarsipkan. Riwayat bug, tugas, dan rilis tetap tersimpan.",
             ]);
         }
 
         return redirect()
             ->route('projects.index')
-            ->with('status', "Proyek {$name} berhasil dihapus.");
+            ->with('status', "Proyek {$name} berhasil diarsipkan. Riwayat bug, tugas, dan rilis tetap tersimpan.");
+    }
+
+    public function restore(Request $request, Project $project): JsonResponse|RedirectResponse
+    {
+        $project->restore();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => "Proyek {$project->name} berhasil dipulihkan.",
+                'project' => $project->fresh(),
+            ]);
+        }
+
+        return redirect()
+            ->route('projects.index')
+            ->with('status', "Proyek {$project->name} berhasil dipulihkan.");
     }
 
     public function regenerateApiKey(Request $request, Project $project): JsonResponse|RedirectResponse

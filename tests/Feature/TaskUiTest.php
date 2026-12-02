@@ -831,4 +831,27 @@ class TaskUiTest extends TestCase
             'attachment' => $tooBig,
         ])->assertStatus(422)->assertJsonValidationErrors(['attachment']);
     }
+
+    public function test_admin_sees_active_workload_counts_in_pic_dropdowns(): void
+    {
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $budi = User::factory()->create(['name' => 'Budi Santoso', 'role' => 'developer', 'is_active' => true]);
+        $project = Project::factory()->create();
+
+        // 2 tugas aktif + 1 tugas done (done tidak dihitung)
+        Task::factory()->count(2)->create(['project_id' => $project->id, 'assigned_to' => $budi->id, 'status' => 'in_progress']);
+        Task::factory()->create(['project_id' => $project->id, 'assigned_to' => $budi->id, 'status' => 'done']);
+
+        // 1 bug aktif + 1 bug resolved (resolved tidak dihitung)
+        \App\Models\Bug::factory()->create(['project_id' => $project->id, 'assigned_to' => $budi->id, 'status' => 'open']);
+        \App\Models\Bug::factory()->create(['project_id' => $project->id, 'assigned_to' => $budi->id, 'status' => 'resolved']);
+
+        $this->actingAs($admin)->get('/tasks')
+            ->assertOk()
+            ->assertSee('Budi Santoso (2 tugas aktif)');
+
+        $this->actingAs($admin)->get('/bugs')
+            ->assertOk()
+            ->assertSee('Budi Santoso (2 tugas aktif, 1 bug aktif)');
+    }
 }

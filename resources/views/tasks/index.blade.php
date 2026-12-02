@@ -549,6 +549,14 @@
                                     <div class="font-bold text-sm text-slate-900 leading-snug break-words">
                                         {{ $task->title }}
                                     </div>
+                                    @php
+                                        $taskCode = 'TASK-' . str_pad((string) $task->id, 3, '0', STR_PAD_LEFT);
+                                        $taskCommitPrefix = match($task->task_type) { 'feature' => 'FEAT', 'enhancement' => 'IMPR', 'refactor' => 'REFACTOR', default => 'CHORE' };
+                                        $taskCommitRef = "[{$taskCommitPrefix}] #{$taskCode}: {$task->title}";
+                                    @endphp
+                                    <div class="mt-1">
+                                        @include('partials.copy-ticket-badge', ['code' => $taskCode, 'commitRef' => $taskCommitRef])
+                                    </div>
                                     {{-- Proyek & Modul --}}
                                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                                         @if ($task->project)
@@ -840,6 +848,14 @@
                                 <tr class="hover:bg-slate-50/70 transition-colors" id="row-task-{{ $task->id }}">
                                     {{-- 1. Judul & Deskripsi Tugas (Satu atau Dua Kalimat Inti) --}}
                                     <td class="py-4 pl-5 pr-3 max-w-xs sm:max-w-sm">
+                                        @php
+                                            $taskCode = 'TASK-' . str_pad((string) $task->id, 3, '0', STR_PAD_LEFT);
+                                            $taskCommitPrefix = match($task->task_type) { 'feature' => 'FEAT', 'enhancement' => 'IMPR', 'refactor' => 'REFACTOR', default => 'CHORE' };
+                                            $taskCommitRef = "[{$taskCommitPrefix}] #{$taskCode}: {$task->title}";
+                                        @endphp
+                                        <div class="mb-1">
+                                            @include('partials.copy-ticket-badge', ['code' => $taskCode, 'commitRef' => $taskCommitRef])
+                                        </div>
                                         <div class="font-bold text-slate-900 leading-snug">{{ $task->title }}</div>
                                         @if ($task->description)
                                             <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed" title="{{ $task->description }}">
@@ -1338,7 +1354,7 @@
                             >
                                 <option value="">-- Belum Ditugaskan (Open) --</option>
                                 @foreach ($developers as $dev)
-                                    <option value="{{ $dev->id }}">{{ $dev->name }}</option>
+                                    <option value="{{ $dev->id }}">{{ $dev->name }} ({{ (int) ($dev->active_tasks_count ?? 0) }} tugas aktif)</option>
                                 @endforeach
                             </select>
                         @else
@@ -1419,6 +1435,9 @@
                     >
                     <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
                 </div>
+
+                {{-- Diskusi & Komentar Tugas --}}
+                @include('partials.comments', ['prefix' => 'task-form'])
 
                 {{-- Tombol Aksi Modal Form --}}
                 <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
@@ -1828,6 +1847,9 @@
                     }
                 }
                 formError.classList.add('hidden');
+                if (window.CommentsManager) {
+                    window.CommentsManager.hide('task-form');
+                }
                 modalForm.classList.remove('hidden');
                 setTimeout(() => titleInput.focus(), 100);
             });
@@ -1914,6 +1936,9 @@
                 modalTitle.textContent = 'Edit Data Tugas';
                 submitText.textContent = 'Simpan Perubahan';
                 formError.classList.add('hidden');
+                if (window.CommentsManager && taskId) {
+                    window.CommentsManager.load('task-form', `/tasks/${taskId}/comments`);
+                }
                 modalForm.classList.remove('hidden');
                 setTimeout(() => titleInput.focus(), 100);
             });

@@ -169,7 +169,7 @@
 
             const storageKey = `bt_filter_state:${path}`;
             const params = new URLSearchParams(window.location.search);
-            const filterKeys = ['project_id', 'assigned_to', 'status', 'severity', 'task_type', 'tab', 'search', 'branch', 'period', 'preset', 'start_date', 'end_date'];
+            const filterKeys = ['project_id', 'assigned_to', 'developer_id', 'status', 'severity', 'task_type', 'tab', 'search', 'branch', 'period', 'preset', 'start_date', 'end_date', 'trashed'];
 
             const activeParams = new URLSearchParams();
             filterKeys.forEach((k) => {
@@ -179,7 +179,9 @@
 
             if (activeParams.toString() !== '') {
                 sessionStorage.setItem(storageKey, activeParams.toString());
-            } else if (window.location.search === '') {
+            } else if (window.location.search !== '') {
+                sessionStorage.removeItem(storageKey);
+            } else {
                 const saved = sessionStorage.getItem(storageKey);
                 if (saved) {
                     window.location.replace(`${path}?${saved}`);
@@ -198,6 +200,292 @@
                     }
                 } catch (_) {}
             });
+        })();
+
+        // 5. Lonceng Notifikasi Dalam Aplikasi
+        (function initAppNotifications() {
+            if (document.getElementById('app-notification-root')) return;
+
+            const root = document.createElement('div');
+            root.id = 'app-notification-root';
+            root.className = 'fixed bottom-5 right-5 z-[60] flex flex-col items-end';
+
+            const panel = document.createElement('div');
+            panel.id = 'app-notification-panel';
+            panel.className = 'hidden mb-3 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden';
+            panel.innerHTML = `
+                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-900">Notifikasi</span>
+                        <span id="app-notification-panel-count" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">0 baru</span>
+                    </div>
+                    <button type="button" id="app-notification-read-all" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                        Tandai semua dibaca
+                    </button>
+                </div>
+                <div id="app-notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                    <p class="text-xs text-slate-400 italic text-center py-6">Memuat notifikasi...</p>
+                </div>
+            `;
+
+            const bellBtn = document.createElement('button');
+            bellBtn.type = 'button';
+            bellBtn.id = 'app-notification-bell-btn';
+            bellBtn.title = 'Notifikasi Aplikasi';
+            bellBtn.setAttribute('aria-label', 'Notifikasi Aplikasi');
+            bellBtn.className = 'relative w-12 h-12 rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-800 transition flex items-center justify-center cursor-pointer border border-slate-700';
+            bellBtn.innerHTML = `
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+                </svg>
+                <span id="app-notification-badge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">0</span>
+            `;
+
+            root.appendChild(panel);
+            root.appendChild(bellBtn);
+            document.body.appendChild(root);
+
+            const badgeEl = document.getElementById('app-notification-badge');
+            const panelCountEl = document.getElementById('app-notification-panel-count');
+            const listEl = document.getElementById('app-notification-list');
+            const readAllBtn = document.getElementById('app-notification-read-all');
+
+            function getCsrfToken() {
+                return document.querySelector('meta[name="csrf-token"]')?.content
+                    || document.querySelector('input[name="_token"]')?.value
+                    || '';
+            }
+
+            function updateBadge(unreadCount) {
+                const count = Number(unreadCount || 0);
+                if (count > 0) {
+                    badgeEl.textContent = count > 99 ? '99+' : String(count);
+                    badgeEl.classList.remove('hidden');
+                    panelCountEl.textContent = `${count} baru`;
+                    panelCountEl.classList.remove('hidden');
+                } else {
+                    badgeEl.classList.add('hidden');
+                    panelCountEl.classList.add('hidden');
+                }
+            }
+
+            function renderList(notifications) {
+                listEl.innerHTML = '';
+                if (!Array.isArray(notifications) || notifications.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'text-xs text-slate-400 italic text-center py-6';
+                    empty.textContent = 'Belum ada notifikasi.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                notifications.forEach((n) => {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = `w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-2.5 cursor-pointer ${n.is_read ? 'opacity-70' : 'bg-indigo-50/40'}`;
+
+                    const dot = document.createElement('span');
+                    dot.className = `mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.is_read ? 'bg-slate-300' : 'bg-indigo-600'}`;
+
+                    const content = document.createElement('div');
+                    content.className = 'min-w-0 flex-1 space-y-0.5';
+
+                    const top = document.createElement('div');
+                    top.className = 'flex items-center justify-between gap-2';
+
+                    const title = document.createElement('span');
+                    title.className = 'text-xs font-bold text-slate-900 truncate';
+                    title.textContent = n.title || 'Notifikasi';
+
+                    const time = document.createElement('span');
+                    time.className = 'text-[10px] text-slate-400 shrink-0';
+                    time.textContent = n.created_at_human || '';
+
+                    top.appendChild(title);
+                    top.appendChild(time);
+
+                    const msg = document.createElement('p');
+                    msg.className = 'text-xs text-slate-600 leading-snug';
+                    msg.textContent = n.message || '';
+
+                    content.appendChild(top);
+                    content.appendChild(msg);
+                    item.appendChild(dot);
+                    item.appendChild(content);
+
+                    item.addEventListener('click', async () => {
+                        if (!n.is_read) {
+                            try {
+                                const res = await fetch(`/notifications/${n.id}/read`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': getCsrfToken(),
+                                    },
+                                });
+                                const data = await res.json();
+                                if (data.success) updateBadge(data.unread_count);
+                            } catch (_) {}
+                        }
+                        if (n.url) {
+                            window.location.href = n.url;
+                        } else {
+                            fetchNotifications();
+                        }
+                    });
+
+                    listEl.appendChild(item);
+                });
+            }
+
+            async function fetchNotifications() {
+                try {
+                    const res = await fetch('/notifications', {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    updateBadge(data.unread_count);
+                    renderList(data.notifications);
+                } catch (_) {}
+            }
+
+            bellBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const willOpen = panel.classList.contains('hidden');
+                panel.classList.toggle('hidden');
+                if (willOpen) {
+                    fetchNotifications();
+                }
+            });
+
+            readAllBtn.addEventListener('click', async () => {
+                try {
+                    const res = await fetch('/notifications/read-all', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': getCsrfToken(),
+                        },
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        updateBadge(0);
+                        fetchNotifications();
+                    }
+                } catch (_) {}
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!root.contains(e.target)) {
+                    panel.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    panel.classList.add('hidden');
+                }
+            });
+
+            fetchNotifications();
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    fetchNotifications();
+                }
+            }, 15000);
+        })();
+
+        // 6. 1-Klik Copy Kode Tiket & Referensi Commit
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.btn-copy-ticket');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const text = btn.getAttribute('data-copy-text') || '';
+            if (!text) return;
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    throw new Error('Clipboard API unavailable');
+                }
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+
+            const label = btn.querySelector('.copy-label');
+            const orig = label ? label.textContent : '';
+            if (label) label.textContent = 'Tersalin!';
+            btn.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-700');
+            setTimeout(() => {
+                if (label) label.textContent = orig;
+                btn.classList.remove('border-emerald-300', 'bg-emerald-50', 'text-emerald-700');
+            }, 1500);
+        });
+
+        // 7. Peringatan Unsaved Changes (beforeunload) untuk form input/edit data
+        (function initUnsavedChangesGuard() {
+            let isDirty = false;
+            let isSubmitting = false;
+
+            const isTrackedField = (el) => {
+                if (!el || !el.matches('input, textarea, select')) return false;
+                if (el.id === 'quick-command-input') return false;
+                const form = el.closest('form');
+                if (!form) return false;
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                return method !== 'GET';
+            };
+
+            document.addEventListener('input', (e) => {
+                if (isTrackedField(e.target)) {
+                    isDirty = true;
+                }
+            });
+
+            document.addEventListener('change', (e) => {
+                if (isTrackedField(e.target)) {
+                    isDirty = true;
+                }
+            });
+
+            document.addEventListener('submit', (e) => {
+                const form = e.target.closest('form');
+                if (form && (form.getAttribute('method') || 'GET').toUpperCase() !== 'GET') {
+                    isDirty = false;
+                    isSubmitting = true;
+                    setTimeout(() => {
+                        isSubmitting = false;
+                    }, 3000);
+                }
+            });
+
+            document.addEventListener('reset', (e) => {
+                const form = e.target.closest('form');
+                if (form && (form.getAttribute('method') || 'GET').toUpperCase() !== 'GET') {
+                    isDirty = false;
+                }
+            });
+
+            window.addEventListener('beforeunload', (e) => {
+                if (!isDirty || isSubmitting) return;
+                e.preventDefault();
+                e.returnValue = '';
+            });
+
+            window.clearUnsavedChanges = () => {
+                isDirty = false;
+            };
         })();
     });
 </script>

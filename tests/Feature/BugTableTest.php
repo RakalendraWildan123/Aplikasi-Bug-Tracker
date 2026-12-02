@@ -136,8 +136,8 @@ class BugTableTest extends TestCase
             'assigned_to' => $assignee->id,
         ]);
 
-        // Deleting module sets module_id to null (keeps bug)
-        $module->delete();
+        // Force deleting module sets module_id to null (keeps bug)
+        $module->forceDelete();
         $this->assertNull($bug->fresh()->module_id);
 
         // Deleting assignee developer sets assigned_to to null (keeps bug)
@@ -148,8 +148,8 @@ class BugTableTest extends TestCase
         $creator->delete();
         $this->assertNull($bug->fresh()->created_by);
 
-        // Deleting project cascades to bugs
-        $project->delete();
+        // Force deleting project cascades to bugs
+        $project->forceDelete();
         $this->assertDatabaseMissing('bugs', ['id' => $bug->id]);
     }
 
@@ -257,7 +257,7 @@ class BugTableTest extends TestCase
         $statuses = Bug::query()->pluck('status')->unique()->sort()->values()->all();
 
         $this->assertSame(collect(Bug::SEVERITIES)->sort()->values()->all(), $severities);
-        $this->assertSame(collect(Bug::STATUSES)->sort()->values()->all(), $statuses);
+        $this->assertSame(collect(Bug::STATUSES)->reject(fn ($s) => $s === 'duplicate')->sort()->values()->all(), $statuses);
         $this->assertTrue(Bug::query()->whereNotNull('root_cause')->whereNotNull('solution_notes')->whereNotNull('resolved_at')->exists());
         $this->assertTrue(Bug::query()->get()->contains(fn (Bug $b) => ! empty($b->handover_logs)));
     }

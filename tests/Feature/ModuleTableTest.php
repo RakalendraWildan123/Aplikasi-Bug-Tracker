@@ -65,7 +65,7 @@ class ModuleTableTest extends TestCase
 
         $this->assertDatabaseCount('modules', 2);
 
-        $project->delete();
+        $project->forceDelete();
 
         foreach ($modules as $module) {
             $this->assertDatabaseMissing('modules', ['id' => $module->id]);

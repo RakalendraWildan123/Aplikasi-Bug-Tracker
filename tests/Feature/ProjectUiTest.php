@@ -56,7 +56,7 @@ class ProjectUiTest extends TestCase
         // Attempt DELETE
         $this->actingAs($developer)->delete("/projects/{$project->id}")->assertRedirect(route('projects.index'));
 
-        $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+        $this->assertSoftDeleted('projects', ['id' => $project->id]);
     }
 
     public function test_admin_user_can_view_projects_page(): void
@@ -268,7 +268,7 @@ class ProjectUiTest extends TestCase
 
         $response = $this->actingAs($admin)->delete("/projects/{$project->id}");
         $response->assertRedirect(route('projects.index'));
-        $this->assertDatabaseMissing('projects', ['id' => $project->id]);
+        $this->assertSoftDeleted('projects', ['id' => $project->id]);
     }
 
     public function test_projects_page_renders_create_edit_and_delete_modals(): void
@@ -283,7 +283,7 @@ class ProjectUiTest extends TestCase
         $response->assertSee('id="modal-project-popup-notification"', false);
         $response->assertSee('Tambah Proyek Baru');
         $response->assertSee('Edit Data Proyek');
-        $response->assertSee('Hapus Proyek?');
+        $response->assertSee('Arsipkan Proyek?');
     }
 
     public function test_projects_sidebar_does_not_contain_logout_button(): void

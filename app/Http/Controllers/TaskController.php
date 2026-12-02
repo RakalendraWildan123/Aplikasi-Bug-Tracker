@@ -44,6 +44,7 @@ class TaskController extends Controller
         // 3. Query Koleksi Tasks (Pencatatan bug tidak otomatis menambahkan task baru)
         $tasksQuery = Task::query()
             ->with(['project', 'module', 'creator', 'assignee', 'repoHistories'])
+            ->withCount('comments')
             ->when($activeTab === 'my_tasks', function ($q) use ($currentUser) {
                 $q->where('assigned_to', $currentUser->id);
             })
@@ -64,7 +65,14 @@ class TaskController extends Controller
 
         $projects = Project::query()->orderBy('name')->get(['id', 'name', 'code', 'color']);
         $modules = Module::query()->orderBy('name')->get(['id', 'name', 'project_id']);
-        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()
+            ->where('is_active', true)
+            ->withCount([
+                'assignedTasks as active_tasks_count' => fn ($q) => $q->where('status', '!=', 'done'),
+                'assignedBugs as active_bugs_count' => fn ($q) => $q->whereNotIn('status', ['resolved', 'duplicate']),
+            ])
+            ->orderBy('name')
+            ->get(['id', 'name', 'avatar', 'avatar_bg']);
         $availableBugs = Bug::query()
             ->with(['project:id,code,name'])
             ->whereNull('converted_task_id')
@@ -183,6 +191,10 @@ class TaskController extends Controller
 
         $task = Task::create($validated);
 
+        if ($task->assigned_to) {
+            \App\Services\NotificationService::notifyPicAssigned($user, (int) $task->assigned_to, $task);
+        }
+
         if (! empty($sourceBugId)) {
             Bug::query()
                 ->where('id', $sourceBugId)
@@ -265,7 +277,17 @@ class TaskController extends Controller
             $validated['completed_at'] = null;
         }
 
+        $oldAssignedTo = $task->assigned_to ? (int) $task->assigned_to : null;
+        $oldStatus = (string) $task->status;
+
         $task->update($validated);
+
+        if ($task->assigned_to && (int) $task->assigned_to !== $oldAssignedTo) {
+            \App\Services\NotificationService::notifyPicAssigned($request->user(), (int) $task->assigned_to, $task);
+        }
+        if ($task->status !== $oldStatus) {
+            \App\Services\NotificationService::notifyTaskStatusChanged($request->user(), $task, $oldStatus, (string) $task->status);
+        }
 
         if ($shouldDeleteOld && $oldAttachment) {
             Storage::disk('public')->delete($oldAttachment);
@@ -406,6 +428,8 @@ class TaskController extends Controller
 
         $task->update(['pending_handover' => $pending]);
 
+        \App\Services\NotificationService::notifyHandoverRequested($currentUser, (int) $previousAssignee->id, $task, 'takeover');
+
         $freshTask = $task->fresh(['project', 'module', 'assignee']);
         $message = "Permintaan ambil alih tugas '{$freshTask->title}' telah dikirim ke {$previousAssignee->name} untuk disetujui.";
 
@@ -481,6 +505,8 @@ class TaskController extends Controller
         ];
 
         $task->update(['pending_handover' => $pending]);
+
+        \App\Services\NotificationService::notifyHandoverRequested($currentUser, (int) $targetUser->id, $task, 'transfer');
 
         $freshTask = $task->fresh(['project', 'module', 'assignee']);
         $message = "Permintaan pengalihan tugas '{$freshTask->title}' telah dikirim ke {$targetUser->name} untuk disetujui.";

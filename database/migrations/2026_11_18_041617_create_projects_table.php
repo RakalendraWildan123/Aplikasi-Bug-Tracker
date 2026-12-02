@@ -23,6 +23,7 @@ return new class extends Migration
                 ->index();
             $table->string('color', 50);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

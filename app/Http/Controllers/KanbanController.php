@@ -21,6 +21,7 @@ class KanbanController extends Controller
 
         $query = Task::query()
             ->with(['project', 'module', 'assignee'])
+            ->withCount('comments')
             ->when($projectFilter, function ($q, $projectId) {
                 $q->where('project_id', $projectId);
             })
@@ -134,7 +135,17 @@ class KanbanController extends Controller
             $validated['completed_at'] = null;
         }
 
+        $oldAssignedTo = $task->assigned_to ? (int) $task->assigned_to : null;
+        $oldStatus = (string) $task->status;
+
         $task->update($validated);
+
+        if ($task->assigned_to && (int) $task->assigned_to !== $oldAssignedTo) {
+            \App\Services\NotificationService::notifyPicAssigned($request->user(), (int) $task->assigned_to, $task);
+        }
+        if ($task->status !== $oldStatus) {
+            \App\Services\NotificationService::notifyTaskStatusChanged($request->user(), $task, $oldStatus, (string) $task->status);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -181,7 +192,12 @@ class KanbanController extends Controller
             $updateData['completed_at'] = null;
         }
 
+        $oldStatus = (string) $task->status;
         $task->update($updateData);
+
+        if ($newStatus !== $oldStatus) {
+            \App\Services\NotificationService::notifyTaskStatusChanged($user, $task, $oldStatus, $newStatus);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

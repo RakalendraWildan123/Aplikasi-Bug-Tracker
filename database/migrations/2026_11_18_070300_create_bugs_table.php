@@ -34,7 +34,7 @@ return new class extends Migration
             $table->date('reported_date')->nullable();
             $table->enum('severity', ['critical', 'high', 'medium', 'low'])
                 ->default('medium');
-            $table->enum('status', ['open', 'in_progress', 'review', 'resolved'])
+            $table->enum('status', ['open', 'in_progress', 'review', 'resolved', 'duplicate'])
                 ->default('open');
             $table->text('root_cause')->nullable();
             $table->text('solution_notes')->nullable();
@@ -45,6 +45,10 @@ return new class extends Migration
             $table->foreignId('converted_task_id')
                 ->nullable()
                 ->constrained('tasks')
+                ->nullOnDelete();
+            $table->foreignId('duplicate_of_bug_id')
+                ->nullable()
+                ->constrained('bugs')
                 ->nullOnDelete();
             $table->timestamps();
 

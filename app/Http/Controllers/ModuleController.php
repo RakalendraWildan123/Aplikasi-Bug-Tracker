@@ -15,8 +15,9 @@ class ModuleController extends Controller
     {
         $search = $request->string('search')->toString();
         $projectId = $request->string('project_id')->toString();
+        $showTrashed = $request->boolean('trashed');
 
-        $query = Module::query()
+        $query = ($showTrashed ? Module::onlyTrashed() : Module::query())
             ->with('project')
             ->withCount(['tasks', 'bugs'])
             ->when($search !== '', function ($q) use ($search) {
@@ -43,6 +44,7 @@ class ModuleController extends Controller
             'with_tasks' => Module::query()->has('tasks')->count(),
             'with_bugs' => Module::query()->has('bugs')->count(),
             'projects_count' => Project::query()->has('modules')->count(),
+            'trashed' => Module::onlyTrashed()->count(),
         ];
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -60,6 +62,7 @@ class ModuleController extends Controller
             'metrics' => $metrics,
             'search' => $search,
             'projectIdFilter' => $projectId,
+            'showTrashed' => $showTrashed,
         ]);
     }
 
@@ -138,12 +141,28 @@ class ModuleController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'message' => "Modul {$name} berhasil dihapus.",
+                'message' => "Modul {$name} berhasil diarsipkan. Riwayat bug dan tugas tetap tersimpan.",
             ]);
         }
 
         return redirect()
             ->route('modules.index')
-            ->with('status', "Modul {$name} berhasil dihapus.");
+            ->with('status', "Modul {$name} berhasil diarsipkan. Riwayat bug dan tugas tetap tersimpan.");
+    }
+
+    public function restore(Request $request, Module $module): JsonResponse|RedirectResponse
+    {
+        $module->restore();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => "Modul {$module->name} berhasil dipulihkan.",
+                'module' => $module->fresh()->load('project'),
+            ]);
+        }
+
+        return redirect()
+            ->route('modules.index')
+            ->with('status', "Modul {$module->name} berhasil dipulihkan.");
     }
 }

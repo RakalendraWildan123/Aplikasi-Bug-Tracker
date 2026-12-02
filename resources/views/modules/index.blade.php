@@ -345,7 +345,16 @@
                             @endforeach
                         </select>
 
-                        @if ($search || $projectIdFilter)
+                        <div class="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5 shrink-0">
+                            <a href="{{ route('modules.index') }}" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition {{ ! ($showTrashed ?? false) ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                Aktif
+                            </a>
+                            <a href="{{ route('modules.index', ['trashed' => 1]) }}" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition {{ ($showTrashed ?? false) ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                Arsip ({{ $metrics['trashed'] ?? 0 }})
+                            </a>
+                        </div>
+
+                        @if ($search || $projectIdFilter || ($showTrashed ?? false))
                             <a
                                 href="{{ route('modules.index') }}"
                                 class="p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 transition shrink-0 cursor-pointer"
@@ -423,9 +432,21 @@
                                         </div>
                                     </td>
 
-                                    {{-- 4. Aksi: Edit & Hapus --}}
+                                    {{-- 4. Aksi: Edit & Arsipkan / Pulihkan --}}
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
+                                            @if ($module->trashed())
+                                                <form method="POST" action="{{ route('modules.restore', $module->id) }}">
+                                                    @csrf
+                                                    <button
+                                                        type="submit"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
+                                                        title="Pulihkan modul dari arsip"
+                                                    >
+                                                        <span>Pulihkan</span>
+                                                    </button>
+                                                </form>
+                                            @else
                                             {{-- Tombol Edit Modul --}}
                                             <button
                                                 type="button"
@@ -446,12 +467,13 @@
                                                 data-id="{{ $module->id }}"
                                                 data-name="{{ $module->name }}"
                                                 data-project="{{ $module->project?->name ?? 'Umum' }}"
-                                                title="Hapus modul"
+                                                title="Arsipkan modul"
                                             >
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
                                                 </svg>
                                             </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -669,14 +691,14 @@
                 </svg>
             </div>
 
-            <h3 class="text-base font-bold text-slate-900">Konfirmasi Hapus Modul</h3>
+            <h3 class="text-base font-bold text-slate-900">Konfirmasi Arsip Modul</h3>
             <p class="text-xs text-slate-600 mt-1">
-                Apakah Anda yakin ingin menghapus modul <span id="delete-module-name" class="font-bold text-slate-900"></span> (<span id="delete-module-project" class="text-indigo-600 font-semibold"></span>)?
+                Apakah Anda yakin ingin mengarsipkan modul <span id="delete-module-name" class="font-bold text-slate-900"></span> (<span id="delete-module-project" class="text-indigo-600 font-semibold"></span>)?
             </p>
 
             <div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                <p class="font-semibold text-slate-800 mb-0.5">Informasi Penghapusan:</p>
-                <p>Tugas dan temuan bug yang terhubung dengan modul ini akan tersimpan aman di sistem, namun status modulnya akan dikosongkan.</p>
+                <p class="font-semibold text-slate-800 mb-0.5">Informasi Pengarsipan:</p>
+                <p>Modul akan dipindahkan ke arsip (soft delete). Seluruh riwayat bug dan tugas lama yang terhubung tetap tersimpan aman dan dapat dipulihkan kapan saja.</p>
             </div>
 
             <form id="form-delete-module" method="POST" action="" class="mt-5 flex items-center justify-end gap-3">

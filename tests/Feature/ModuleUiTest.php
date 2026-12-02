@@ -54,7 +54,7 @@ class ModuleUiTest extends TestCase
         // Attempt DELETE
         $this->actingAs($developer)->delete("/modules/{$module->id}")->assertRedirect(route('modules.index'));
 
-        $this->assertDatabaseMissing('modules', ['id' => $module->id]);
+        $this->assertSoftDeleted('modules', ['id' => $module->id]);
     }
 
     public function test_admin_user_can_view_modules_page(): void
@@ -300,7 +300,7 @@ class ModuleUiTest extends TestCase
         $response = $this->actingAs($admin)->delete("/modules/{$module->id}");
 
         $response->assertRedirect('/modules');
-        $this->assertDatabaseMissing('modules', [
+        $this->assertSoftDeleted('modules', [
             'id' => $module->id,
         ]);
     }

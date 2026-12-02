@@ -72,7 +72,7 @@ class RepoHistoryTableTest extends TestCase
 
         $this->assertDatabaseCount('repo_histories', 2);
 
-        $project->delete();
+        $project->forceDelete();
 
         foreach ($histories as $history) {
             $this->assertDatabaseMissing('repo_histories', ['id' => $history->id]);

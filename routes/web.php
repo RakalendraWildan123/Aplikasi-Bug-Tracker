@@ -42,6 +42,9 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::post('/kanban/tasks/{task}/handover/cancel', [\App\Http\Controllers\TaskController::class, 'cancelHandover'])->name('kanban.tasks.handover.cancel');
 
     Route::get('/quick-search', \App\Http\Controllers\QuickSearchController::class)->name('quick-search');
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     Route::get('/bugs', [\App\Http\Controllers\BugController::class, 'index'])->name('bugs.index');
     Route::get('/bugs/check-duplicate', [\App\Http\Controllers\BugController::class, 'checkDuplicate'])->name('bugs.check-duplicate');
@@ -51,6 +54,11 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::delete('/bugs/{bug}', [\App\Http\Controllers\BugController::class, 'destroy'])->name('bugs.destroy');
     Route::post('/bugs/{bug}/takeover', [\App\Http\Controllers\BugController::class, 'takeover'])->name('bugs.takeover');
     Route::post('/bugs/{bug}/convert-to-task', [\App\Http\Controllers\BugController::class, 'convertToTask'])->name('bugs.convert-to-task');
+    Route::get('/bugs/{bug}/comments', [\App\Http\Controllers\CommentController::class, 'indexBug'])->name('bugs.comments.index');
+    Route::post('/bugs/{bug}/comments', [\App\Http\Controllers\CommentController::class, 'storeBug'])->name('bugs.comments.store');
+    Route::get('/tasks/{task}/comments', [\App\Http\Controllers\CommentController::class, 'indexTask'])->name('tasks.comments.index');
+    Route::post('/tasks/{task}/comments', [\App\Http\Controllers\CommentController::class, 'storeTask'])->name('tasks.comments.store');
+    Route::delete('/comments/{comment}', [\App\Http\Controllers\CommentController::class, 'destroy'])->name('comments.destroy');
 
     // Riwayat Rilis & Repo Modul
     Route::get('/releases', [\App\Http\Controllers\RepoHistoryController::class, 'index'])->name('releases.index');
@@ -85,6 +93,7 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::get('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
     Route::put('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
     Route::post('/projects/{project}/regenerate-key', [\App\Http\Controllers\ProjectController::class, 'regenerateApiKey'])->name('projects.regenerate-key');
+    Route::post('/projects/{project}/restore', [\App\Http\Controllers\ProjectController::class, 'restore'])->withTrashed()->name('projects.restore');
     Route::delete('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'destroy'])->name('projects.destroy');
 
     // Master Modul / CRUD Modul
@@ -92,6 +101,7 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::post('/modules', [\App\Http\Controllers\ModuleController::class, 'store'])->name('modules.store');
     Route::get('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'show'])->name('modules.show');
     Route::put('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'update'])->name('modules.update');
+    Route::post('/modules/{module}/restore', [\App\Http\Controllers\ModuleController::class, 'restore'])->withTrashed()->name('modules.restore');
     Route::delete('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'destroy'])->name('modules.destroy');
 
     // Fitur Master Data Khusus Atasan / Admin

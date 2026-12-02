@@ -356,7 +356,16 @@
                                 <option value="archived" @selected($statusFilter === 'archived')>Diarsipkan (Archived)</option>
                             </select>
 
-                            @if ($search || $statusFilter)
+                            <div class="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5 shrink-0">
+                                <a href="{{ route('projects.index') }}" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition {{ ! ($showTrashed ?? false) ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                    Aktif
+                                </a>
+                                <a href="{{ route('projects.index', ['trashed' => 1]) }}" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition {{ ($showTrashed ?? false) ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900' }}">
+                                    Arsip ({{ $metrics['trashed'] ?? 0 }})
+                                </a>
+                            </div>
+
+                            @if ($search || $statusFilter || ($showTrashed ?? false))
                                 <a
                                     href="{{ route('projects.index') }}"
                                     class="p-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 transition shrink-0 cursor-pointer"
@@ -484,9 +493,21 @@
                                         </div>
                                     </td>
 
-                                    {{-- 5. Aksi: Edit & Hapus --}}
+                                    {{-- 5. Aksi: Edit & Arsipkan / Pulihkan --}}
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
+                                            @if ($project->trashed())
+                                                <form method="POST" action="{{ route('projects.restore', $project->id) }}">
+                                                    @csrf
+                                                    <button
+                                                        type="submit"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
+                                                        title="Pulihkan proyek dari arsip"
+                                                    >
+                                                        <span>Pulihkan</span>
+                                                    </button>
+                                                </form>
+                                            @else
                                             {{-- Tombol Edit Proyek --}}
                                             <button
                                                 type="button"
@@ -507,12 +528,13 @@
                                                 data-id="{{ $project->id }}"
                                                 data-name="{{ $project->name }}"
                                                 data-code="{{ $project->code }}"
-                                                title="Hapus proyek"
+                                                title="Arsipkan proyek"
                                             >
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
                                                 </svg>
                                             </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -841,14 +863,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
                     </svg>
                 </div>
-                <h3 class="text-lg font-bold text-slate-900">Hapus Proyek?</h3>
+                <h3 class="text-lg font-bold text-slate-900">Arsipkan Proyek?</h3>
             </div>
 
             <p class="text-sm text-slate-600 mb-2">
-                Apakah Anda yakin ingin menghapus proyek <span id="delete-project-name" class="font-bold text-slate-900"></span> (<span id="delete-project-code" class="font-mono font-semibold text-slate-700"></span>)?
+                Apakah Anda yakin ingin mengarsipkan proyek <span id="delete-project-name" class="font-bold text-slate-900"></span> (<span id="delete-project-code" class="font-mono font-semibold text-slate-700"></span>)?
             </p>
-            <p class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200">
-                Peringatan: Seluruh modul, tugas, dan temuan bug yang tertaut pada proyek ini akan ikut terhapus karena relasi database terkait.
+            <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                Informasi: Proyek akan dipindahkan ke arsip (soft delete) dan tidak muncul di pilihan input baru. Seluruh riwayat bug, tugas, dan rilis lama tetap tersimpan aman dan dapat dipulihkan kapan saja.
             </p>
 
             <form id="form-delete-project" method="POST" action="" class="mt-6 flex items-center justify-end gap-3">

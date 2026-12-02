@@ -96,6 +96,11 @@
                 Masuk
             </button>
         </form>
+
+        <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
+            <p class="font-semibold text-slate-800 mb-0.5">Lupa password atau terkendala masuk?</p>
+            <p>Hubungi <span class="font-semibold text-slate-800">Admin / Atasan</span> untuk mereset password melalui menu <span class="font-semibold text-slate-800">Master Akun</span>, lalu segera ubah password di menu <span class="font-semibold text-slate-800">Akun Saya</span> setelah berhasil masuk.</p>
+        </div>
     </div>
 
     <script>

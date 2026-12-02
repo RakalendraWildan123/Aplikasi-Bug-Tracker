@@ -134,8 +134,8 @@ class TaskTableTest extends TestCase
             'assigned_to' => $assignee->id,
         ]);
 
-        // Deleting module sets module_id to null (keeps task)
-        $module->delete();
+        // Force deleting module sets module_id to null (keeps task)
+        $module->forceDelete();
         $this->assertNull($task->fresh()->module_id);
 
         // Deleting assignee developer sets assigned_to to null (keeps task)
@@ -146,8 +146,8 @@ class TaskTableTest extends TestCase
         $creator->delete();
         $this->assertNull($task->fresh()->created_by);
 
-        // Deleting project cascades to tasks
-        $project->delete();
+        // Force deleting project cascades to tasks
+        $project->forceDelete();
         $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
     }
 

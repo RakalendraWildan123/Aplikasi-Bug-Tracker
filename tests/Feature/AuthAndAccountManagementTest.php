@@ -468,4 +468,12 @@ class AuthAndAccountManagementTest extends TestCase
             ->assertOk()
             ->assertDontSee('id="default-password-alert"', false);
     }
+
+    public function test_login_page_displays_admin_password_reset_guidance(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Lupa password atau terkendala masuk?')
+            ->assertSee('Master Akun');
+    }
 }

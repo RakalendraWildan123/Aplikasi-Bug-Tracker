@@ -412,6 +412,7 @@
                             <option value="in_progress" {{ $selectedStatus === 'in_progress' ? 'selected' : '' }}>In Progress</option>
                             <option value="review" {{ $selectedStatus === 'review' ? 'selected' : '' }}>Review</option>
                             <option value="resolved" {{ $selectedStatus === 'resolved' ? 'selected' : '' }}>Resolved</option>
+                            <option value="duplicate" {{ $selectedStatus === 'duplicate' ? 'selected' : '' }}>Duplikat</option>
                         </select>
                     </div>
 
@@ -472,18 +473,21 @@
                         'in_progress' => 'bg-sky-50 text-sky-700 border-sky-200',
                         'review' => 'bg-violet-50 text-violet-700 border-violet-200',
                         'resolved' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        'duplicate' => 'bg-slate-100 text-slate-700 border-slate-300',
                     ];
                     $statusDots = [
                         'open' => 'bg-rose-500',
                         'in_progress' => 'bg-sky-500',
                         'review' => 'bg-violet-500',
                         'resolved' => 'bg-emerald-500',
+                        'duplicate' => 'bg-slate-500',
                     ];
                     $statusLabels = [
                         'open' => 'Open',
                         'in_progress' => 'In Progress',
                         'review' => 'Review',
                         'resolved' => 'Resolved',
+                        'duplicate' => 'Duplikat',
                     ];
                 @endphp
 
@@ -519,13 +523,21 @@
                                 'created_at' => $bug->created_at ? $bug->created_at->format('d M Y, H:i') : '-',
                                 'attachment_url' => $bug->attachment_url,
                                 'attachment_name' => $bug->attachment_name,
+                                'duplicate_of_bug_id' => $bug->duplicate_of_bug_id,
                                 'handover_logs' => $bug->handover_logs ?? [],
                             ];
                         @endphp
                         <div class="p-4 hover:bg-slate-50/60 transition-colors" id="card-bug-{{ $bug->id }}">
+                            @php
+                                $bugCode = 'BUG-' . str_pad((string) $bug->id, 3, '0', STR_PAD_LEFT);
+                                $bugCommitRef = "[FIX] #{$bugCode}: {$bug->title}";
+                            @endphp
                             {{-- Header Kartu: Judul Bug & Badge Status/Keparahan --}}
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
+                                    <div class="mb-1">
+                                        @include('partials.copy-ticket-badge', ['code' => $bugCode, 'commitRef' => $bugCommitRef])
+                                    </div>
                                     <button
                                         type="button"
                                         class="btn-detail-bug text-left font-bold text-sm text-slate-900 hover:text-indigo-600 transition cursor-pointer leading-snug group flex items-start gap-1"
@@ -550,6 +562,12 @@
                                             <span class="text-xs text-slate-600 font-medium">
                                                 {{ $bug->module->name }}
                                             </span>
+                                        @endif
+                                        @if ($bug->status === 'duplicate' && $bug->duplicateOf)
+                                            @php $origCode = 'BUG-' . str_pad((string) $bug->duplicateOf->id, 3, '0', STR_PAD_LEFT); @endphp
+                                            <a href="{{ route('bugs.index', ['search' => $bug->duplicateOf->title]) }}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+                                                Duplikat dari #{{ $origCode }} ↗
+                                            </a>
                                         @endif
                                     </div>
                                 </div>
@@ -752,12 +770,20 @@
                                         'solution_notes' => $bug->solution_notes,
                                         'resolved_at' => $bug->resolved_at ? $bug->resolved_at->format('d M Y, H:i') : null,
                                         'created_at' => $bug->created_at ? $bug->created_at->format('d M Y, H:i') : '-',
+                                        'duplicate_of_bug_id' => $bug->duplicate_of_bug_id,
                                         'handover_logs' => $bug->handover_logs ?? [],
                                     ];
                                 @endphp
                                 <tr class="hover:bg-slate-50/70 transition-colors group" id="row-bug-{{ $bug->id }}">
                                     {{-- 1. Judul, Deskripsi & Solusi Bug --}}
                                     <td class="py-3 pl-4 pr-2.5 max-w-[200px] lg:max-w-[240px] xl:max-w-xs border-b border-slate-100">
+                                        @php
+                                            $bugCode = 'BUG-' . str_pad((string) $bug->id, 3, '0', STR_PAD_LEFT);
+                                            $bugCommitRef = "[FIX] #{$bugCode}: {$bug->title}";
+                                        @endphp
+                                        <div class="mb-1">
+                                            @include('partials.copy-ticket-badge', ['code' => $bugCode, 'commitRef' => $bugCommitRef])
+                                        </div>
                                         <button
                                             type="button"
                                             class="btn-detail-bug text-left font-bold text-slate-900 hover:text-indigo-600 transition cursor-pointer leading-snug group/btn flex items-start gap-1"
@@ -779,6 +805,12 @@
 
                                         {{-- Badge Solusi & Akar Masalah --}}
                                         <div class="mt-1.5 flex flex-wrap gap-1.5">
+                                            @if ($bug->status === 'duplicate' && $bug->duplicateOf)
+                                                @php $origCode = 'BUG-' . str_pad((string) $bug->duplicateOf->id, 3, '0', STR_PAD_LEFT); @endphp
+                                                <a href="{{ route('bugs.index', ['search' => $bug->duplicateOf->title]) }}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100" title="Buka tiket asli: {{ $bug->duplicateOf->title }}">
+                                                    <span>Duplikat dari #{{ $origCode }} ↗</span>
+                                                </a>
+                                            @endif
                                             @if ($bug->solution_notes)
                                                 <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                                     <svg class="w-3 h-3 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -1037,8 +1069,17 @@
                             <option value="in_progress">In Progress</option>
                             <option value="review">Review</option>
                             <option value="resolved">Resolved</option>
+                            <option value="duplicate">Duplikat (Duplicate)</option>
                         </select>
                     </div>
+                </div>
+
+                {{-- Pilih Tiket Asli jika Status = Duplikat --}}
+                <div id="detail-duplicate-of-wrapper" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <label for="detail-duplicate-of-bug-id" class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1">Duplikat dari Tiket Bug Asli <span class="text-rose-500">*</span></label>
+                    <select id="detail-duplicate-of-bug-id" name="duplicate_of_bug_id" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                        <option value="">-- Pilih Bug Asli (#BUG-xxx) --</option>
+                    </select>
                 </div>
 
                 {{-- Pelapor & Tanggal --}}
@@ -1061,7 +1102,7 @@
                         <select id="detail-edit-assigned-to" name="assigned_to" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer">
                             <option value="">-- Belum Ditugaskan (Open) --</option>
                             @foreach ($developers as $dev)
-                                <option value="{{ $dev->id }}">{{ $dev->name }}</option>
+                                <option value="{{ $dev->id }}">{{ $dev->name }} ({{ (int) ($dev->active_tasks_count ?? 0) }} tugas aktif, {{ (int) ($dev->active_bugs_count ?? 0) }} bug aktif)</option>
                             @endforeach
                         </select>
                     @else
@@ -1125,6 +1166,9 @@
                         {{-- Diisi secara dinamis oleh JavaScript --}}
                     </div>
                 </div>
+
+                {{-- Diskusi & Komentar Bug --}}
+                @include('partials.comments', ['prefix' => 'bug-detail'])
 
                 {{-- Tombol Aksi di Bawah Form Detail --}}
                 <div class="flex items-center justify-between pt-4 border-t border-slate-200 shrink-0">
@@ -1195,6 +1239,15 @@
                         <option value="resolved">Resolved (Telah Diselesaikan)</option>
                         <option value="in_progress">In Progress (Sedang Dikerjakan)</option>
                         <option value="open">Open (Belum Diselesaikan)</option>
+                        <option value="duplicate">Duplikat (Tutup sebagai Duplikat)</option>
+                    </select>
+                </div>
+
+                {{-- Pilih Tiket Asli jika Status = Duplikat --}}
+                <div id="solution-duplicate-of-wrapper" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <label for="solution-duplicate-of-bug-id" class="block text-xs font-bold text-amber-900 uppercase tracking-wider mb-1">Duplikat dari Tiket Bug Asli <span class="text-rose-500">*</span></label>
+                    <select id="solution-duplicate-of-bug-id" name="duplicate_of_bug_id" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 cursor-pointer">
+                        <option value="">-- Pilih Bug Asli (#BUG-xxx) --</option>
                     </select>
                 </div>
 
@@ -1325,7 +1378,7 @@
                         <select id="create-bug-assigned-to" name="assigned_to" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer">
                             <option value="">-- Belum Ditugaskan (Open / Terbuka untuk Developer) --</option>
                             @foreach ($developers as $dev)
-                                <option value="{{ $dev->id }}">{{ $dev->name }}</option>
+                                <option value="{{ $dev->id }}">{{ $dev->name }} ({{ (int) ($dev->active_tasks_count ?? 0) }} tugas aktif, {{ (int) ($dev->active_bugs_count ?? 0) }} bug aktif)</option>
                             @endforeach
                         </select>
                     @else
@@ -1498,6 +1551,57 @@
                 filterModulesByProject(detailEditProject, detailEditModule);
             });
 
+            let cachedLinkableBugs = null;
+            const loadLinkableBugs = async () => {
+                if (cachedLinkableBugs !== null) return cachedLinkableBugs;
+                try {
+                    const res = await fetch('/bugs/check-duplicate?all=1', { headers: { 'Accept': 'application/json' } });
+                    const json = res.ok ? await res.json() : {};
+                    cachedLinkableBugs = Array.isArray(json.matches) ? json.matches : [];
+                } catch (_) {
+                    cachedLinkableBugs = [];
+                }
+                return cachedLinkableBugs;
+            };
+
+            const syncDuplicateField = async (statusSelectId, wrapperId, bugSelectId, currentBugId = null, selectedDuplicateId = null) => {
+                const statusEl = document.getElementById(statusSelectId);
+                const wrapperEl = document.getElementById(wrapperId);
+                const bugEl = document.getElementById(bugSelectId);
+                if (!statusEl || !wrapperEl || !bugEl) return;
+
+                const isDuplicate = statusEl.value === 'duplicate';
+                wrapperEl.classList.toggle('hidden', !isDuplicate);
+                bugEl.required = isDuplicate;
+
+                if (isDuplicate) {
+                    const activeId = currentBugId ?? (bugEl.dataset.currentBugId || null);
+                    if (currentBugId !== null) bugEl.dataset.currentBugId = String(currentBugId);
+                    const targetVal = selectedDuplicateId !== null ? String(selectedDuplicateId || '') : bugEl.value;
+
+                    const list = await loadLinkableBugs();
+                    bugEl.innerHTML = '<option value="">-- Pilih Bug Asli (#BUG-xxx) --</option>';
+                    list.forEach((b) => {
+                        const opt = document.createElement('option');
+                        opt.value = String(b.id);
+                        opt.textContent = `#${b.code} — ${b.title}`;
+                        if (activeId && String(b.id) === String(activeId)) opt.disabled = true;
+                        bugEl.appendChild(opt);
+                    });
+                    if (targetVal) bugEl.value = targetVal;
+                } else if (currentBugId !== null) {
+                    bugEl.dataset.currentBugId = String(currentBugId);
+                    bugEl.value = '';
+                }
+            };
+
+            document.getElementById('detail-edit-status')?.addEventListener('change', () => {
+                syncDuplicateField('detail-edit-status', 'detail-duplicate-of-wrapper', 'detail-duplicate-of-bug-id');
+            });
+            document.getElementById('solution-status')?.addEventListener('change', () => {
+                syncDuplicateField('solution-status', 'solution-duplicate-of-wrapper', 'solution-duplicate-of-bug-id');
+            });
+
             const openDetailModal = (data) => {
                 formDetail.action = `/bugs/${data.id}`;
                 document.getElementById('detail-edit-title').value = data.title || '';
@@ -1505,6 +1609,7 @@
                 filterModulesByProject(detailEditProject, detailEditModule, data.module_id);
                 document.getElementById('detail-edit-severity').value = data.severity || 'medium';
                 document.getElementById('detail-edit-status').value = data.status || 'open';
+                syncDuplicateField('detail-edit-status', 'detail-duplicate-of-wrapper', 'detail-duplicate-of-bug-id', data.id, data.duplicate_of_bug_id);
                 document.getElementById('detail-edit-reported-by').value = data.reported_by && data.reported_by !== '-' ? data.reported_by : '';
                 document.getElementById('detail-edit-reported-date').value = data.reported_date_raw || '';
                 const detailAssignedName = document.getElementById('detail-assigned-name');
@@ -1622,6 +1727,10 @@
                     timelineContainer.appendChild(resolvedEvent);
                 }
 
+                if (window.CommentsManager) {
+                    window.CommentsManager.load('bug-detail', `/bugs/${data.id}/comments`);
+                }
+
                 modalDetail.classList.remove('hidden');
             };
 
@@ -1643,6 +1752,7 @@
                 document.getElementById('solution-module-badge').textContent = data.module_name ? `• ${data.module_name}` : '';
                 document.getElementById('solution-bug-title').textContent = data.title;
                 document.getElementById('solution-status').value = data.status || 'resolved';
+                syncDuplicateField('solution-status', 'solution-duplicate-of-wrapper', 'solution-duplicate-of-bug-id', data.id, data.duplicate_of_bug_id);
                 document.getElementById('solution-root-cause').value = data.root_cause || '';
                 document.getElementById('solution-notes').value = data.solution_notes || '';
 

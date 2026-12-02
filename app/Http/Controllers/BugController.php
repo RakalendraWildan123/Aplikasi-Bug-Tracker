@@ -36,7 +36,8 @@ class BugController extends Controller
         ];
 
         $bugsQuery = Bug::query()
-            ->with(['project', 'module', 'creator', 'assignee', 'convertedTask'])
+            ->with(['project', 'module', 'creator', 'assignee', 'convertedTask', 'duplicateOf:id,title,status'])
+            ->withCount('comments')
             ->when($search, function ($q, $term) {
                 $q->where(function ($sub) use ($term) {
                     $sub->where('title', 'like', "%{$term}%")
@@ -56,7 +57,14 @@ class BugController extends Controller
 
         $projects = Project::query()->orderBy('name')->get(['id', 'name', 'code', 'color']);
         $modules = Module::query()->orderBy('name')->get(['id', 'name', 'project_id']);
-        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()
+            ->where('is_active', true)
+            ->withCount([
+                'assignedTasks as active_tasks_count' => fn ($q) => $q->where('status', '!=', 'done'),
+                'assignedBugs as active_bugs_count' => fn ($q) => $q->whereNotIn('status', ['resolved', 'duplicate']),
+            ])
+            ->orderBy('name')
+            ->get(['id', 'name', 'avatar', 'avatar_bg']);
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -141,6 +149,10 @@ class BugController extends Controller
 
         $bug = Bug::create($validated);
 
+        if ($bug->assigned_to) {
+            \App\Services\NotificationService::notifyPicAssigned($user, (int) $bug->assigned_to, $bug);
+        }
+
 
 
         if ($request->wantsJson()) {
@@ -156,7 +168,7 @@ class BugController extends Controller
 
     public function show(Request $request, Bug $bug): JsonResponse
     {
-        $bug->load(['project', 'module', 'creator', 'assignee']);
+        $bug->load(['project', 'module', 'creator', 'assignee', 'duplicateOf:id,title,status']);
 
         return response()->json([
             'success' => true,
@@ -178,6 +190,7 @@ class BugController extends Controller
             'status' => ['sometimes', 'required', 'string', Rule::in(Bug::STATUSES)],
             'root_cause' => ['nullable', 'string'],
             'solution_notes' => ['nullable', 'string'],
+            'duplicate_of_bug_id' => ['nullable', 'integer', 'exists:bugs,id', 'required_if:status,duplicate'],
             'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'extensions:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
             'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
@@ -185,6 +198,8 @@ class BugController extends Controller
             'project_id.required' => 'Proyek wajib dipilih.',
             'severity.required' => 'Tingkat keparahan (severity) wajib dipilih.',
             'status.required' => 'Status bug wajib dipilih.',
+            'duplicate_of_bug_id.required_if' => 'Pilih tiket bug asli jika menandai sebagai duplikat.',
+            'duplicate_of_bug_id.exists' => 'Tiket bug asli yang dipilih tidak ditemukan.',
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
             'attachment.extensions' => 'Ekstensi file lampiran tidak diizinkan.',
@@ -211,14 +226,36 @@ class BugController extends Controller
         }
 
         if (isset($validated['status'])) {
-            if ($validated['status'] === 'resolved' && ! $bug->resolved_at) {
-                $validated['resolved_at'] = now();
-            } elseif ($validated['status'] !== 'resolved') {
+            if ($validated['status'] === 'duplicate') {
+                if ((int) ($validated['duplicate_of_bug_id'] ?? 0) === (int) $bug->id) {
+                    if ($request->wantsJson()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Bug tidak dapat ditandai sebagai duplikat dari dirinya sendiri.',
+                            'errors' => ['duplicate_of_bug_id' => ['Bug tidak dapat ditandai sebagai duplikat dari dirinya sendiri.']],
+                        ], 422);
+                    }
+
+                    return redirect()->back()->withErrors(['duplicate_of_bug_id' => 'Bug tidak dapat ditandai sebagai duplikat dari dirinya sendiri.'])->withInput();
+                }
                 $validated['resolved_at'] = null;
+            } else {
+                $validated['duplicate_of_bug_id'] = null;
+                if ($validated['status'] === 'resolved' && ! $bug->resolved_at) {
+                    $validated['resolved_at'] = now();
+                } elseif ($validated['status'] !== 'resolved') {
+                    $validated['resolved_at'] = null;
+                }
             }
         }
 
+        $oldAssignedTo = $bug->assigned_to ? (int) $bug->assigned_to : null;
+
         $bug->update($validated);
+
+        if ($bug->assigned_to && (int) $bug->assigned_to !== $oldAssignedTo) {
+            \App\Services\NotificationService::notifyPicAssigned($request->user(), (int) $bug->assigned_to, $bug);
+        }
 
         if ($shouldDeleteOld && $oldAttachment) {
             Storage::disk('public')->delete($oldAttachment);
@@ -389,6 +426,22 @@ class BugController extends Controller
 
     public function checkDuplicate(Request $request): JsonResponse
     {
+        if ($request->boolean('all')) {
+            $bugs = Bug::query()
+                ->where('status', '!=', 'duplicate')
+                ->latest('id')
+                ->limit(50)
+                ->get(['id', 'title', 'status'])
+                ->map(fn (Bug $b) => [
+                    'id' => $b->id,
+                    'code' => 'BUG-' . str_pad((string) $b->id, 3, '0', STR_PAD_LEFT),
+                    'title' => $b->title,
+                    'status' => $b->status,
+                ]);
+
+            return response()->json(['matches' => $bugs]);
+        }
+
         $title = trim($request->string('title')->toString());
         $projectId = $request->integer('project_id');
 

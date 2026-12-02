@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
@@ -26,6 +28,7 @@ class Bug extends Model
         'in_progress',
         'review',
         'resolved',
+        'duplicate',
     ];
 
     /**
@@ -49,6 +52,7 @@ class Bug extends Model
         'resolved_at',
         'handover_logs',
         'converted_task_id',
+        'duplicate_of_bug_id',
     ];
 
     /**
@@ -77,7 +81,7 @@ class Bug extends Model
      */
     public function project(): BelongsTo
     {
-        return $this->belongsTo(Project::class);
+        return $this->belongsTo(Project::class)->withTrashed();
     }
 
     /**
@@ -85,7 +89,7 @@ class Bug extends Model
      */
     public function module(): BelongsTo
     {
-        return $this->belongsTo(Module::class);
+        return $this->belongsTo(Module::class)->withTrashed();
     }
 
     /**
@@ -94,6 +98,22 @@ class Bug extends Model
     public function convertedTask(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'converted_task_id');
+    }
+
+    /**
+     * @return BelongsTo<Bug, $this>
+     */
+    public function duplicateOf(): BelongsTo
+    {
+        return $this->belongsTo(Bug::class, 'duplicate_of_bug_id');
+    }
+
+    /**
+     * @return HasMany<Bug, $this>
+     */
+    public function duplicates(): HasMany
+    {
+        return $this->hasMany(Bug::class, 'duplicate_of_bug_id');
     }
 
     public function getAttachmentUrlAttribute(): ?string
@@ -115,6 +135,14 @@ class Bug extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(Developer::class, 'assigned_to');
+    }
+
+    /**
+     * @return MorphMany<Comment, $this>
+     */
+    public function comments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable')->latest('id');
     }
 
 
