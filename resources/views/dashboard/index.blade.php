@@ -371,6 +371,9 @@
                 </div>
             </div>
 
+            {{-- Metrik Performa Teknis (MTTR, Bug Density, Regression) --}}
+            @include('partials.technical-metrics', ['technicalMetrics' => $technicalMetrics])
+
             {{-- Banner Kendala Teknis Tugas (Blocker Alert - Jika Ada) --}}
             @if ($blockerTasks->count() > 0)
                 <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50/80 p-4 shadow-2xs">

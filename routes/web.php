@@ -41,7 +41,10 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::post('/kanban/tasks/{task}/handover/reject', [\App\Http\Controllers\TaskController::class, 'rejectHandover'])->name('kanban.tasks.handover.reject');
     Route::post('/kanban/tasks/{task}/handover/cancel', [\App\Http\Controllers\TaskController::class, 'cancelHandover'])->name('kanban.tasks.handover.cancel');
 
+    Route::get('/quick-search', \App\Http\Controllers\QuickSearchController::class)->name('quick-search');
+
     Route::get('/bugs', [\App\Http\Controllers\BugController::class, 'index'])->name('bugs.index');
+    Route::get('/bugs/check-duplicate', [\App\Http\Controllers\BugController::class, 'checkDuplicate'])->name('bugs.check-duplicate');
     Route::post('/bugs', [\App\Http\Controllers\BugController::class, 'store'])->name('bugs.store');
     Route::get('/bugs/{bug}', [\App\Http\Controllers\BugController::class, 'show'])->name('bugs.show');
     Route::put('/bugs/{bug}', [\App\Http\Controllers\BugController::class, 'update'])->name('bugs.update');

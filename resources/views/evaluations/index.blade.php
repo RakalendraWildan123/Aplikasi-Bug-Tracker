@@ -345,6 +345,9 @@
                 </div>
             </div>
 
+            {{-- Metrik Performa Teknis (MTTR, Bug Density, Regression) --}}
+            @include('partials.technical-metrics', ['technicalMetrics' => $technicalMetrics])
+
             {{-- 2. Filter & Pencarian (Responsive Desktop & Tablet) --}}
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
                 <form method="GET" action="{{ route('evaluations.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

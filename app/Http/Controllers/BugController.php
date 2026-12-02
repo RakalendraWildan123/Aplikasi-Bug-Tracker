@@ -96,7 +96,7 @@ class BugController extends Controller
             'status' => ['required', 'string', Rule::in(Bug::STATUSES)],
             'root_cause' => ['nullable', 'string'],
             'solution_notes' => ['nullable', 'string'],
-            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'extensions:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
         ], [
             'title.required' => 'Judul bug wajib diisi.',
             'project_id.required' => 'Proyek wajib dipilih.',
@@ -104,13 +104,14 @@ class BugController extends Controller
             'status.required' => 'Status bug wajib dipilih.',
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.extensions' => 'Ekstensi file lampiran tidak diizinkan.',
             'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $validated['attachment_path'] = $file->store('attachments/bugs', 'public');
-            $validated['attachment_name'] = $file->getClientOriginalName();
+            $validated['attachment_name'] = basename($file->getClientOriginalName());
         }
         unset($validated['attachment']);
 
@@ -177,7 +178,7 @@ class BugController extends Controller
             'status' => ['sometimes', 'required', 'string', Rule::in(Bug::STATUSES)],
             'root_cause' => ['nullable', 'string'],
             'solution_notes' => ['nullable', 'string'],
-            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'extensions:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
             'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
             'title.required' => 'Judul bug wajib diisi.',
@@ -186,6 +187,7 @@ class BugController extends Controller
             'status.required' => 'Status bug wajib dipilih.',
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.extensions' => 'Ekstensi file lampiran tidak diizinkan.',
             'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
 
@@ -195,7 +197,7 @@ class BugController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $validated['attachment_path'] = $file->store('attachments/bugs', 'public');
-            $validated['attachment_name'] = $file->getClientOriginalName();
+            $validated['attachment_name'] = basename($file->getClientOriginalName());
             $shouldDeleteOld = $oldAttachment !== null && $oldAttachment !== $validated['attachment_path'];
         } elseif ($request->boolean('hapus_attachment')) {
             $validated['attachment_path'] = null;
@@ -259,6 +261,21 @@ class BugController extends Controller
     public function takeover(Request $request, Bug $bug): JsonResponse|RedirectResponse
     {
         $currentUser = $request->user();
+
+        if ($bug->status === 'resolved') {
+            $errMsg = 'Bug yang sudah diselesaikan (Resolved) tidak dapat diambil alih.';
+            return $request->wantsJson()
+                ? response()->json(['success' => false, 'message' => $errMsg], 422)
+                : redirect()->back()->with('error_message', $errMsg);
+        }
+
+        if ((int) $bug->assigned_to === (int) $currentUser->id) {
+            $errMsg = 'Bug ini sudah menjadi tanggung jawab Anda.';
+            return $request->wantsJson()
+                ? response()->json(['success' => false, 'message' => $errMsg], 422)
+                : redirect()->back()->with('error_message', $errMsg);
+        }
+
         $previousAssignee = $bug->assignee;
         $note = $request->input('note', 'Diambil alih oleh ' . $currentUser->name);
 
@@ -368,5 +385,57 @@ class BugController extends Controller
         }
 
         return redirect()->route('bugs.index')->with('success_message', $message);
+    }
+
+    public function checkDuplicate(Request $request): JsonResponse
+    {
+        $title = trim($request->string('title')->toString());
+        $projectId = $request->integer('project_id');
+
+        if (mb_strlen($title) < 3) {
+            return response()->json(['matches' => []]);
+        }
+
+        $stopWords = ['yang', 'dan', 'saat', 'pada', 'untuk', 'dari', 'atau', 'dengan', 'the', 'and', 'for', 'with', 'error'];
+        $words = collect(preg_split('/\s+/', mb_strtolower($title)) ?: [])
+            ->map(fn ($w) => trim($w, ".,:;!?\"'()[]{}"))
+            ->filter(fn ($w) => mb_strlen($w) >= 3 && ! in_array($w, $stopWords, true))
+            ->unique()
+            ->take(5)
+            ->values();
+
+        if ($words->isEmpty()) {
+            $words = collect([mb_strtolower($title)]);
+        }
+
+        $query = Bug::query()
+            ->with('project:id,name,code')
+            ->where('status', '!=', 'resolved')
+            ->where(function ($q) use ($words, $title) {
+                $q->where('title', 'like', "%{$title}%");
+                foreach ($words as $word) {
+                    $q->orWhere('title', 'like', "%{$word}%");
+                }
+            });
+
+        if ($projectId > 0) {
+            $query->orderByRaw('CASE WHEN project_id = ? THEN 0 ELSE 1 END', [$projectId]);
+        }
+
+        $matches = $query->latest('id')
+            ->limit(3)
+            ->get(['id', 'project_id', 'title', 'status', 'severity'])
+            ->map(fn (Bug $b) => [
+                'id' => $b->id,
+                'code' => 'BUG-' . str_pad((string) $b->id, 3, '0', STR_PAD_LEFT),
+                'title' => $b->title,
+                'status' => $b->status,
+                'severity' => $b->severity,
+                'project' => $b->project?->name,
+            ]);
+
+        return response()->json([
+            'matches' => $matches,
+        ]);
     }
 }

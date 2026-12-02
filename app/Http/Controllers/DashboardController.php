@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\RepoHistory;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\TechnicalPerformanceService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class DashboardController extends Controller
     /**
      * Tampilkan ringkasan metrik dan aktivitas terpadu pada Dashboard UI.
      */
-    public function index(Request $request): View|JsonResponse
+    public function index(Request $request, TechnicalPerformanceService $techMetricsService): View|JsonResponse
     {
         $user = $request->user();
 
@@ -137,12 +138,15 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $technicalMetrics = $techMetricsService->summary();
+
         // Respon JSON jika diminta secara eksplisit melalui API/AJAX
         if ($request->wantsJson()) {
             return response()->json([
                 'status' => 'online',
                 'name' => config('app.name', 'Aplikasi Bug Tracker'),
                 'metrics' => $metrics,
+                'technical_metrics' => $technicalMetrics,
                 'active_accounts' => $activeAccounts,
                 'latest_release' => $latestRelease,
                 'recent_tasks' => $recentTasks,
@@ -153,6 +157,7 @@ class DashboardController extends Controller
         return view('dashboard.index', compact(
             'user',
             'metrics',
+            'technicalMetrics',
             'latestRelease',
             'recentTasks',
             'blockerTasks',

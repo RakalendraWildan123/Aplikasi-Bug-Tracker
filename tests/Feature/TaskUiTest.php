@@ -762,4 +762,73 @@ class TaskUiTest extends TestCase
         $this->actingAs($dev)->deleteJson("/tasks/{$task->id}")->assertOk();
         \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($oldPath);
     }
+
+    public function test_handover_prevents_self_transfer_done_task_inactive_target_and_unauthorized_transfer(): void
+    {
+        $devA = User::factory()->create(['is_active' => true]);
+        $devB = User::factory()->create(['is_active' => true]);
+        $inactiveDev = User::factory()->create(['is_active' => false]);
+        $project = Project::factory()->create();
+
+        $doneTask = Task::factory()->create([
+            'project_id' => $project->id,
+            'assigned_to' => $devA->id,
+            'status' => 'done',
+        ]);
+
+        // 1. Tugas Done tidak boleh di-transfer atau di-takeover
+        $this->actingAs($devA)->postJson("/tasks/{$doneTask->id}/transfer", [
+            'target_developer_id' => $devB->id,
+        ])->assertStatus(422);
+
+        $this->actingAs($devB)->postJson("/tasks/{$doneTask->id}/takeover")
+            ->assertStatus(422);
+
+        $activeTask = Task::factory()->create([
+            'project_id' => $project->id,
+            'assigned_to' => $devA->id,
+            'status' => 'in_progress',
+        ]);
+
+        // 2. Tidak boleh transfer ke diri sendiri
+        $this->actingAs($devA)->postJson("/tasks/{$activeTask->id}/transfer", [
+            'target_developer_id' => $devA->id,
+        ])->assertStatus(422);
+
+        // 3. Tidak boleh transfer ke user nonaktif
+        $this->actingAs($devA)->postJson("/tasks/{$activeTask->id}/transfer", [
+            'target_developer_id' => $inactiveDev->id,
+        ])->assertStatus(422);
+
+        // 4. Developer lain yang bukan pemilik tugas tidak boleh men-transfer tugas milik devA
+        $this->actingAs($devB)->postJson("/tasks/{$activeTask->id}/transfer", [
+            'target_developer_id' => $devB->id,
+        ])->assertStatus(403);
+    }
+
+    public function test_task_attachment_rejects_disallowed_extension_and_oversized_file(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $dev = User::factory()->create();
+        $project = Project::factory()->create();
+
+        $badExt = \Illuminate\Http\UploadedFile::fake()->create('malware.exe', 50, 'application/octet-stream');
+        $this->actingAs($dev)->postJson('/tasks', [
+            'project_id' => $project->id,
+            'title' => 'Tugas Ekstensi Ditolak',
+            'task_type' => 'feature',
+            'status' => 'todo',
+            'attachment' => $badExt,
+        ])->assertStatus(422)->assertJsonValidationErrors(['attachment']);
+
+        $tooBig = \Illuminate\Http\UploadedFile::fake()->create('lampiran-besar.zip', 6000, 'application/zip');
+        $this->actingAs($dev)->postJson('/tasks', [
+            'project_id' => $project->id,
+            'title' => 'Tugas Ukuran Terlalu Besar',
+            'task_type' => 'feature',
+            'status' => 'todo',
+            'attachment' => $tooBig,
+        ])->assertStatus(422)->assertJsonValidationErrors(['attachment']);
+    }
 }

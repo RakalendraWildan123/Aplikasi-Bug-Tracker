@@ -1371,9 +1371,14 @@
 
                 {{-- 6. Deskripsi Tugas --}}
                 <div>
-                    <label for="input-task-description" class="block text-xs font-semibold text-slate-800 mb-1">
-                        Deskripsi Lengkap
-                    </label>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="input-task-description" class="block text-xs font-semibold text-slate-800">
+                            Deskripsi Lengkap
+                        </label>
+                        <button type="button" onclick="window.insertBugReportTemplate('input-task-description')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            Isi Template Laporan Bug
+                        </button>
+                    </div>
                     <textarea
                         id="input-task-description"
                         name="description"
@@ -1398,7 +1403,12 @@
                                 <span>Hapus lampiran</span>
                             </label>
                         </div>
-                        <img id="task-attachment-preview" src="" alt="Preview lampiran" class="hidden max-h-36 rounded-lg border border-slate-200 bg-white object-contain">
+                        <div class="flex items-end gap-3 flex-wrap">
+                            <img id="task-attachment-preview" src="" alt="Preview lampiran" class="hidden max-h-36 rounded-lg border border-slate-200 bg-white object-contain">
+                            <button type="button" id="btn-annotate-task" class="hidden px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">
+                                ✏️ Anotasi Gambar
+                            </button>
+                        </div>
                     </div>
                     <input
                         id="input-task-attachment"
@@ -1876,12 +1886,18 @@
                         attachmentLink.href = attachUrl;
                         attachmentNameEl.textContent = attachName || 'Lihat Lampiran';
                         if (attachmentPreview) {
+                            const btnAnnotateTask = document.getElementById('btn-annotate-task');
                             if (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(attachUrl)) {
                                 attachmentPreview.src = attachUrl;
                                 attachmentPreview.classList.remove('hidden');
+                                if (btnAnnotateTask) {
+                                    btnAnnotateTask.classList.remove('hidden');
+                                    btnAnnotateTask.onclick = () => window.openImageAnnotator(attachmentPreview.src, 'input-task-attachment', 'task-attachment-preview', attachName || 'task-screenshot.png');
+                                }
                             } else {
                                 attachmentPreview.src = '';
                                 attachmentPreview.classList.add('hidden');
+                                btnAnnotateTask?.classList.add('hidden');
                             }
                         }
                         attachmentCurrent.classList.remove('hidden');
@@ -1890,6 +1906,7 @@
                             attachmentPreview.src = '';
                             attachmentPreview.classList.add('hidden');
                         }
+                        document.getElementById('btn-annotate-task')?.classList.add('hidden');
                         attachmentCurrent.classList.add('hidden');
                     }
                 }
@@ -2401,5 +2418,28 @@
         });
     </script>
 
+    @include('partials.image-annotator')
+    <script>
+        document.getElementById('input-task-attachment')?.addEventListener('change', function () {
+            const file = this.files?.[0];
+            const currentBox = document.getElementById('task-attachment-current');
+            const preview = document.getElementById('task-attachment-preview');
+            const btnAnnotate = document.getElementById('btn-annotate-task');
+            const nameEl = document.getElementById('task-attachment-name');
+            if (file && /^image\//i.test(file.type)) {
+                const url = URL.createObjectURL(file);
+                if (nameEl) nameEl.textContent = file.name;
+                if (preview) {
+                    preview.src = url;
+                    preview.classList.remove('hidden');
+                }
+                if (btnAnnotate) {
+                    btnAnnotate.classList.remove('hidden');
+                    btnAnnotate.onclick = () => window.openImageAnnotator(preview.src, 'input-task-attachment', 'task-attachment-preview', file.name);
+                }
+                currentBox?.classList.remove('hidden');
+            }
+        });
+    </script>
 </body>
 </html>

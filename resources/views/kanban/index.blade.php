@@ -1708,14 +1708,16 @@
                 if (oldStatus === newStatus) return;
 
                 const sourceDropzone = cardElement.closest('.kanban-dropzone');
+                const sourceNextSibling = cardElement.nextElementSibling;
                 const targetDropzone = document.querySelector(`.kanban-dropzone[data-status="${newStatus}"]`);
                 if (!targetDropzone) return;
 
-                // 1. UPDATE UI SECARA INSTAN (< 10ms - jauh di bawah 0.8 detik)
+                // 1. UPDATE UI SECARA INSTAN (Optimistic UI < 10ms)
                 const targetPlaceholder = targetDropzone.querySelector('.empty-placeholder');
                 if (targetPlaceholder) targetPlaceholder.remove();
 
-                // Pindahkan elemen kartu ke kolom tujuan secara instan
+                // Pastikan kartu langsung solid (tidak menunggu dragend) dan pindah ke kolom tujuan secara instan
+                cardElement.classList.remove('opacity-50', 'ring-slate-900');
                 targetDropzone.insertBefore(cardElement, targetDropzone.firstChild);
 
                 // Perbarui status atribut, garis warna status, select & tombol panah pada kartu
@@ -1725,7 +1727,7 @@
                 cardElement.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-50/20');
                 setTimeout(() => {
                     cardElement.classList.remove('ring-2', 'ring-emerald-400', 'bg-emerald-50/20');
-                }, 600);
+                }, 450);
 
                 // Hitung ulang jumlah kartu di setiap kolom secara langsung
                 refreshColumnCounters();
@@ -1748,20 +1750,24 @@
                         showToast(data.message || 'Status tugas berhasil diperbarui.');
                     } else {
                         // Rollback jika server mengembalikan error (misal 403 Forbidden)
-                        rollbackTaskMove(cardElement, oldStatus, sourceDropzone);
+                        rollbackTaskMove(cardElement, oldStatus, sourceDropzone, sourceNextSibling);
                         showToast(data.message || 'Gagal memperbarui status tugas di server.', true);
                     }
                 } catch (error) {
                     // Rollback jika koneksi jaringan terputus
-                    rollbackTaskMove(cardElement, oldStatus, sourceDropzone);
+                    rollbackTaskMove(cardElement, oldStatus, sourceDropzone, sourceNextSibling);
                     showToast('Koneksi terputus, pemindahan status dibatalkan.', true);
                 }
             };
 
-            // Fungsi Rollback jika AJAX gagal
-            const rollbackTaskMove = (cardElement, previousStatus, originDropzone) => {
+            // Fungsi Rollback jika AJAX gagal (mengembalikan ke posisi semula)
+            const rollbackTaskMove = (cardElement, previousStatus, originDropzone, nextSibling = null) => {
                 if (!cardElement || !originDropzone) return;
-                originDropzone.appendChild(cardElement);
+                if (nextSibling && nextSibling.parentNode === originDropzone) {
+                    originDropzone.insertBefore(cardElement, nextSibling);
+                } else {
+                    originDropzone.appendChild(cardElement);
+                }
                 updateCardStatusElements(cardElement, previousStatus);
                 refreshColumnCounters();
             };
@@ -1847,7 +1853,9 @@
                 dropzone.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     e.dataTransfer.dropEffect = 'move';
-                    dropzone.classList.add('bg-indigo-50/70', 'border-indigo-300');
+                    if (!dropzone.classList.contains('bg-indigo-50/70')) {
+                        dropzone.classList.add('bg-indigo-50/70', 'border-indigo-300');
+                    }
                 });
 
                 dropzone.addEventListener('dragleave', (e) => {

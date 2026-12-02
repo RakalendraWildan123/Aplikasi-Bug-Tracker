@@ -1079,7 +1079,12 @@
 
                 {{-- Deskripsi Permasalahan --}}
                 <div>
-                    <label for="detail-edit-description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Deskripsi Permasalahan</label>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="detail-edit-description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Deskripsi Permasalahan</label>
+                        <button type="button" onclick="window.insertBugReportTemplate('detail-edit-description')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            Isi Template Laporan Bug
+                        </button>
+                    </div>
                     <textarea id="detail-edit-description" name="description" rows="3" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900" placeholder="Detail langkah reproduksi bug..."></textarea>
                 </div>
 
@@ -1096,7 +1101,12 @@
                                 <span>Hapus lampiran</span>
                             </label>
                         </div>
-                        <img id="detail-attachment-preview" src="" alt="Preview lampiran" class="hidden max-h-36 rounded-lg border border-slate-200 bg-white object-contain">
+                        <div class="flex items-end gap-3 flex-wrap">
+                            <img id="detail-attachment-preview" src="" alt="Preview lampiran" class="hidden max-h-36 rounded-lg border border-slate-200 bg-white object-contain">
+                            <button type="button" id="btn-annotate-detail-bug" class="hidden px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">
+                                ✏️ Anotasi Gambar
+                            </button>
+                        </div>
                     </div>
                     <input type="file" id="detail-edit-attachment" name="attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
                     <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
@@ -1250,6 +1260,7 @@
                 <div>
                     <label for="create-bug-title" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Judul Bug <span class="text-rose-500">*</span></label>
                     <input type="text" id="create-bug-title" name="title" required placeholder="Contoh: Timeout 504 saat ekspor PDF" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900">
+                    <div id="create-bug-duplicate-warning" class="hidden mt-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 space-y-1"></div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1331,8 +1342,13 @@
                 </div>
 
                 <div>
-                    <label for="create-bug-description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Deskripsi &amp; Langkah Reproduksi</label>
-                    <textarea id="create-bug-description" name="description" rows="2" placeholder="Uraikan detail masalah atau langkah reproduksi bug..." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900"></textarea>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="create-bug-description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Deskripsi &amp; Langkah Reproduksi</label>
+                        <button type="button" onclick="window.insertBugReportTemplate('create-bug-description')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            Isi Template Laporan Bug
+                        </button>
+                    </div>
+                    <textarea id="create-bug-description" name="description" rows="3" placeholder="Uraikan detail masalah atau langkah reproduksi bug..." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900"></textarea>
                 </div>
 
                 <div>
@@ -1343,6 +1359,12 @@
                 <div>
                     <label for="create-bug-attachment" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Lampiran File (Opsional)</label>
                     <input type="file" id="create-bug-attachment" name="attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
+                    <div id="create-bug-preview-wrap" class="hidden mt-2 flex items-end gap-3 flex-wrap">
+                        <img id="create-bug-attachment-preview" src="" alt="Preview screenshot" class="max-h-32 rounded-lg border border-slate-200 bg-white object-contain">
+                        <button type="button" id="btn-annotate-create-bug" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">
+                            ✏️ Anotasi Gambar
+                        </button>
+                    </div>
                     <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
                 </div>
 
@@ -1504,12 +1526,18 @@
                         detailAttachLink.href = data.attachment_url;
                         detailAttachName.textContent = data.attachment_name || 'Lihat Lampiran';
                         if (detailAttachPreview) {
+                            const btnAnnotateDetail = document.getElementById('btn-annotate-detail-bug');
                             if (/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(data.attachment_url)) {
                                 detailAttachPreview.src = data.attachment_url;
                                 detailAttachPreview.classList.remove('hidden');
+                                if (btnAnnotateDetail) {
+                                    btnAnnotateDetail.classList.remove('hidden');
+                                    btnAnnotateDetail.onclick = () => window.openImageAnnotator(detailAttachPreview.src, 'detail-edit-attachment', 'detail-attachment-preview', data.attachment_name || 'bug-screenshot.png');
+                                }
                             } else {
                                 detailAttachPreview.src = '';
                                 detailAttachPreview.classList.add('hidden');
+                                btnAnnotateDetail?.classList.add('hidden');
                             }
                         }
                         detailAttachCurrent.classList.remove('hidden');
@@ -1518,6 +1546,7 @@
                             detailAttachPreview.src = '';
                             detailAttachPreview.classList.add('hidden');
                         }
+                        document.getElementById('btn-annotate-detail-bug')?.classList.add('hidden');
                         detailAttachCurrent.classList.add('hidden');
                     }
                 }
@@ -1658,6 +1687,100 @@
                 });
             });
         });
+    </script>
+    @include('partials.image-annotator')
+    <script>
+        (function () {
+            const createInput = document.getElementById('create-bug-attachment');
+            const createWrap = document.getElementById('create-bug-preview-wrap');
+            const createPreview = document.getElementById('create-bug-attachment-preview');
+            const btnAnnotateCreate = document.getElementById('btn-annotate-create-bug');
+
+            createInput?.addEventListener('change', () => {
+                const file = createInput.files?.[0];
+                if (file && /^image\//i.test(file.type)) {
+                    const url = URL.createObjectURL(file);
+                    createPreview.src = url;
+                    createWrap?.classList.remove('hidden');
+                    if (btnAnnotateCreate) {
+                        btnAnnotateCreate.onclick = () => window.openImageAnnotator(createPreview.src, 'create-bug-attachment', 'create-bug-attachment-preview', file.name);
+                    }
+                } else {
+                    createWrap?.classList.add('hidden');
+                }
+            });
+
+            const detailInput = document.getElementById('detail-edit-attachment');
+            detailInput?.addEventListener('change', () => {
+                const file = detailInput.files?.[0];
+                const currentBox = document.getElementById('detail-attachment-current');
+                const preview = document.getElementById('detail-attachment-preview');
+                const btnAnnotate = document.getElementById('btn-annotate-detail-bug');
+                const nameEl = document.getElementById('detail-attachment-name');
+                if (file && /^image\//i.test(file.type)) {
+                    const url = URL.createObjectURL(file);
+                    if (nameEl) nameEl.textContent = file.name;
+                    if (preview) {
+                        preview.src = url;
+                        preview.classList.remove('hidden');
+                    }
+                    if (btnAnnotate) {
+                        btnAnnotate.classList.remove('hidden');
+                        btnAnnotate.onclick = () => window.openImageAnnotator(preview.src, 'detail-edit-attachment', 'detail-attachment-preview', file.name);
+                    }
+                    currentBox?.classList.remove('hidden');
+                }
+            });
+
+            // Live Duplicate Check saat mengetik judul bug baru
+            const createTitleInput = document.getElementById('create-bug-title');
+            const createProjectSelect = document.getElementById('create-bug-project');
+            const dupWarningBox = document.getElementById('create-bug-duplicate-warning');
+            let dupTimer = null;
+
+            const runDuplicateCheck = () => {
+                if (!createTitleInput || !dupWarningBox) return;
+                const val = createTitleInput.value.trim();
+                if (val.length < 3) {
+                    dupWarningBox.classList.add('hidden');
+                    dupWarningBox.innerHTML = '';
+                    return;
+                }
+
+                const params = new URLSearchParams({
+                    title: val,
+                    project_id: createProjectSelect?.value || '',
+                });
+
+                fetch(`{{ route('bugs.check-duplicate') }}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' },
+                })
+                    .then((res) => res.ok ? res.json() : null)
+                    .then((json) => {
+                        const matches = json?.matches || [];
+                        if (!matches.length) {
+                            dupWarningBox.classList.add('hidden');
+                            dupWarningBox.innerHTML = '';
+                            return;
+                        }
+                        dupWarningBox.innerHTML = matches.map((m) => {
+                            const safeTitle = String(m.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                            return `<div class="flex items-center justify-between gap-2">
+                                <span>⚠️ Mirip dengan <strong>${m.code}</strong>: ${safeTitle}</span>
+                                <a href="/bugs?search=${encodeURIComponent(m.title)}" class="text-[11px] font-semibold text-amber-800 underline shrink-0">Lihat</a>
+                            </div>`;
+                        }).join('');
+                        dupWarningBox.classList.remove('hidden');
+                    })
+                    .catch(() => {});
+            };
+
+            createTitleInput?.addEventListener('input', () => {
+                clearTimeout(dupTimer);
+                dupTimer = setTimeout(runDuplicateCheck, 300);
+            });
+            createProjectSelect?.addEventListener('change', runDuplicateCheck);
+        })();
     </script>
 </body>
 </html>

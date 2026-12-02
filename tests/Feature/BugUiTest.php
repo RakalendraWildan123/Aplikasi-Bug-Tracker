@@ -573,4 +573,30 @@ class BugUiTest extends TestCase
         $this->assertNull($bug->fresh()->attachment_path);
         \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($oldPath);
     }
+
+    public function test_bug_attachment_rejects_disallowed_extension_and_oversized_file(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $dev = User::factory()->create();
+        $project = Project::factory()->create();
+
+        $badExt = \Illuminate\Http\UploadedFile::fake()->create('exploit.php', 50, 'application/x-php');
+        $this->actingAs($dev)->postJson('/bugs', [
+            'project_id' => $project->id,
+            'title' => 'Bug Ekstensi Ditolak',
+            'severity' => 'high',
+            'status' => 'open',
+            'attachment' => $badExt,
+        ])->assertStatus(422)->assertJsonValidationErrors(['attachment']);
+
+        $tooBig = \Illuminate\Http\UploadedFile::fake()->create('terlalu-besar.pdf', 6000, 'application/pdf');
+        $this->actingAs($dev)->postJson('/bugs', [
+            'project_id' => $project->id,
+            'title' => 'Bug Ukuran Terlalu Besar',
+            'severity' => 'high',
+            'status' => 'open',
+            'attachment' => $tooBig,
+        ])->assertStatus(422)->assertJsonValidationErrors(['attachment']);
+    }
 }

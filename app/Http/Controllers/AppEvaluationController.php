@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\AppEvaluationService;
+use App\Services\TechnicalPerformanceService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,7 @@ use Illuminate\Validation\Rule;
 
 class AppEvaluationController extends Controller
 {
-    public function index(Request $request, AppEvaluationService $evaluationService): View|JsonResponse
+    public function index(Request $request, AppEvaluationService $evaluationService, TechnicalPerformanceService $techMetricsService): View|JsonResponse
     {
         $currentPeriod = AppEvaluationService::currentPeriod();
 
@@ -84,10 +85,13 @@ class AppEvaluationController extends Controller
                 ->count(),
         ];
 
+        $technicalMetrics = $techMetricsService->summary();
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'evaluations' => $evaluations,
                 'metrics' => $metrics,
+                'technical_metrics' => $technicalMetrics,
                 'project_id_filter' => $projectId,
                 'period_filter' => $period,
             ]);
@@ -100,6 +104,7 @@ class AppEvaluationController extends Controller
             'developers' => $developers,
             'periods' => $periods,
             'metrics' => $metrics,
+            'technicalMetrics' => $technicalMetrics,
             'search' => $search,
             'projectIdFilter' => $projectId,
             'periodFilter' => $period,

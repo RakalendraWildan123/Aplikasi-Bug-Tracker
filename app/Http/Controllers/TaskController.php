@@ -130,7 +130,7 @@ class TaskController extends Controller
             'target_date' => ['nullable', 'date'],
             'blocker_notes' => ['nullable', 'string'],
             'source_bug_id' => ['nullable', 'exists:bugs,id'],
-            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'extensions:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
             'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
@@ -147,13 +147,14 @@ class TaskController extends Controller
             'target_date.date' => 'Format target deadline tidak valid.',
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.extensions' => 'Ekstensi file lampiran tidak diizinkan.',
             'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $validated['attachment_path'] = $file->store('attachments/tasks', 'public');
-            $validated['attachment_name'] = $file->getClientOriginalName();
+            $validated['attachment_name'] = basename($file->getClientOriginalName());
         }
         unset($validated['attachment'], $validated['hapus_attachment']);
 
@@ -218,7 +219,7 @@ class TaskController extends Controller
             'target_date' => ['nullable', 'date'],
             'blocker_notes' => ['nullable', 'string'],
             'source_bug_id' => ['nullable', 'exists:bugs,id'],
-            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'extensions:jpg,jpeg,png,webp,gif,pdf,doc,docx,xls,xlsx,txt,zip', 'max:5120'],
             'hapus_attachment' => ['sometimes', 'boolean'],
         ], [
             'title.required' => 'Judul tugas wajib diisi.',
@@ -235,6 +236,7 @@ class TaskController extends Controller
             'target_date.date' => 'Format target deadline tidak valid.',
             'attachment.file' => 'Lampiran harus berupa file yang valid.',
             'attachment.mimes' => 'Format lampiran harus JPG, PNG, WebP, GIF, PDF, DOC/X, XLS/X, TXT, atau ZIP.',
+            'attachment.extensions' => 'Ekstensi file lampiran tidak diizinkan.',
             'attachment.max' => 'Ukuran file lampiran maksimal 5 MB.',
         ]);
 
@@ -244,7 +246,7 @@ class TaskController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $validated['attachment_path'] = $file->store('attachments/tasks', 'public');
-            $validated['attachment_name'] = $file->getClientOriginalName();
+            $validated['attachment_name'] = basename($file->getClientOriginalName());
             $shouldDeleteOld = $oldAttachment !== null && $oldAttachment !== $validated['attachment_path'];
         } elseif ($request->boolean('hapus_attachment')) {
             $validated['attachment_path'] = null;
@@ -318,22 +320,27 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success_message', 'Tugas berhasil dihapus.');
     }
 
+    private function handoverError(Request $request, string $message, int $status = 422): JsonResponse|RedirectResponse
+    {
+        return $request->wantsJson()
+            ? response()->json(['success' => false, 'message' => $message], $status)
+            : redirect()->back()->with('error_message', $message);
+    }
+
     public function takeover(Request $request, Task $task): JsonResponse|RedirectResponse
     {
         $currentUser = $request->user();
 
+        if ($task->status === 'done') {
+            return $this->handoverError($request, 'Tugas yang sudah selesai (Done) tidak dapat diambil alih.');
+        }
+
         if (! empty($task->pending_handover)) {
-            $errMsg = 'Tugas ini sedang menunggu persetujuan serah terima.';
-            return $request->wantsJson()
-                ? response()->json(['success' => false, 'message' => $errMsg], 422)
-                : redirect()->back()->with('error_message', $errMsg);
+            return $this->handoverError($request, 'Tugas ini sedang menunggu persetujuan serah terima.');
         }
 
         if ((int) $task->assigned_to === (int) $currentUser->id) {
-            $errMsg = 'Tugas ini sudah menjadi tanggung jawab Anda.';
-            return $request->wantsJson()
-                ? response()->json(['success' => false, 'message' => $errMsg], 422)
-                : redirect()->back()->with('error_message', $errMsg);
+            return $this->handoverError($request, 'Tugas ini sudah menjadi tanggung jawab Anda.');
         }
 
         $previousAssignee = $task->assignee;
@@ -416,11 +423,18 @@ class TaskController extends Controller
 
     public function transfer(Request $request, Task $task): JsonResponse|RedirectResponse
     {
+        $currentUser = $request->user();
+
+        if ($task->status === 'done') {
+            return $this->handoverError($request, 'Tugas yang sudah selesai (Done) tidak dapat dialihkan (handover).');
+        }
+
+        if (! $currentUser->isAdmin() && (int) $task->assigned_to !== (int) $currentUser->id) {
+            return $this->handoverError($request, 'Hanya penanggung jawab tugas atau Admin yang dapat mengalihkan tugas ini.', 403);
+        }
+
         if (! empty($task->pending_handover)) {
-            $errMsg = 'Tugas ini sedang menunggu persetujuan serah terima.';
-            return $request->wantsJson()
-                ? response()->json(['success' => false, 'message' => $errMsg], 422)
-                : redirect()->back()->with('error_message', $errMsg);
+            return $this->handoverError($request, 'Tugas ini sedang menunggu persetujuan serah terima.');
         }
 
         $validated = $request->validate([
@@ -432,14 +446,18 @@ class TaskController extends Controller
             'note.max' => 'Catatan pengalihan maksimal 500 karakter.',
         ]);
 
-        $currentUser = $request->user();
         $targetUser = \App\Models\User::findOrFail($validated['target_developer_id']);
 
+        if ((int) $targetUser->id === (int) $currentUser->id) {
+            return $this->handoverError($request, 'Anda tidak dapat mengalihkan tugas ke diri sendiri.');
+        }
+
         if ((int) $targetUser->id === (int) $task->assigned_to) {
-            $errMsg = 'Tugas ini sudah ditugaskan kepada rekan tim tersebut.';
-            return $request->wantsJson()
-                ? response()->json(['success' => false, 'message' => $errMsg], 422)
-                : redirect()->back()->with('error_message', $errMsg);
+            return $this->handoverError($request, 'Tugas ini sudah ditugaskan kepada rekan tim tersebut.');
+        }
+
+        if (! $targetUser->is_active) {
+            return $this->handoverError($request, 'Rekan tim yang dipilih sedang nonaktif dan tidak dapat menerima tugas.');
         }
 
         $previousAssignee = $task->assignee;
@@ -492,10 +510,12 @@ class TaskController extends Controller
         }
 
         if ((int) ($pending['approver_id'] ?? 0) !== (int) $currentUser->id) {
-            $errMsg = 'Anda tidak berwenang menyetujui permintaan serah terima tugas ini.';
-            return $request->wantsJson()
-                ? response()->json(['success' => false, 'message' => $errMsg], 403)
-                : redirect()->back()->with('error_message', $errMsg);
+            return $this->handoverError($request, 'Anda tidak berwenang menyetujui permintaan serah terima tugas ini.', 403);
+        }
+
+        if ($task->status === 'done') {
+            $task->update(['pending_handover' => null]);
+            return $this->handoverError($request, 'Tugas sudah selesai (Done) dan tidak dapat diserahterimakan.');
         }
 
         $logs = $task->handover_logs ?? [];

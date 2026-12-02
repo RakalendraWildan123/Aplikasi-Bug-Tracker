@@ -1,5 +1,8 @@
 import './bootstrap';
 import { createApp, ref } from 'vue';
+import { Canvas, FabricImage, Rect, PencilBrush } from 'fabric';
+
+window.FabricAnnotator = { Canvas, FabricImage, Rect, PencilBrush };
 
 const mountEl = document.getElementById('kanban-board-app');
 
