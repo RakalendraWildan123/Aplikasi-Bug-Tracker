@@ -107,4 +107,33 @@ class NotificationService
 
         AppNotification::query()->insert($rows);
     }
+
+    public static function notifyPasswordResetRequested(User $requester): void
+    {
+        $adminIds = User::query()
+            ->admins()
+            ->active()
+            ->where('id', '!=', $requester->id)
+            ->pluck('id')
+            ->all();
+
+        if ($adminIds === []) {
+            return;
+        }
+
+        $now = now();
+        $url = route('admin.accounts.index', ['search' => $requester->email], false);
+
+        $rows = array_map(fn (int $adminId) => [
+            'user_id' => $adminId,
+            'type' => AppNotification::TYPE_PASSWORD_RESET_REQUESTED,
+            'title' => 'Permintaan Reset Password',
+            'message' => "{$requester->name} ({$requester->email}) meminta reset password melalui halaman login.",
+            'url' => $url,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $adminIds);
+
+        AppNotification::query()->insert($rows);
+    }
 }

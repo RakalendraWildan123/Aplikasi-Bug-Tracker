@@ -11,6 +11,7 @@ Route::model('actionItem', \App\Models\ActionItem::class);
 Route::middleware(['guest', 'prevent-back-history'])->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+    Route::post('/forgot-password-request', [LoginController::class, 'requestPasswordReset'])->name('login.forgot-password');
 });
 
 Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {

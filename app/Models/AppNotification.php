@@ -16,6 +16,7 @@ class AppNotification extends Model
     public const TYPE_PIC_ASSIGNED = 'pic_assigned';
     public const TYPE_HANDOVER_REQUESTED = 'handover_requested';
     public const TYPE_STATUS_CHANGED = 'status_changed';
+    public const TYPE_PASSWORD_RESET_REQUESTED = 'password_reset_requested';
 
     /**
      * @var list<string>

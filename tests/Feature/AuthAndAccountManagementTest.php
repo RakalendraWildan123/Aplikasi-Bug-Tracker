@@ -473,8 +473,29 @@ class AuthAndAccountManagementTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Lupa password atau terkendala masuk?')
-            ->assertSee('Master Akun');
+            ->assertSee('btn-forgot-password', false)
+            ->assertSee('Lupa password?');
+    }
+
+    public function test_forgot_password_button_sends_notification_to_admins(): void
+    {
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $dev = User::factory()->create([
+            'name' => 'Raka Lupa',
+            'email' => 'raka.lupa@bugtracker.test',
+            'role' => 'developer',
+            'is_active' => true,
+        ]);
+
+        $this->postJson(route('login.forgot-password'), [
+            'email' => 'raka.lupa@bugtracker.test',
+        ])->assertOk()->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $admin->id,
+            'type' => \App\Models\AppNotification::TYPE_PASSWORD_RESET_REQUESTED,
+            'title' => 'Permintaan Reset Password',
+        ]);
     }
 
     public function test_first_login_with_default_password_triggers_immediate_reminder_modal(): void

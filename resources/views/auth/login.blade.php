@@ -76,7 +76,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center pt-1">
+            <div class="flex items-center justify-between pt-1">
                 <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 select-none">
                     <input
                         type="checkbox"
@@ -87,6 +87,14 @@
                     >
                     Ingat saya
                 </label>
+
+                <button
+                    type="button"
+                    id="btn-forgot-password"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                >
+                    Lupa password?
+                </button>
             </div>
 
             <button
@@ -96,10 +104,45 @@
                 Masuk
             </button>
         </form>
+    </div>
 
-        <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
-            <p class="font-semibold text-slate-800 mb-0.5">Lupa password atau terkendala masuk?</p>
-            <p>Hubungi <span class="font-semibold text-slate-800">Admin / Atasan</span> untuk mereset password melalui menu <span class="font-semibold text-slate-800">Master Akun</span>, lalu segera ubah password di menu <span class="font-semibold text-slate-800">Akun Saya</span> setelah berhasil masuk.</p>
+    {{-- Modal Permintaan Reset Password ke Admin --}}
+    <div id="modal-forgot-password" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Lupa Password?</h2>
+                    <p class="mt-1 text-xs text-slate-500">Masukkan email akun Anda. Notifikasi permintaan reset password akan langsung dikirim ke Admin.</p>
+                </div>
+                <button type="button" id="btn-close-forgot-modal" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('login.forgot-password') }}" id="form-forgot-password" class="space-y-3">
+                @csrf
+                <div>
+                    <label for="forgot-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Akun</label>
+                    <input
+                        id="forgot-email"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="nama@email.com"
+                        class="block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none"
+                    >
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="btn-cancel-forgot-modal" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                        Kirim ke Admin
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -139,6 +182,28 @@
                     }
                 });
             }
+
+            const btnForgot = document.getElementById('btn-forgot-password');
+            const modalForgot = document.getElementById('modal-forgot-password');
+            const btnCloseForgot = document.getElementById('btn-close-forgot-modal');
+            const btnCancelForgot = document.getElementById('btn-cancel-forgot-modal');
+            const forgotEmailInput = document.getElementById('forgot-email');
+            const loginEmailInput = document.getElementById('email');
+
+            btnForgot?.addEventListener('click', () => {
+                if (forgotEmailInput && loginEmailInput && loginEmailInput.value.trim()) {
+                    forgotEmailInput.value = loginEmailInput.value.trim();
+                }
+                modalForgot?.classList.remove('hidden');
+                setTimeout(() => forgotEmailInput?.focus(), 50);
+            });
+
+            const closeForgotModal = () => modalForgot?.classList.add('hidden');
+            btnCloseForgot?.addEventListener('click', closeForgotModal);
+            btnCancelForgot?.addEventListener('click', closeForgotModal);
+            modalForgot?.addEventListener('click', (e) => {
+                if (e.target === modalForgot) closeForgotModal();
+            });
         });
     </script>
 </body>

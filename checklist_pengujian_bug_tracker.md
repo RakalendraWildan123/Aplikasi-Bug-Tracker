@@ -5,11 +5,11 @@
 
 ### 📋 INFORMASI PENGUJIAN
 * **Nama Aplikasi:** Aplikasi Monitoring & Manajemen IT Developer (Bug Tracker)
-* **Nomor Dokumen SRS:** SRS-ITDEV-2026-001-REV09 (Versi Terbaru)
+* **Nomor Dokumen SRS:** SRS-ITDEV-2026-001-REV10 (Dikelompokkan per Sesi Login)
 * **Nama Penguji (Tester):** Rakalendra Wildan
-* **Tanggal Pembaruan:** 2 Desember 2026
+* **Tanggal Pembaruan:** 4 Desember 2026
 * **Lingkungan Uji (Environment):** Local Development (PHP 8.3 / Laravel 12 / MySQL `aplikasi_bug_tracker` / Chrome / Edge)
-* **URL Aplikasi:** `http://127.0.0.1:8000`
+* **URL Aplikasi:** `http://127.0.0.1:8000/login`
 * **Akun Seeded Default:**
   * **Admin / Kepala IT:** `admin@bugtracker.test` / `password`
   * **Developer 1:** `raka.pratama@bugtracker.test` / `password`
@@ -18,159 +18,123 @@
 
 ---
 
-### 🎯 PANDUAN PENGUJIAN
-1. **Status Pengujian:**
-   * `[ ]` / `PENDING` : Siap diuji manual pada browser setelah `php artisan migrate:fresh --seed`.
-   * `[PASS]` : Fitur berjalan normal sesuai ekspektasi tanpa kendala.
-   * `[FAIL]` : Terjadi error, fungsi macet, data tidak sesuai, atau tampilan rusak.
-2. **Kriteria Error:**
-   * **Client Error:** Muncul error merah pada *Browser Console (F12)* atau request `4xx`/`5xx` tak terduga di tab *Network*.
-   * **Server Error:** Terdapat exception baru pada `storage/logs/laravel.log`.
-   * **UI/UX Error:** Tampilan tumpang tindih, teks terpotong, atau layout rusak di layar desktop maupun setengah layar/tablet.
+### 🎯 PANDUAN PENGUJIAN (ALUR HEMAT LOGIN-LOGOUT)
+Checklist ini disusun **berurutan per peran** agar Anda cukup login **1 kali sebagai Admin** untuk menguji seluruh fitur Admin, lalu logout dan login **1 kali sebagai Developer** untuk menguji seluruh fitur & batasan izin Developer:
+1. **Status Pengujian:** `[ ]` = Belum diuji | `[PASS]` = Sesuai | `[FAIL]` = Bermasalah.
+2. **Kriteria Error:** Tidak ada error merah di *Browser Console (F12)*, tidak ada request `5xx` di tab *Network*, tidak ada exception baru di `storage/logs/laravel.log`, dan layout rapi di desktop maupun tablet/setengah layar.
 
 ---
 
-## 1. MODUL AUTENTIKASI, HAK AKSES & MANAJEMEN AKUN
+## SESI 1: PENGUJIAN PRA-LOGIN & KEAMANAN HALAMAN LOGIN (`/login`)
 
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1.1 | Login Admin Sukses | 1. Buka `/login`<br>2. Masuk dengan `admin@bugtracker.test` / `password`<br>3. Klik **Masuk** | Berhasil masuk dan diarahkan ke `/account` (atau `/dashboard`) dengan menu Admin (termasuk Master Akun). | [ ] | Terverifikasi otomatis di `AuthAndAccountManagementTest` (17 passed) |
-| 1.2 | Login Developer Sukses | 1. Masuk dengan `raka.pratama@bugtracker.test` / `password` | Berhasil masuk. Menu Master Akun tidak tampil di sidebar. | [ ] | Developer tidak bisa akses fitur khusus Admin |
-| 1.3 | Login Password Salah / Kosong | 1. Isi password salah atau kosongkan input<br>2. Klik **Masuk** | Sistem menolak login dan menampilkan pesan validasi/error tanpa crash. | [ ] | |
-| 1.4 | Akun Dinonaktifkan | 1. Nonaktifkan satu akun dari Master Akun<br>2. Coba login dengan akun tersebut | Sistem menolak akses dan memberi tahu bahwa akun dinonaktifkan. | [ ] | |
-| 1.5 | Edit Profil & Verifikasi Password | 1. Buka `/account`<br>2. Klik **Edit Akun**<br>3. Masukkan `current_password`<br>4. Ubah nama/foto profil lalu simpan | Nama/foto profil berhasil diperbarui dan tersinkron di sidebar. | [ ] | Wajib konfirmasi password saat ini |
-| 1.6 | Edit Profil Tanpa Password Saat Ini | 1. Coba submit perubahan tanpa verifikasi `current_password` | Sistem menolak perubahan dan meminta konfirmasi password saat ini. | [ ] | |
-| 1.7 | Batasan Hak Akses Developer vs Admin | 1. Login sebagai Developer<br>2. Coba akses `/admin/accounts` | Akses ditolak (`403 Forbidden`), sementara Admin dapat mengakses fitur Admin maupun fitur Developer. | [ ] | |
-| 1.8 | Logout Sistem | 1. Buka `/account` lalu klik **Logout** | Sesi berakhir, kembali ke `/login`, tombol Back browser tidak menampilkan data sesi lama. | [ ] | |
-| 1.9 | Pop-up Notifikasi Ganti Password Pertama Kali | 1. Login pertama kali dengan akun yang masih memakai password default (`password`) | Modal **Segera Ubah Password Default Anda** langsung muncul; tombol **Ubah Password Sekarang** membuka form ganti password. Setelah diubah, pengingat hilang. | [ ] | Terverifikasi otomatis di `AuthAndAccountManagementTest` |
-| 1.10 | Arahan Lupa Password di Halaman Login | 1. Buka `/login`<br>2. Cek kotak informasi di bawah tombol **Masuk** | Tampil catatan jelas untuk menghubungi Admin/Atasan guna reset password via **Master Akun**. | [ ] | |
-| 1.11 | Dark Mode di Akun Saya | 1. Buka `/account`<br>2. Aktifkan toggle **Dark Mode** lalu berpindah halaman | Tema gelap aktif seketika di seluruh halaman dan tetap tersimpan saat refresh. | [ ] | |
+| 1.1 | Proteksi Guest | 1. Pastikan belum login<br>2. Akses `/dashboard`, `/tasks`, `/bugs`, `/reports` | Otomatis diarahkan ke `/login`. | [ ] | |
+| 1.2 | Tombol Lupa Password (`Lupa password?`) | 1. Buka `/login`, klik **Lupa password?** di bawah kotak Password<br>2. Masukkan email akun lalu klik **Kirim ke Admin** | Muncul modal permintaan reset password; notifikasi permintaan reset password langsung terkirim ke Lonceng Notifikasi Admin. | [ ] | Terverifikasi di `AuthAndAccountManagementTest` |
+| 1.3 | Login Password Salah / Kosong | 1. Isi password salah atau kosongkan input<br>2. Klik **Masuk** | Sistem menolak login dengan pesan error jelas tanpa crash. | [ ] | |
+| 1.4 | Akun Dinonaktifkan | 1. Uji login dengan akun nonaktif (setelah dibuat/dinonaktifkan di Sesi Admin) | Akses ditolak dengan pesan akun dinonaktifkan. | [ ] | |
 
 ---
 
-## 2. MODUL DASHBOARD & METRIK INTERAKTIF
+## SESI 2: PENGUJIAN KHUSUS ADMIN (`admin@bugtracker.test`)
+> **Petunjuk:** Login **1 kali** sebagai `admin@bugtracker.test` (`password`), lalu jalankan seluruh poin **2.1 – 2.23** secara berurutan sebelum logout.
 
+### A. Login Pertama, Akun & Master Akun
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 2.1 | Tampilan Ringkasan Metrik | 1. Buka `/dashboard`<br>2. Periksa 4 kartu metrik utama | Menampilkan angka valid (Proyek Aktif, Task Aktif, Bug Terbuka, Akun Aktif) dengan 5 query agregat cepat. | [ ] | Terverifikasi di `DashboardUiTest` |
-| 2.2 | Modal Daftar Akun | 1. Klik kartu **Akun Aktif** di Dashboard | Muncul modal berisi daftar seluruh akun tim beserta status aktif/nonaktif. | [ ] | |
-| 2.3 | Filter & Pencarian Modal Akun | 1. Uji tab **Semua / Aktif / Nonaktif**<br>2. Ketik nama di kolom cari | Daftar akun tersaring real-time; bila tidak cocok tampil pesan kosong. | [ ] | |
-| 2.4 | Alert Kendala (Blocker) | 1. Periksa alert blocker untuk task belum selesai<br>2. Ubah status task tersebut menjadi `Done` | Alert blocker muncul saat belum selesai dan hilang otomatis ketika task sudah `Done`. | [ ] | |
-| 2.5 | Metrik Performa Teknis | 1. Cek panel metrik teknis di `/dashboard` dan `/evaluations` | Menampilkan **MTTR** (*Mean Time to Resolution*), **Bug Density per Modul**, dan **Re-open / Regression Rate**. | [ ] | Terverifikasi di `TechnicalPerformanceMetricsTest` |
+| 2.1 | Pop-up Ganti Password Pertama Kali | 1. Login dengan `admin@bugtracker.test` / `password` | Langsung muncul pop-up **Segera Ubah Password Default Anda**; klik **Ubah Password Sekarang** atau **Nanti Saja**. | [ ] | Terverifikasi di `AuthAndAccountManagementTest` |
+| 2.2 | Edit Profil, Verifikasi Password & Dark Mode | 1. Di `/account`, klik **Edit Akun**, isi `current_password`, ubah nama/foto<br>2. Aktifkan toggle **Dark Mode** | Profil tersimpan & sinkron di sidebar; tema gelap aktif seketika di seluruh halaman. | [ ] | |
+| 2.3 | Master Akun (Full CRUD & Reset Password) | 1. Buka `/admin/accounts`<br>2. Tambah akun baru, edit, toggle aktif/nonaktif, dan reset password akun | Semua aksi berhasil; akun nonaktif tidak dapat dipakai login. | [ ] | |
 
----
-
-## 3. MODUL PAPAN ALUR KERJA (KANBAN BOARD)
-
+### B. Dashboard Admin
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 3.1 | Tampilan 4 Kolom Kanban | 1. Buka `/kanban` | Menampilkan 4 kolom lengkap: `To Do`, `In Progress`, `Review`, dan `Done`. | [ ] | Terverifikasi di `KanbanBoardTest` |
-| 3.2 | Drag & Drop Kartu (Optimistic UI) | 1. Geser kartu dari `To Do` ke `In Progress` | Kartu berpindah seketika di layar tanpa lag sebelum request server selesai, dan status tersimpan di database. | [ ] | |
-| 3.3 | Tombol Geser Cepat (`◀` / `▶`) | 1. Klik tombol panah pada kartu | Kartu berpindah kolom secara instan sesuai arah panah. | [ ] | |
-| 3.4 | Filter Proyek & PIC | 1. Pilih filter Proyek atau Developer pada dropdown atas | Papan hanya menampilkan kartu sesuai filter. | [ ] | |
-| 3.5 | Stempel Waktu Selesai (`Done`) | 1. Pindahkan kartu ke `Done` | Kartu bertanda selesai dan kolom `completed_at` terisi otomatis. | [ ] | |
-| 3.6 | Komentar & 1-Klik Copy di Kartu Kanban | 1. Klik tombol **Copy `TASK-xxx`** / **Copy Commit** pada kartu<br>2. Buka modal Edit kartu lalu kirim komentar | Kode/referensi commit tersalin ke clipboard (`Tersalin!`); komentar muncul di bagian **Diskusi & Komentar**. | [ ] | Terverifikasi di `CommentTest` & `CopyTicketReferenceTest` |
+| 2.4 | Statistik Global & Metrik Teknis | 1. Buka `/dashboard`<br>2. Periksa badge cakupan & panel **Metrik Performa Teknis** | Tampil badge `Global (Seluruh Proyek & Tim)`, `Pemantauan Kinerja Tim (Admin)`, **MTTR**, **Bug Density**, dan **Re-open Rate**. | [ ] | Terverifikasi di `DashboardUiTest` & `TechnicalPerformanceMetricsTest` |
+| 2.5 | Modal Daftar Akun & Alert Blocker | 1. Klik kartu **Akun Aktif**, uji tab & pencarian<br>2. Cek alert blocker jika ada task berstatus bukan `Done` yang punya kendala | Modal daftar akun tersaring real-time; alert blocker tampil dan hilang otomatis saat task jadi `Done`. | [ ] | |
 
----
-
-## 4. MODUL MANAJEMEN TUGAS (TASKS), PIC, LAMPIRAN & RILIS
-
+### C. Master Proyek & Modul (Full CRUD + Soft Delete)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 4.1 | Admin Memilih Penanggung Jawab (PIC) | 1. Login sebagai Admin, buka `/tasks`<br>2. Klik **Tambah Tugas** & pilih PIC (termasuk Admin atau Developer) atau biarkan `Open`<br>3. Simpan | Admin bebas memilih PIC saat buat/edit tugas; jika kosong status tetap `Open`. | [ ] | Terverifikasi di `TaskUiTest` (32 passed) |
-| 4.2 | Developer Buat Tugas (Auto-Assign) | 1. Login sebagai Developer, buka `/tasks`<br>2. Buat tugas baru | Dropdown pilih PIC orang lain tidak muncul; tugas otomatis ditugaskan ke developer pembuat. | [ ] | |
-| 4.3 | Upload & Preview Lampiran Tugas | 1. Buat/edit tugas sambil upload file gambar (`png/jpg`) atau dokumen (`pdf/zip` <= 5 MB)<br>2. Buka kembali modal Edit | File tersimpan di `storage/app/public/attachments/tasks`, tautan lampiran tampil di tabel & modal, gambar tampil sebagai preview thumbnail + tombol anotasi. | [ ] | |
-| 4.4 | Ganti & Hapus Lampiran Tugas | 1. Centang **Hapus lampiran** atau upload file pengganti<br>2. Simpan | File lama terhapus dari storage publik dan terganti/kosong sesuai pilihan. | [ ] | |
-| 4.5 | Ambil Alih & Transfer Tugas | 1. Ambil alih tugas milik developer lain atau ajukan handover<br>2. Setujui/tolak/batalkan handover | PIC berpindah sesuai persetujuan dan tercatat di `handover_logs`. | [ ] | |
-| 4.6 | Tombol Buat Rilis Hanya pada Task `Done` | 1. Cek tugas berstatus `To Do` / `In Progress` / `Review`<br>2. Cek tugas berstatus `Done` | Tombol **Buat Rilis** hanya muncul pada tugas yang sudah berstatus `Done`. | [ ] | |
-| 4.7 | Hapus Tugas | 1. Developer hapus tugas miliknya vs milik orang lain<br>2. Admin hapus tugas mana saja | Developer hanya bisa hapus tugasnya sendiri; Admin bisa hapus tugas siapa saja (file lampiran ikut terhapus). | [ ] | |
-| 4.8 | Indikator Beban Kerja PIC (*Workload Badge*) | 1. Login sebagai Admin, buka form Tambah/Edit Tugas<br>2. Buka dropdown Pilih PIC | Di sebelah nama developer tampil jumlah beban aktif, misal `Budi (2 tugas aktif)`. | [ ] | Terverifikasi di `TaskUiTest` |
-| 4.9 | Proteksi Celah Handover & Validasi File | 1. Coba handover ke diri sendiri, user nonaktif, atau tugas berstatus `Done`<br>2. Coba upload file `.exe` atau ukuran > 5 MB | Semua celah handover ditolak (`422`/`403`) dan file berbahaya/kebesaran ditolak validasi. | [ ] | |
-| 4.10 | Komentar Diskusi & 1-Klik Copy Kode Tugas | 1. Buka modal Edit Tugas, kirim & hapus komentar<br>2. Klik tombol copy `TASK-xxx` / `Copy Commit` di tabel/kartu | Diskusi tersimpan kronologis (`Comment`), hanya pemilik/Admin yang bisa hapus; kode & commit tersalin ke clipboard. | [ ] | |
+| 2.6 | Master Proyek & API Key | 1. Buka `/projects`, tambah proyek baru<br>2. Coba kode duplikat<br>3. Edit proyek & klik **Regenerate API Key** | Proyek tersimpan, kode duplikat ditolak, API key baru ter-generate. | [ ] | Terverifikasi di `ProjectUiTest` |
+| 2.7 | Master Modul | 1. Buka `/modules`, tambah & edit modul di bawah proyek | Modul tersimpan dan langsung muncul di dropdown modul Bug/Task. | [ ] | Terverifikasi di `ModuleUiTest` |
+| 2.8 | Soft Delete / Arsip & Pulihkan | 1. Arsipkan proyek/modul yang punya riwayat bug/tugas/rilis<br>2. Cek `/bugs` & `/releases`<br>3. Buka tab **Arsip** lalu klik **Pulihkan** | Riwayat bug, tugas, dan rilis lama tetap aman tanpa error; item arsip kembali aktif setelah dipulihkan. | [ ] | Terverifikasi di `SoftDeleteProjectModuleTest` |
 
----
-
-## 5. MODUL PELACAK BUG (BUG TRACKER) & LAMPIRAN
-
+### D. Papan Kanban & Daftar Tugas (Kontrol Penuh Admin)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 5.1 | Lapor Bug oleh Admin (Pilih PIC + Workload) | 1. Login sebagai Admin, buka `/bugs`<br>2. Klik **Laporkan Bug**, cek dropdown PIC (`Nama (N tugas aktif, M bug aktif)`)<br>3. Simpan | Admin bisa langsung menunjuk PIC sambil melihat beban kerja, atau membiarkan bug berstatus `Open` tanpa PIC. | [ ] | Terverifikasi di `BugUiTest` (26 passed) |
-| 5.2 | Lapor Bug oleh Developer | 1. Login sebagai Developer, laporkan bug baru | Bug otomatis ditugaskan ke developer pelapor tanpa dropdown pilih PIC lain. | [ ] | |
-| 5.3 | Upload, Preview & Hapus Lampiran Bug | 1. Upload screenshot/dokumen saat lapor atau edit bug<br>2. Buka detail bug | File tersimpan di `storage/app/public/attachments/bugs`, thumbnail gambar tampil di modal detail, dan opsi hapus menghapus file fisik. | [ ] | |
-| 5.4 | Dropdown Modul Dinamis | 1. Ganti pilihan Proyek pada form bug | Daftar Modul otomatis menyesuaikan proyek terpilih. | [ ] | |
-| 5.5 | Root Cause, Solusi Teknis & Resolve | 1. Buka detail bug, isi Root Cause & Solusi Teknis<br>2. Ubah status ke `Resolved` & simpan | Solusi tersimpan dan `resolved_at` tercatat. | [ ] | |
-| 5.6 | Konversi Bug ke Tugas | 1. Klik **Konversi ke Task** pada bug yang belum dikonversi | Task baru terbentuk terhubung ke bug; bug tidak dapat dikonversi dua kali. | [ ] | |
-| 5.7 | Anotasi Gambar & Template Laporan Bug | 1. Upload gambar lalu klik **Anotasi Gambar**, beri kotak/coretan merah & simpan<br>2. Klik tombol **Isi Template Laporan Bug** | Hasil anotasi menggantikan preview gambar untuk diupload; deskripsi terisi format `1. Langkah Reproduksi`, `2. Expected`, `3. Actual`. | [ ] | |
-| 5.8 | Deteksi Duplikat Live & Tandai Sebagai Duplikat | 1. Ketik judul bug yang mirip bug terbuka lain<br>2. Pada bug duplikat, ubah status ke **Duplikat** & pilih `#BUG-xxx` asli | Peringatan kemiripan muncul real-time; setelah ditandai `Duplikat`, tampil badge tautan `Duplikat dari #BUG-xxx ↗`. Tidak boleh menunjuk diri sendiri. | [ ] | Terverifikasi di `DuplicateCheckAndQuickSearchTest` & `DuplicateBugClosureTest` |
-| 5.9 | Komentar Diskusi Bug & 1-Klik Copy Kode | 1. Buka modal Detail Bug, kirim komentar<br>2. Klik tombol copy `BUG-xxx` / `Copy Commit` (`[FIX] #BUG-xxx: ...`) | Komentar tersimpan & tampil kronologis; kode tiket & referensi commit tersalin 1 klik. | [ ] | |
+| 2.9 | Kanban: Geser, Edit & Reassign Semua Kartu | 1. Buka `/kanban`<br>2. Drag & drop kartu siapa saja antar kolom (`To Do` -> `Done`) & uji panah `◀`/`▶`<br>3. Buka modal kartu, ubah detail, ganti PIC di dropdown **Penanggung Jawab**, dan kirim komentar | Perpindahan mulus tanpa lag (*optimistic UI*); Admin bebas edit & reassign PIC langsung serta berkomentar. | [ ] | Terverifikasi di `KanbanBoardTest` |
+| 2.10 | Daftar Tugas: Pilih PIC + Workload Badge | 1. Buka `/tasks`, klik **Tambah Tugas**<br>2. Buka dropdown **Pilih PIC** | Tampil jumlah beban aktif di sebelah nama developer (`Budi (2 tugas aktif)`). Jika kosong, status tetap `Open`. | [ ] | Terverifikasi di `TaskUiTest` |
+| 2.11 | Daftar Tugas: Buat Rilis pada Task `Done` | 1. Cek tugas berstatus `To Do`/`In Progress` vs `Done` | Tombol **Buat Rilis** hanya muncul pada tugas `Done` untuk Admin. | [ ] | |
+| 2.12 | Daftar Tugas: Full CRUD, Lampiran & Copy Kode | 1. Edit/hapus tugas siapa saja, uji upload lampiran (<= 5 MB) + **Anotasi Gambar**<br>2. Klik **Copy `TASK-xxx`** & **Copy Commit** | Aksi CRUD berhasil, lampiran tervalidasi aman, kode & referensi commit tersalin ke clipboard. | [ ] | Terverifikasi di `CopyTicketReferenceTest` |
 
----
-
-## 6. MODUL EVALUASI APLIKASI & TINDAK LANJUT
-
+### E. Pelacak Bug (Triage & Kontrol Penuh Admin)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 6.1 | Daftar Evaluasi per Proyek | 1. Buka `/evaluations` | Tabel menampilkan evaluasi berkala per proyek serta metrik performa teknis dengan rapi. | [ ] | Terverifikasi di `AppEvaluationUiTest` |
-| 6.2 | Tambah & Konversi Action Item | 1. Tambah Action Item pada detail evaluasi<br>2. Klik **Konversi ke Task** | Action Item tersimpan dan dapat dikonversi menjadi Task aktif di Kanban. | [ ] | |
+| 2.13 | Lapor Bug: Template, Deteksi Duplikat & Workload PIC | 1. Buka `/bugs`, klik **Laporkan Bug**<br>2. Ketik judul mirip bug terbuka, klik **Isi Template Laporan Bug**, cek dropdown PIC (`N tugas aktif, M bug aktif`), upload gambar + **Anotasi Gambar** | Peringatan duplikat tampil live, template terisi 3 poin baku, hasil anotasi terpasang, PIC bisa langsung ditunjuk. | [ ] | Terverifikasi di `BugUiTest` & `DuplicateCheckAndQuickSearchTest` |
+| 2.14 | Konversi Bug ke Tugas (*Triage*) | 1. Klik **Konversi ke Task** pada bug yang belum dikonversi | Tugas baru terbentuk dan badge berubah jadi `✓ Jadi Task`; tidak bisa dikonversi dua kali. | [ ] | Khusus Admin (*Triage*) |
+| 2.15 | Tandai Bug Duplikat, Solusi, Diskusi & Hapus | 1. Buka Detail Bug -> ubah status ke **Duplikat** & pilih `#BUG-xxx` asli<br>2. Isi Root Cause/Solusi & kirim komentar<br>3. Uji hapus bug | Badge tautan `Duplikat dari #BUG-xxx ↗` tampil; komentar tersimpan; Admin bisa menghapus bug mana saja. | [ ] | Terverifikasi di `DuplicateBugClosureTest` & `CommentTest` |
 
----
-
-## 7. MODUL RIWAYAT RILIS & REPOSITORI
-
+### F. Riwayat Rilis, Evaluasi, Laporan & Fitur Global Admin
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 7.1 | Catat Rilis Versi Baru | 1. Buka `/releases` (atau buat dari Task `Done`)<br>2. Isi Tag Versi, Branch, Commit Hash, Changelog & simpan | Data rilis baru tampil pada riwayat deployment dan terhubung ke task sumber (jika dari task). | [ ] | |
-| 7.2 | Filter Rilis per Proyek | 1. Pilih filter proyek | Riwayat rilis tersaring sesuai proyek terpilih. | [ ] | |
+| 2.16 | Riwayat Rilis: Catat, Edit, Hapus & Webhook | 1. Buka `/releases`, catat rilis baru, lalu uji tombol **Edit** dan **Hapus**<br>2. (Opsional API) Kirim webhook Git `POST /api/webhooks/git` | Admin dapat mencatat, mengedit, dan menghapus rilis; webhook Git otomatis mencatat rilis ke tabel `repo_histories`. | [ ] | Terverifikasi di `ReleaseHistoryUiTest` |
+| 2.17 | Evaluasi Aplikasi & Action Items | 1. Buka `/evaluations`, klik **Auto-Sync** / **Sync**<br>2. Tambah Action Item lalu klik **Konversi ke Task** | Evaluasi tersinkron otomatis dari proyek/bug/task; Action Item dapat dikonversi ke Task. | [ ] | Terverifikasi di `AppEvaluationUiTest` |
+| 2.18 | Laporan Periodik & Ekspor Tim Utuh | 1. Buka `/reports`, uji filter **Semua Developer**, preset, dan proyek<br>2. Klik **Ekspor CSV**, **Export Excel**, dan **Cetak / PDF** | Admin bisa memfilter seluruh tim & proyek; file CSV/Excel/PDF memuat laporan manajerial tim lengkap. | [ ] | Terverifikasi di `PeriodicReportUiTest` |
+| 2.19 | Quick Command (`Ctrl+K` / `/`) & Lonceng Notifikasi | 1. Tekan `Ctrl+K` atau `/`, cek menu **Master Akun** & cari `BUG-001`, tutup dengan `Esc`<br>2. Klik ikon Lonceng di pojok kanan bawah | Quick Command menampilkan menu Admin (`Master Akun`) & hasil tiket; Lonceng menampilkan notifikasi masuk & tombol tandai dibaca. | [ ] | Terverifikasi di `NotificationTest` |
+| 2.20 | Filter Tersimpan, Unsaved Changes & Logout Admin | 1. Pilih filter di `/kanban`, buka halaman lain lalu tekan **Back**<br>2. Ketik di Root Cause/Evaluasi lalu coba tutup tab/Back<br>3. Buka `/account` -> klik **Logout** | Filter tetap terjaga; dialog `beforeunload` muncul saat ada perubahan belum disimpan; logout mengakhiri sesi dengan aman. | [ ] | **Sesi Admin selesai — lanjut ke Sesi Developer** |
 
 ---
 
-## 8. MODUL LAPORAN PERIODIK & EKSPOR CETAK
+## SESI 3: PENGUJIAN KHUSUS DEVELOPER (`raka.pratama@bugtracker.test`)
+> **Petunjuk:** Login **1 kali** sebagai `raka.pratama@bugtracker.test` (`password`), lalu jalankan seluruh poin **3.1 – 3.13** secara berurutan untuk menguji alur kerja Developer sekaligus pembatasan izin (*Read-Only* / `403`).
 
+### A. Login, Dashboard & Batasan Akses Menu
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 8.1 | Filter Preset (Harian/Mingguan/Bulanan) | 1. Buka `/reports`<br>2. Uji preset Harian, Mingguan, Bulanan | Ringkasan metrik menyesuaikan periode preset. | [ ] | |
-| 8.2 | Filter Rentang Tanggal Custom | 1. Isi Start Date & End Date lalu terapkan | Data agregasi sesuai rentang tanggal. | [ ] | |
-| 8.3 | Ekspor CSV, Excel & Mode Cetak PDF | 1. Uji tombol ekspor **CSV**, **Excel**, dan **Cetak / PDF** | File CSV/Excel terunduh valid dan preview cetak rapi tanpa sidebar/tombol aksi. | [ ] | |
+| 3.1 | Login Developer & Pengingat Password | 1. Login sebagai `raka.pratama@bugtracker.test` / `password` | Pop-up pengingat ganti password muncul; menu **Master Akun** tidak tampil di sidebar maupun di Quick Command (`Ctrl+K`). | [ ] | |
+| 3.2 | Blokir Akses Master Akun | 1. Akses langsung URL `/admin/accounts` di address bar | Ditolak dengan `403 Forbidden`. | [ ] | |
+| 3.3 | Dashboard Personal & Metrik Read-Only | 1. Buka `/dashboard`<br>2. Periksa badge cakupan & panel **Metrik Performa Teknis** | Tampil badge `Personal & Tim`, 3 kartu fokus (**Tugas Pribadi Saya**, **Bug Terkait Saya**, **Proyek Terkait Saya**), dan label `Read-Only • Transparansi Kualitas Kode`. | [ ] | Terverifikasi di `DashboardUiTest` |
 
----
-
-## 9. MODUL MASTER DATA (PROYEK, MODUL & AKUN)
-
+### B. Master Proyek & Modul (Mode Baca / Read-Only)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 9.1 | Master Proyek & Validasi Kode Unik | 1. Buka `/projects`, tambah proyek baru<br>2. Coba buat proyek dengan kode duplikat | Proyek baru tersimpan; kode duplikat ditolak dengan notifikasi error jelas. | [ ] | Terverifikasi di `ProjectUiTest` |
-| 9.2 | Master Modul | 1. Buka `/modules`, tambah modul baru di bawah proyek | Modul tersimpan dan langsung muncul pada dropdown modul di Bug/Task. | [ ] | Terverifikasi di `ModuleUiTest` |
-| 9.3 | Master Akun Pengguna (Khusus Admin) | 1. Buka `/admin/accounts`, tambah akun, reset password, atau ubah status aktif/nonaktif | Akun tersimpan; akun nonaktif tidak dapat login. | [ ] | |
-| 9.4 | Soft Delete / Arsip & Pulihkan Proyek/Modul | 1. Arsipkan proyek atau modul yang memiliki riwayat bug/tugas/rilis<br>2. Cek `/bugs`, `/tasks`, `/releases`<br>3. Buka tab **Arsip** lalu klik **Pulihkan** | Data riwayat bug, tugas, dan rilis lama tetap aman tanpa error (`withTrashed`); item arsip dapat dipulihkan kembali ke daftar aktif. | [ ] | Terverifikasi di `SoftDeleteProjectModuleTest` |
+| 3.4 | Master Proyek & Modul Read-Only | 1. Buka `/projects` dan `/modules` | Tampil indikator `Mode Baca (Kelola Proyek/Modul Khusus Admin)`. Tidak ada tombol Tambah, Edit, Arsip, Pulihkan, maupun Regenerate API Key. | [ ] | Terverifikasi di `ProjectUiTest` & `ModuleUiTest` |
 
----
-
-## 10. FITUR GLOBAL & PRODUKTIVITAS (LINTAS HALAMAN)
-
+### C. Papan Kanban & Daftar Tugas (Miliknya & Handover)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 10.1 | Quick Command (`Ctrl + K` / `/`) & `Esc` | 1. Tekan `Ctrl + K` atau `/` di halaman mana saja<br>2. Ketik `BUG-001`, `TASK-001`, atau tag rilis<br>3. Tekan `Esc` | Modal pencarian cepat terbuka, menampilkan hasil lintas modul untuk lompat cepat, dan tertutup saat `Esc` ditekan. | [ ] | |
-| 10.2 | Lonceng Notifikasi Dalam Aplikasi | 1. Admin menunjuk PIC, developer mengirim Handover, atau status tugas diubah<br>2. Klik ikon Lonceng di pojok kanan bawah | Badge unread bertambah otomatis; panel menampilkan daftar notifikasi, mendukung **Tandai semua dibaca**, dan klik item menandai dibaca + membuka tiket. | [ ] | Terverifikasi di `NotificationTest` |
-| 10.3 | Filter Tersimpan (*Persistent Filter*) | 1. Pilih filter proyek/PIC di `/kanban` atau `/tasks`<br>2. Buka halaman lain lalu tekan tombol **Back** atau **Refresh** | Filter yang dipilih tetap terjaga dan tidak ter-reset ke "Semua", kecuali tombol **Reset** diklik. | [ ] | |
-| 10.4 | Peringatan *Unsaved Changes* (`beforeunload`) | 1. Ketik di kolom Root Cause, Solusi Teknis, atau Evaluasi Aplikasi tanpa klik Simpan<br>2. Coba tutup tab atau tekan **Back** | Muncul dialog konfirmasi bawaan browser agar perubahan tidak hilang tanpa sengaja. | [ ] | |
+| 3.5 | Kanban: Geser & Edit Miliknya vs Diskusi Semua | 1. Geser kartu milik sendiri (`To Do` -> `In Progress`)<br>2. Coba geser kartu milik developer lain<br>3. Buka modal kartu milik developer lain, lalu kirim komentar | Kartu sendiri berpindah mulus; kartu orang lain terkunci/ditolak. Di modal kartu orang lain tampil banner **Mode Baca & Diskusi** (form disabled), namun **kolom komentar tetap bisa diisi & dikirim**. | [ ] | Terverifikasi di `KanbanBoardTest` |
+| 3.6 | Daftar Tugas: Auto-Assign, Tanpa Pilih PIC & Tanpa Buat Rilis | 1. Buka `/tasks`, klik **Tambah Tugas**<br>2. Cek tab **Tugas Saya** & tugas berstatus `Done` | Tidak ada dropdown Pilih PIC; tugas baru otomatis di-assign ke pembuat; tombol **Buat Rilis** tidak tampil bagi Developer. | [ ] | Terverifikasi di `TaskUiTest` |
+| 3.7 | Daftar Tugas: Batasan Edit/Hapus & Alur Handover Aman | 1. Coba buka Edit pada tugas milik developer lain (dan cek tidak bisa hapus milik orang lain)<br>2. Ajukan **Takeover** / **Transfer** ke rekan aktif; coba transfer ke diri sendiri atau tugas `Done` | Tugas orang lain tidak dapat diubah/dihapus; handover valid terkirim ke rekan tujuan (`pending_handover` + notifikasi lonceng); transfer ke diri sendiri/tugas `Done` ditolak. | [ ] | |
+| 3.8 | Validasi Lampiran & 1-Klik Copy | 1. Coba upload `.exe` atau file > 5 MB di tugas<br>2. Klik **Copy `TASK-xxx`** & **Copy Commit** | File berbahaya/kebesaran ditolak; kode & commit tersalin ke clipboard. | [ ] | |
+
+### D. Pelacak Bug, Riwayat Rilis & Laporan Periodik
+| No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
+| :-: | :--- | :--- | :--- | :-: | :--- |
+| 3.9 | Pelacak Bug: Auto-Assign, Template, Anotasi & Batasan Triage | 1. Buka `/bugs`, buat bug baru dengan Template & Anotasi Gambar<br>2. Cek tombol aksi di tabel bug | Bug otomatis di-assign ke pelapor; tombol **Konversi ke Task** tidak tampil; tombol **Hapus** hanya muncul pada bug buatan sendiri. | [ ] | Terverifikasi di `BugUiTest` |
+| 3.10 | Pelacak Bug: Root Cause, Solusi, Duplikat (PIC) & Diskusi | 1. Pada bug yang ditangani sendiri, isi Root Cause & Solusi atau tandai sebagai **Duplikat**<br>2. Kirim komentar & klik **Copy `BUG-xxx`** | Solusi/duplikat tersimpan (developer non-PIC ditolak saat menandai duplikat); komentar & copy kode berjalan normal. | [ ] | |
+| 3.11 | Riwayat Rilis (Tanpa Edit/Hapus) | 1. Buka `/releases` | Dapat melihat daftar & mencatat rilis, namun tombol **Edit** dan **Hapus** tidak tampil. | [ ] | Terverifikasi di `ReleaseHistoryUiTest` |
+| 3.12 | Laporan Periodik (Rekap Pribadi) | 1. Buka `/reports`<br>2. Klik **Ekspor CSV** dan **Export Excel** | Dropdown `Semua Developer` digantikan indikator `Rekap Pribadi: <Nama>`; data tabel & file ekspor hanya berisi progres pribadi Developer. | [ ] | Terverifikasi di `PeriodicReportUiTest` |
+| 3.13 | Lonceng Notifikasi, Persistent Filter, Unsaved Guard & Logout | 1. Cek notifikasi penunjukan PIC / handover di Lonceng<br>2. Uji filter tersimpan, `beforeunload`, lalu **Logout** | Notifikasi muncul & bisa ditandai dibaca; filter terjaga saat tekan Back; logout membersihkan sesi sepenuhnya. | [ ] | **Sesi Developer selesai** |
 
 ---
 
-## 11. NON-FUNCTIONAL REQUIREMENTS (PERFORMA, KEAMANAN & RESPONSIF)
+## BAGIAN 4: NON-FUNCTIONAL REQUIREMENTS & REKAPITULASI PENGUJIAN
 
 | No | Skenario Uji | Parameter Uji | Hasil Pengujian Otomatis / Baseline | Status |
 | :-: | :--- | :--- | :--- | :-: |
-| 11.1 | Optimasi Query & Index Database | Dashboard (5 query agregat) + index pada `bugs`, `tasks`, `users`, `repo_histories`, `notifications` | Migrasi index aktif; query beban kerja PIC menggunakan `withCount` teroptimasi | [ ] |
-| 11.2 | Uji Stres 100× Iterasi Fitur & Sub-Fitur | Eksekusi PHPUnit 100× per fitur (`FeatureStress100xTest`) & 100× per sub-fitur (`SubFeatureStress100xTest`) | **18 kelompok × 100 iterasi lulus: 6.813 assertions, 0 gagal** | [ ] |
-| 11.3 | Tampilan Responsif & Setengah Layar | Buka di tablet / window setengah layar | Sidebar toggle berfungsi, tabel & modal tetap terbaca rapi | [ ] |
-| 11.4 | Keamanan Input (Anti-XSS) & Console | Input `<script>alert(1)</script>` pada judul/komentar & cek Console F12 | Teks di-escape aman (`textContent`), 0 Uncaught Error di Console | [ ] |
+| 4.1 | Optimasi Query & Index Database | Dashboard (5 query agregat) + index pada `bugs`, `tasks`, `users`, `repo_histories`, `notifications` | Migrasi index aktif; query beban kerja PIC menggunakan `withCount` teroptimasi | [ ] |
+| 4.2 | Uji Stres 100× Iterasi Fitur & Sub-Fitur | Eksekusi PHPUnit 100× per fitur (`FeatureStress100xTest`) & 100× per sub-fitur (`SubFeatureStress100xTest`) | **18 kelompok × 100 iterasi lulus: 6.813 assertions, 0 gagal** | [ ] |
+| 4.3 | Tampilan Responsif & Setengah Layar | Buka di tablet / window setengah layar | Sidebar toggle berfungsi, tabel & modal tetap terbaca rapi | [ ] |
+| 4.4 | Keamanan Input (Anti-XSS) & Console | Input `<script>alert(1)</script>` pada judul/komentar & cek Console F12 | Teks di-escape aman (`textContent`), 0 Uncaught Error di Console | [ ] |
 
----
-
-### 📊 REKAPITULASI PENGUJIAN TERAKHIR
-* **Status Database:** Ter-migrasi lengkap (termasuk `comments`, `notifications`, `softDeletes` pada `projects` & `modules`, serta `duplicate_of_bug_id` & status `duplicate` pada `bugs`)
-* **Hasil Automated Feature & Stress Test (2 Desember 2026):**
+### 📊 REKAPITULASI PENGUJIAN OTOMATIS TERAKHIR (4 DESEMBER 2026)
+* **Status Database:** Ter-migrasi lengkap (`comments`, `notifications`, `softDeletes` pada `projects` & `modules`, `duplicate_of_bug_id` & status `duplicate` pada `bugs`)
+* **Hasil Automated Feature & Stress Test:**
   * `AuthAndAccountManagementTest`: **17 passed (150 assertions)**
-  * `CommentTest`, `NotificationTest`, `SoftDeleteProjectModuleTest`, `CopyTicketReferenceTest`, `DuplicateBugClosureTest`, `BugUiTest`, `TaskUiTest`, `KanbanBoardTest`: **lulus seluruhnya**
+  * `DashboardUiTest` (**14 passed**), `KanbanBoardTest` (**16 passed**), `TaskUiTest` (**33 passed**), `BugUiTest` (**27 passed**)
+  * `ReleaseHistoryUiTest` & `WebhookAndErrorReceiverApiTest`: **24 passed (129 assertions)**
+  * `PeriodicReportUiTest`: **15 passed (101 assertions)**
+  * `ProjectUiTest`, `ModuleUiTest`, `SoftDeleteProjectModuleTest`, `DuplicateCheckAndQuickSearchTest`: **40 passed (210 assertions)**
+  * `CommentTest`, `NotificationTest`, `CopyTicketReferenceTest`, `DuplicateBugClosureTest`, `TechnicalPerformanceMetricsTest`: **lulus seluruhnya**
   * Uji Stres **100× per Fitur** (`9 tests, 3306 assertions`) & **100× per Sub-Fitur** (`9 tests, 3507 assertions`): **total 6.813 assertions, 0 gagal**
-* **Catatan Checklist Manual:** Silakan centang kolom **Status** menjadi `[PASS]` / `[FAIL]` saat melakukan pengujian langsung di browser `http://127.0.0.1:8000`.

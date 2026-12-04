@@ -116,4 +116,49 @@ class LoginController extends Controller
 
         return redirect()->route('login')->with('status', 'Logout berhasil.');
     }
+
+    public function requestPasswordReset(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email'],
+        ], [
+            'email.required' => 'Masukkan email akun yang ingin direset password-nya.',
+            'email.email' => 'Format email tidak valid.',
+        ]);
+
+        $email = Str::lower(trim($validated['email']));
+        $throttleKey = 'pw_reset|' . $email . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $msg = "Terlalu banyak permintaan reset password. Coba lagi dalam {$seconds} detik.";
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 429);
+            }
+
+            return back()->withErrors(['forgot_email' => $msg]);
+        }
+
+        RateLimiter::hit($throttleKey, 300);
+
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->where('is_active', true)
+            ->first();
+
+        if ($user) {
+            \App\Services\NotificationService::notifyPasswordResetRequested($user);
+        }
+
+        $message = 'Permintaan reset password telah dikirim ke notifikasi Admin. Silakan tunggu Admin mereset password akun Anda melalui Master Akun.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('status', $message);
+    }
 }

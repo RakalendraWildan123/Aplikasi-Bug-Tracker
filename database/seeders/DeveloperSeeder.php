@@ -16,11 +16,11 @@ class DeveloperSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@bugtracker.test'],
             [
-                'name' => 'Rakalendra Wildan',
+                'name' => 'Kepala Bagian IT',
                 'password' => 'password',
                 'role' => 'admin',
                 'role_title' => null,
-                'avatar' => 'RW',
+                'avatar' => 'KBIT',
                 'avatar_bg' => '#1E293B',
                 'is_active' => true,
                 'email_verified_at' => now(),
