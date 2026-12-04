@@ -1378,9 +1378,21 @@
                     </div>
                 </div>
 
-                {{-- Penanggung Jawab (Admin dapat memilih langsung atau membiarkan Open, Developer otomatis ke diri sendiri) --}}
+                {{-- Penanggung Jawab & Mode Pengerjaan (Mandiri vs Tim) --}}
                 <div>
-                    <label for="{{ $user->isAdmin() ? 'create-bug-assigned-to' : '' }}" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Penanggung Jawab</label>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="{{ $user->isAdmin() ? 'create-bug-assigned-to' : '' }}" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Penanggung Jawab</label>
+                        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="bug_work_mode" value="mandiri" checked class="sr-only peer" onchange="document.getElementById('bug-create-team-box')?.classList.add('hidden'); document.querySelectorAll('#bug-create-team-box input[type=checkbox]').forEach(c => c.checked = false);">
+                                <span class="inline-block px-2.5 py-1 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow-2xs transition">Mandiri</span>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="bug_work_mode" value="tim" class="sr-only peer" onchange="document.getElementById('bug-create-team-box')?.classList.remove('hidden');">
+                                <span class="inline-block px-2.5 py-1 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-2xs transition">Tim</span>
+                            </label>
+                        </div>
+                    </div>
                     @if ($user->isAdmin())
                         <select id="create-bug-assigned-to" name="assigned_to" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer">
                             <option value="">-- Belum Ditugaskan (Open / Terbuka untuk Developer) --</option>
@@ -1399,26 +1411,25 @@
                             </div>
                         </div>
                     @endif
-                </div>
 
-                {{-- Anggota Tim / Undangan Tim --}}
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        {{ $user->isAdmin() ? 'Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
-                    </label>
-                    <div class="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                        @foreach ($developers as $dev)
-                            @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
-                                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
-                                    <input type="checkbox" name="team_member_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
-                                    <span class="truncate">{{ $dev->name }}</span>
-                                </label>
-                            @endif
-                        @endforeach
+                    <div id="bug-create-team-box" class="hidden mt-2.5 rounded-lg border border-indigo-200 bg-indigo-50/40 p-2.5">
+                        <p class="text-[11px] font-bold text-slate-700 mb-1.5">
+                            {{ $user->isAdmin() ? 'Pilih Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
+                        </p>
+                        <div class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            @foreach ($developers as $dev)
+                                @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
+                                        <input type="checkbox" name="team_member_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                                        <span class="truncate">{{ $dev->name }}</span>
+                                    </label>
+                                @endif
+                            @endforeach
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">
+                            {{ $user->isAdmin() ? 'Developer yang dicentang Admin langsung bergabung ke tim.' : 'Developer yang dicentang akan menerima undangan tim.' }}
+                        </p>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">
-                        {{ $user->isAdmin() ? 'Developer yang dipilih Admin langsung bergabung ke tim tanpa perlu konfirmasi.' : 'Developer yang dipilih akan menerima undangan dan bergabung jika menyetujuinya.' }}
-                    </p>
                 </div>
 
                 <div>

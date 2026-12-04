@@ -434,7 +434,7 @@
                             @forelse ($column['tasks'] as $task)
                                 @php
                                     $isAssignee = (int)$task->assigned_to === (int)$user->id;
-                                    $canMove = $isAssignee || $user->isAdmin();
+                                    $canMove = $task->isTeamCollaborator($user);
                                     $todayWib = \Carbon\Carbon::now('Asia/Jakarta')->startOfDay();
                                     $targetDay = $task->target_date ? \Carbon\Carbon::parse($task->target_date)->startOfDay() : null;
                                     $isActiveDeadline = $targetDay && $task->status !== 'done';
@@ -531,21 +531,77 @@
                                             </span>
                                         </div>
 
-                                        {{-- Assignee Pengembang --}}
-                                        <div class="card-assignee-container flex items-center gap-1.5" title="Ditugaskan kepada: {{ $task->assignee?->name ?? 'Belum ditugaskan' }}">
-                                            @if ($task->assignee)
-                                                @if ($task->assignee->foto_profil_url)
-                                                    <img src="{{ $task->assignee->foto_profil_url }}" alt="{{ $task->assignee->name }}" class="w-6 h-6 rounded-full object-cover border border-slate-200">
-                                                @else
-                                                    <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs" style="background-color: {{ $task->assignee->avatar_bg ?? '#1E293B' }}">
-                                                        {{ $task->assignee->avatar ?? 'DV' }}
+                                        {{-- Assignee Pengembang (Admin dapat klik langsung untuk ganti PIC) --}}
+                                        <div class="card-assignee-container relative flex items-center gap-1.5" title="{{ $user->isAdmin() ? 'Klik untuk ganti penanggung jawab' : 'Ditugaskan kepada: ' . ($task->assignee?->name ?? 'Belum ditugaskan') }}">
+                                            @if ($user->isAdmin())
+                                                <button
+                                                    type="button"
+                                                    draggable="false"
+                                                    class="btn-quick-reassign inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 -mr-1.5 hover:bg-slate-100 transition cursor-pointer"
+                                                    data-task-id="{{ $task->id }}"
+                                                >
+                                                    @if ($task->assignee)
+                                                        @if ($task->assignee->foto_profil_url)
+                                                            <img src="{{ $task->assignee->foto_profil_url }}" alt="{{ $task->assignee->name }}" class="w-6 h-6 rounded-full object-cover border border-slate-200">
+                                                        @else
+                                                            <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs" style="background-color: {{ $task->assignee->avatar_bg ?? '#1E293B' }}">
+                                                                {{ $task->assignee->avatar ?? 'DV' }}
+                                                            </div>
+                                                        @endif
+                                                        <span class="card-assignee-name text-[11px] font-semibold text-slate-700 truncate max-w-[80px]">
+                                                            {{ $task->assignee->name }}
+                                                        </span>
+                                                    @else
+                                                        <span class="card-assignee-name text-[11px] text-slate-400 italic">Belum ditugaskan</span>
+                                                    @endif
+                                                    <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                                    </svg>
+                                                </button>
+
+                                                <div class="quick-reassign-menu hidden fixed w-56 rounded-xl border border-slate-200 bg-white shadow-2xl py-1.5 max-h-60 overflow-y-auto" style="z-index: 9999;" draggable="false">
+                                                    <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
+                                                        Pilih Penanggung Jawab
                                                     </div>
-                                                @endif
-                                                <span class="card-assignee-name text-[11px] font-semibold text-slate-700 truncate max-w-[80px]">
-                                                    {{ $task->assignee->name }}
-                                                </span>
+                                                    <button
+                                                        type="button"
+                                                        class="quick-reassign-option w-full text-left px-3 py-1.5 text-xs flex items-center justify-between hover:bg-slate-50 transition cursor-pointer {{ !$task->assigned_to ? 'bg-indigo-50 font-bold text-indigo-700' : 'text-slate-600' }}"
+                                                        data-task-id="{{ $task->id }}"
+                                                        data-developer-id=""
+                                                    >
+                                                        <span class="italic">Belum Ditugaskan (Open)</span>
+                                                        @if (!$task->assigned_to)
+                                                            <span class="text-indigo-600 font-bold">✓</span>
+                                                        @endif
+                                                    </button>
+                                                    @foreach ($developers as $dev)
+                                                        @php $isCurrentPic = (int)$task->assigned_to === (int)$dev->id; @endphp
+                                                        <button
+                                                            type="button"
+                                                            class="quick-reassign-option w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-slate-50 transition cursor-pointer {{ $isCurrentPic ? 'bg-indigo-50 font-bold text-indigo-700' : 'text-slate-700' }}"
+                                                            data-task-id="{{ $task->id }}"
+                                                            data-developer-id="{{ $dev->id }}"
+                                                        >
+                                                            <span class="truncate">{{ $dev->name }}</span>
+                                                            <span class="text-[10px] text-slate-400 shrink-0">{{ (int) ($dev->active_tasks_count ?? 0) }} tugas</span>
+                                                        </button>
+                                                    @endforeach
+                                                </div>
                                             @else
-                                                <span class="card-assignee-name text-[11px] text-slate-400 italic">Belum ditugaskan</span>
+                                                @if ($task->assignee)
+                                                    @if ($task->assignee->foto_profil_url)
+                                                        <img src="{{ $task->assignee->foto_profil_url }}" alt="{{ $task->assignee->name }}" class="w-6 h-6 rounded-full object-cover border border-slate-200">
+                                                    @else
+                                                        <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs" style="background-color: {{ $task->assignee->avatar_bg ?? '#1E293B' }}">
+                                                            {{ $task->assignee->avatar ?? 'DV' }}
+                                                        </div>
+                                                    @endif
+                                                    <span class="card-assignee-name text-[11px] font-semibold text-slate-700 truncate max-w-[80px]">
+                                                        {{ $task->assignee->name }}
+                                                    </span>
+                                                @else
+                                                    <span class="card-assignee-name text-[11px] text-slate-400 italic">Belum ditugaskan</span>
+                                                @endif
                                             @endif
                                         </div>
                                     </div>
@@ -558,9 +614,9 @@
                                             <button
                                                 type="button"
                                                 draggable="false"
-                                                class="btn-move-prev w-8 h-8 rounded-lg border border-slate-200 transition flex items-center justify-center shrink-0 {{ (! $isAssignee || $task->status === 'todo') ? 'opacity-25 cursor-not-allowed bg-slate-100 text-slate-300' : 'bg-slate-50 cursor-pointer hover:bg-slate-100 hover:text-slate-900 text-slate-600' }}"
-                                                {{ (! $isAssignee || $task->status === 'todo') ? 'disabled' : '' }}
-                                                @if (! $isAssignee)
+                                                class="btn-move-prev w-8 h-8 rounded-lg border border-slate-200 transition flex items-center justify-center shrink-0 {{ (! $canMove || $task->status === 'todo') ? 'opacity-25 cursor-not-allowed bg-slate-100 text-slate-300' : 'bg-slate-50 cursor-pointer hover:bg-slate-100 hover:text-slate-900 text-slate-600' }}"
+                                                {{ (! $canMove || $task->status === 'todo') ? 'disabled' : '' }}
+                                                @if (! $canMove)
                                                     title="Hanya orang yang mengerjakan task ini ({{ $task->assignee?->name ?? 'Belum Ditugaskan' }}) yang dapat memindahkannya"
                                                     aria-label="Tidak dapat memindahkan tugas orang lain"
                                                 @elseif ($task->status === 'in_progress')
@@ -582,9 +638,9 @@
                                             <select
                                                 id="move-status-{{ $task->id }}"
                                                 data-task-id="{{ $task->id }}"
-                                                class="task-status-select flex-1 min-w-0 text-[11px] font-semibold border border-slate-200 rounded-lg py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900 {{ $isAssignee ? 'bg-slate-50 cursor-pointer' : 'bg-slate-100/80 cursor-not-allowed opacity-60 text-slate-400' }}"
-                                                {{ $isAssignee ? '' : 'disabled' }}
-                                                title="{{ $isAssignee ? 'Pilih status tugas secara langsung' : 'Hanya orang yang mengerjakan task ini (' . ($task->assignee?->name ?? 'Belum Ditugaskan') . ') yang dapat memindahkannya' }}"
+                                                class="task-status-select flex-1 min-w-0 text-[11px] font-semibold border border-slate-200 rounded-lg py-1.5 px-2 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-900 {{ $canMove ? 'bg-slate-50 cursor-pointer' : 'bg-slate-100/80 cursor-not-allowed opacity-60 text-slate-400' }}"
+                                                {{ $canMove ? '' : 'disabled' }}
+                                                title="{{ $canMove ? 'Pilih status tugas secara langsung' : 'Hanya orang yang mengerjakan task ini (' . ($task->assignee?->name ?? 'Belum Ditugaskan') . ') yang dapat memindahkannya' }}"
                                             >
                                                 <option value="todo" {{ $task->status === 'todo' ? 'selected' : '' }}>To Do</option>
                                                 <option value="in_progress" {{ $task->status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
@@ -596,9 +652,9 @@
                                             <button
                                                 type="button"
                                                 draggable="false"
-                                                class="btn-move-next w-8 h-8 rounded-lg border border-slate-200 transition flex items-center justify-center shrink-0 {{ (! $isAssignee || $task->status === 'done') ? 'opacity-25 cursor-not-allowed bg-slate-100 text-slate-300' : 'bg-slate-50 cursor-pointer hover:bg-slate-100 hover:text-slate-900 text-slate-600' }}"
-                                                {{ (! $isAssignee || $task->status === 'done') ? 'disabled' : '' }}
-                                                @if (! $isAssignee)
+                                                class="btn-move-next w-8 h-8 rounded-lg border border-slate-200 transition flex items-center justify-center shrink-0 {{ (! $canMove || $task->status === 'done') ? 'opacity-25 cursor-not-allowed bg-slate-100 text-slate-300' : 'bg-slate-50 cursor-pointer hover:bg-slate-100 hover:text-slate-900 text-slate-600' }}"
+                                                {{ (! $canMove || $task->status === 'done') ? 'disabled' : '' }}
+                                                @if (! $canMove)
                                                     title="Hanya orang yang mengerjakan task ini ({{ $task->assignee?->name ?? 'Belum Ditugaskan' }}) yang dapat memindahkannya"
                                                     aria-label="Tidak dapat memindahkan tugas orang lain"
                                                 @elseif ($task->status === 'todo')
@@ -1530,7 +1586,12 @@
                                 }
                             }
 
-                            // Update Data Attributes pada tombol edit
+                            // Update Data Attributes pada tombol edit & kartu
+                            const prevAssignedTo = card.getAttribute('data-assigned-to') || '';
+                            const nextAssignedTo = data.task?.assigned_to ? String(data.task.assigned_to) : '';
+                            const nextAssigneeName = data.task?.assignee?.name || 'Belum ditugaskan';
+                            card.setAttribute('data-assigned-to', nextAssignedTo);
+
                             const btnEdit = card.querySelector('.btn-edit-task');
                             if (btnEdit) {
                                 btnEdit.setAttribute('data-title', payload.title);
@@ -1539,6 +1600,12 @@
                                 btnEdit.setAttribute('data-status', payload.status);
                                 btnEdit.setAttribute('data-target-date', payload.target_date || '');
                                 btnEdit.setAttribute('data-blocker-notes', payload.blocker_notes || '');
+                                btnEdit.setAttribute('data-assigned-to', nextAssignedTo);
+                                btnEdit.setAttribute('data-developer-name', nextAssigneeName);
+                            }
+
+                            if (prevAssignedTo !== nextAssignedTo) {
+                                setTimeout(() => window.location.reload(), 250);
                             }
 
                             // Perbarui elemen status & indikator overdue
@@ -1869,8 +1936,96 @@
 
             // Cegah mousedown pada kontrol kartu memicu dragstart HTML5 pada parent card
             document.addEventListener('mousedown', (e) => {
-                if (e.target.closest('.btn-move-prev, .btn-move-next, .task-status-select, .btn-edit-task, .btn-takeover-task')) {
+                if (e.target.closest('.btn-move-prev, .btn-move-next, .task-status-select, .btn-edit-task, .btn-takeover-task, .btn-quick-reassign, .quick-reassign-menu')) {
                     e.stopPropagation();
+                }
+            });
+
+            // Quick Reassign Penanggung Jawab langsung dari kartu Kanban (Khusus Admin)
+            document.addEventListener('click', async (e) => {
+                const toggleBtn = e.target.closest('.btn-quick-reassign');
+                if (toggleBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const container = toggleBtn.closest('.card-assignee-container');
+                    const menu = toggleBtn._quickMenu || container?.querySelector('.quick-reassign-menu');
+                    if (menu) {
+                        toggleBtn._quickMenu = menu;
+                        if (menu.parentElement !== document.body) {
+                            document.body.appendChild(menu);
+                        }
+                    }
+                    document.querySelectorAll('.quick-reassign-menu').forEach((m) => {
+                        if (m !== menu) m.classList.add('hidden');
+                    });
+                    if (menu) {
+                        const willShow = menu.classList.contains('hidden');
+                        menu.classList.toggle('hidden');
+                        if (willShow) {
+                            const rect = toggleBtn.getBoundingClientRect();
+                            const menuWidth = 224;
+                            const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
+                            const spaceBelow = window.innerHeight - rect.bottom;
+                            menu.style.left = `${left}px`;
+                            if (spaceBelow >= 220) {
+                                menu.style.top = `${rect.bottom + 6}px`;
+                                menu.style.bottom = 'auto';
+                            } else {
+                                menu.style.top = 'auto';
+                                menu.style.bottom = `${window.innerHeight - rect.top + 6}px`;
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                const optionBtn = e.target.closest('.quick-reassign-option');
+                if (optionBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const taskId = optionBtn.getAttribute('data-task-id');
+                    const devId = optionBtn.getAttribute('data-developer-id') || null;
+                    const card = document.getElementById(`card-task-${taskId}`);
+                    const btnEdit = card?.querySelector('.btn-edit-task');
+                    optionBtn.closest('.quick-reassign-menu')?.classList.add('hidden');
+
+                    if (!taskId || !btnEdit) return;
+
+                    const payload = {
+                        title: btnEdit.getAttribute('data-title') || '',
+                        description: btnEdit.getAttribute('data-description') || null,
+                        task_type: btnEdit.getAttribute('data-task-type') || 'feature',
+                        status: card.getAttribute('data-current-status') || btnEdit.getAttribute('data-status') || 'todo',
+                        target_date: btnEdit.getAttribute('data-target-date') || null,
+                        blocker_notes: btnEdit.getAttribute('data-blocker-notes') || null,
+                        assigned_to: devId,
+                    };
+
+                    try {
+                        const response = await fetch(`/kanban/tasks/${taskId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await response.json();
+                        if (response.ok && data.success) {
+                            showToast('Penanggung jawab berhasil diperbarui.');
+                            setTimeout(() => window.location.reload(), 200);
+                        } else {
+                            showToast(data.message || 'Gagal mengganti penanggung jawab.', true);
+                        }
+                    } catch (_) {
+                        showToast('Terjadi kesalahan jaringan saat mengganti penanggung jawab.', true);
+                    }
+                    return;
+                }
+
+                if (!e.target.closest('.quick-reassign-menu')) {
+                    document.querySelectorAll('.quick-reassign-menu').forEach((m) => m.classList.add('hidden'));
                 }
             });
 

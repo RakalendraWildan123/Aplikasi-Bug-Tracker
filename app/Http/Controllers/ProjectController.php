@@ -18,7 +18,11 @@ class ProjectController extends Controller
         $statusFilter = $request->string('status')->toString();
         $showTrashed = $request->boolean('trashed');
 
-        $query = ($showTrashed ? Project::onlyTrashed() : Project::query())
+        $query = ($showTrashed
+            ? Project::withTrashed()->where(function ($q) {
+                $q->whereNotNull('deleted_at')->orWhere('status', 'archived');
+            })
+            : Project::query())
             ->withCount(['modules', 'tasks', 'bugs'])
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
@@ -39,7 +43,9 @@ class ProjectController extends Controller
             'active' => Project::query()->where('status', 'active')->count(),
             'maintenance' => Project::query()->where('status', 'maintenance')->count(),
             'archived' => Project::query()->where('status', 'archived')->count(),
-            'trashed' => Project::onlyTrashed()->count(),
+            'trashed' => Project::withTrashed()
+                ->where(fn ($q) => $q->whereNotNull('deleted_at')->orWhere('status', 'archived'))
+                ->count(),
         ];
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -152,7 +158,12 @@ class ProjectController extends Controller
 
     public function restore(Request $request, Project $project): JsonResponse|RedirectResponse
     {
-        $project->restore();
+        if ($project->trashed()) {
+            $project->restore();
+        }
+        if ($project->status === 'archived') {
+            $project->update(['status' => 'active']);
+        }
 
         if ($request->wantsJson()) {
             return response()->json([

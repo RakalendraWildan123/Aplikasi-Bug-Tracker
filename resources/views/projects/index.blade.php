@@ -505,7 +505,7 @@
                                     @if ($user->isAdmin())
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
-                                            @if ($project->trashed())
+                                            @if ($project->trashed() || $project->status === 'archived')
                                                 <form method="POST" action="{{ route('projects.restore', $project->id) }}">
                                                     @csrf
                                                     <button

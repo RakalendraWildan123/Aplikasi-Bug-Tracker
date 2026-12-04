@@ -23,7 +23,7 @@
 
         {{-- Pesan Error Validasi / Otentikasi --}}
         @if ($errors->any())
-            <div role="alert" class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+            <div id="login-error-alert" role="alert" class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
                 {{ $errors->first() }}
             </div>
         @endif
@@ -189,6 +189,21 @@
             const btnCancelForgot = document.getElementById('btn-cancel-forgot-modal');
             const forgotEmailInput = document.getElementById('forgot-email');
             const loginEmailInput = document.getElementById('email');
+            const loginErrorAlert = document.getElementById('login-error-alert');
+
+            const clearLoginErrorState = () => {
+                if (loginErrorAlert) {
+                    loginErrorAlert.classList.add('hidden');
+                }
+                [loginEmailInput, passwordInput].forEach((input) => {
+                    if (!input) return;
+                    input.classList.remove('border-rose-400', 'focus:border-rose-500', 'focus:ring-rose-500');
+                    input.classList.add('border-slate-300', 'focus:border-slate-900', 'focus:ring-slate-900');
+                });
+            };
+
+            loginEmailInput?.addEventListener('input', clearLoginErrorState);
+            passwordInput?.addEventListener('input', clearLoginErrorState);
 
             btnForgot?.addEventListener('click', () => {
                 if (forgotEmailInput && loginEmailInput && loginEmailInput.value.trim()) {

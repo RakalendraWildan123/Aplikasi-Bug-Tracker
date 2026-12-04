@@ -29,10 +29,10 @@ Checklist ini disusun **berurutan per peran** agar Anda cukup login **1 kali seb
 
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1.1 | Proteksi Guest | 1. Pastikan belum login<br>2. Akses `/dashboard`, `/tasks`, `/bugs`, `/reports` | Otomatis diarahkan ke `/login`. | [ ] | |
-| 1.2 | Tombol Lupa Password (`Lupa password?`) | 1. Buka `/login`, klik **Lupa password?** di bawah kotak Password<br>2. Masukkan email akun lalu klik **Kirim ke Admin** | Muncul modal permintaan reset password; notifikasi permintaan reset password langsung terkirim ke Lonceng Notifikasi Admin. | [ ] | Terverifikasi di `AuthAndAccountManagementTest` |
-| 1.3 | Login Password Salah / Kosong | 1. Isi password salah atau kosongkan input<br>2. Klik **Masuk** | Sistem menolak login dengan pesan error jelas tanpa crash. | [ ] | |
-| 1.4 | Akun Dinonaktifkan | 1. Uji login dengan akun nonaktif (setelah dibuat/dinonaktifkan di Sesi Admin) | Akses ditolak dengan pesan akun dinonaktifkan. | [ ] | |
+| 1.1 | Proteksi Guest | 1. Pastikan belum login<br>2. Akses `/dashboard`, `/tasks`, `/bugs`, `/reports` | Otomatis diarahkan ke `/login`. | [ PASS ] | |
+| 1.2 | Tombol Lupa Password (`Lupa password?`) | 1. Buka `/login`, klik **Lupa password?** di bawah kotak Password<br>2. Masukkan email akun lalu klik **Kirim ke Admin** | Muncul modal permintaan reset password; notifikasi permintaan reset password langsung terkirim ke Lonceng Notifikasi Admin. | [ PASS ] | Terverifikasi di `AuthAndAccountManagementTest` |
+| 1.3 | Login Password Salah / Kosong | 1. Isi password salah atau kosongkan input<br>2. Klik **Masuk** | Sistem menolak login dengan pesan error jelas tanpa crash. | [ PASS ] | |
+| 1.4 | Akun Dinonaktifkan | 1. Uji login dengan akun nonaktif (setelah dibuat/dinonaktifkan di Sesi Admin) | Akses ditolak dengan pesan akun dinonaktifkan. | [ PASS ] | |
 
 ---
 
@@ -42,22 +42,22 @@ Checklist ini disusun **berurutan per peran** agar Anda cukup login **1 kali seb
 ### A. Login Pertama, Akun & Master Akun
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 2.1 | Pop-up Ganti Password Pertama Kali | 1. Login dengan `admin@bugtracker.test` / `password` | Langsung muncul pop-up **Segera Ubah Password Default Anda**; klik **Ubah Password Sekarang** atau **Nanti Saja**. | [ ] | Terverifikasi di `AuthAndAccountManagementTest` |
-| 2.2 | Edit Profil, Verifikasi Password & Dark Mode | 1. Di `/account`, klik **Edit Akun**, isi `current_password`, ubah nama/foto<br>2. Aktifkan toggle **Dark Mode** | Profil tersimpan & sinkron di sidebar; tema gelap aktif seketika di seluruh halaman. | [ ] | |
-| 2.3 | Master Akun (Full CRUD & Reset Password) | 1. Buka `/admin/accounts`<br>2. Tambah akun baru, edit, toggle aktif/nonaktif, dan reset password akun | Semua aksi berhasil; akun nonaktif tidak dapat dipakai login. | [ ] | |
+| 2.1 | Pop-up Ganti Password Pertama Kali | 1. Login dengan `admin@bugtracker.test` / `password` | Langsung muncul pop-up **Segera Ubah Password Default Anda**; klik **Ubah Password Sekarang** atau **Nanti Saja**. | [ PASS ] | Terverifikasi di `AuthAndAccountManagementTest` |
+| 2.2 | Edit Profil, Verifikasi Password & Dark Mode | 1. Di `/account`, klik **Edit Akun**, isi `current_password`, ubah nama/foto<br>2. Aktifkan toggle **Dark Mode** | Profil tersimpan & sinkron di sidebar; tema gelap aktif seketika di seluruh halaman. | [ PASS ] | |
+| 2.3 | Master Akun (Full CRUD & Reset Password) | 1. Buka `/admin/accounts`<br>2. Tambah akun baru, edit, toggle aktif/nonaktif, dan reset password akun | Semua aksi berhasil; akun nonaktif tidak dapat dipakai login. | [ PASS ] | |
 
 ### B. Dashboard Admin
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 2.4 | Statistik Global & Metrik Teknis | 1. Buka `/dashboard`<br>2. Periksa badge cakupan & panel **Metrik Performa Teknis** | Tampil badge `Global (Seluruh Proyek & Tim)`, `Pemantauan Kinerja Tim (Admin)`, **MTTR**, **Bug Density**, dan **Re-open Rate**. | [ ] | Terverifikasi di `DashboardUiTest` & `TechnicalPerformanceMetricsTest` |
-| 2.5 | Modal Daftar Akun & Alert Blocker | 1. Klik kartu **Akun Aktif**, uji tab & pencarian<br>2. Cek alert blocker jika ada task berstatus bukan `Done` yang punya kendala | Modal daftar akun tersaring real-time; alert blocker tampil dan hilang otomatis saat task jadi `Done`. | [ ] | |
+| 2.4 | Statistik Global & Metrik Teknis | 1. Buka `/dashboard`<br>2. Periksa badge cakupan & panel **Metrik Performa Teknis** | Tampil badge `Global (Seluruh Proyek & Tim)`, `Pemantauan Kinerja Tim (Admin)`, **MTTR**, **Bug Density**, dan **Re-open Rate**. | [ PASS ] | Terverifikasi di `DashboardUiTest` & `TechnicalPerformanceMetricsTest` |
+| 2.5 | Modal Daftar Akun & Alert Blocker | 1. Klik kartu **Akun Aktif**, uji tab & pencarian<br>2. Cek alert blocker jika ada task berstatus bukan `Done` yang punya kendala | Modal daftar akun tersaring real-time; alert blocker tampil dan hilang otomatis saat task jadi `Done`. | [ PASS ] | |
 
 ### C. Master Proyek & Modul (Full CRUD + Soft Delete)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 2.6 | Master Proyek & API Key | 1. Buka `/projects`, tambah proyek baru<br>2. Coba kode duplikat<br>3. Edit proyek & klik **Regenerate API Key** | Proyek tersimpan, kode duplikat ditolak, API key baru ter-generate. | [ ] | Terverifikasi di `ProjectUiTest` |
-| 2.7 | Master Modul | 1. Buka `/modules`, tambah & edit modul di bawah proyek | Modul tersimpan dan langsung muncul di dropdown modul Bug/Task. | [ ] | Terverifikasi di `ModuleUiTest` |
-| 2.8 | Soft Delete / Arsip & Pulihkan | 1. Arsipkan proyek/modul yang punya riwayat bug/tugas/rilis<br>2. Cek `/bugs` & `/releases`<br>3. Buka tab **Arsip** lalu klik **Pulihkan** | Riwayat bug, tugas, dan rilis lama tetap aman tanpa error; item arsip kembali aktif setelah dipulihkan. | [ ] | Terverifikasi di `SoftDeleteProjectModuleTest` |
+| 2.6 | Master Proyek & API Key | 1. Buka `/projects`, tambah proyek baru<br>2. Coba kode duplikat<br>3. Edit proyek & klik **Regenerate API Key** | Proyek tersimpan, kode duplikat ditolak, API key baru ter-generate. | [ PASS ] | Terverifikasi di `ProjectUiTest` |
+| 2.7 | Master Modul | 1. Buka `/modules`, tambah & edit modul di bawah proyek | Modul tersimpan dan langsung muncul di dropdown modul Bug/Task. | [ PASS ] | Terverifikasi di `ModuleUiTest` |
+| 2.8 | Soft Delete / Arsip & Pulihkan | 1. Arsipkan proyek/modul yang punya riwayat bug/tugas/rilis<br>2. Cek `/bugs` & `/releases`<br>3. Buka tab **Arsip** lalu klik **Pulihkan** | Riwayat bug, tugas, dan rilis lama tetap aman tanpa error; item arsip kembali aktif setelah dipulihkan. | [ PASS ] | Terverifikasi di `SoftDeleteProjectModuleTest` |
 
 ### D. Papan Kanban & Daftar Tugas (Kontrol Penuh Admin)
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
@@ -73,6 +73,7 @@ Checklist ini disusun **berurutan per peran** agar Anda cukup login **1 kali seb
 | 2.13 | Lapor Bug: Template, Deteksi Duplikat & Workload PIC | 1. Buka `/bugs`, klik **Laporkan Bug**<br>2. Ketik judul mirip bug terbuka, klik **Isi Template Laporan Bug**, cek dropdown PIC (`N tugas aktif, M bug aktif`), upload gambar + **Anotasi Gambar** | Peringatan duplikat tampil live, template terisi 3 poin baku, hasil anotasi terpasang, PIC bisa langsung ditunjuk. | [ ] | Terverifikasi di `BugUiTest` & `DuplicateCheckAndQuickSearchTest` |
 | 2.14 | Konversi Bug ke Tugas (*Triage*) | 1. Klik **Konversi ke Task** pada bug yang belum dikonversi | Tugas baru terbentuk dan badge berubah jadi `✓ Jadi Task`; tidak bisa dikonversi dua kali. | [ ] | Khusus Admin (*Triage*) |
 | 2.15 | Tandai Bug Duplikat, Solusi, Diskusi & Hapus | 1. Buka Detail Bug -> ubah status ke **Duplikat** & pilih `#BUG-xxx` asli<br>2. Isi Root Cause/Solusi & kirim komentar<br>3. Uji hapus bug | Badge tautan `Duplikat dari #BUG-xxx ↗` tampil; komentar tersimpan; Admin bisa menghapus bug mana saja. | [ ] | Terverifikasi di `DuplicateBugClosureTest` & `CommentTest` |
+| 2.15a | Bentuk Tim & Pilih Penanggung Jawab Langsung (Bug & Task) | 1. Saat membuat/mengedit Bug atau Task sebagai Admin, pilih **Penanggung Jawab (PIC)** dan centang/tambahkan **Anggota Tim**<br>2. Cek daftar tim pada modal detail/edit | Anggota tim yang dipilih Admin **langsung berstatus `Anggota Tim` (`accepted`)** tanpa persetujuan ulang dan menerima notifikasi ditambahkan ke tim. | [ ] | Terverifikasi di `TicketTeamTest` |
 
 ### F. Riwayat Rilis, Evaluasi, Laporan & Fitur Global Admin
 | No | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Status | Catatan / Temuan |
@@ -113,6 +114,7 @@ Checklist ini disusun **berurutan per peran** agar Anda cukup login **1 kali seb
 | :-: | :--- | :--- | :--- | :-: | :--- |
 | 3.9 | Pelacak Bug: Auto-Assign, Template, Anotasi & Batasan Triage | 1. Buka `/bugs`, buat bug baru dengan Template & Anotasi Gambar<br>2. Cek tombol aksi di tabel bug | Bug otomatis di-assign ke pelapor; tombol **Konversi ke Task** tidak tampil; tombol **Hapus** hanya muncul pada bug buatan sendiri. | [ ] | Terverifikasi di `BugUiTest` |
 | 3.10 | Pelacak Bug: Root Cause, Solusi, Duplikat (PIC) & Diskusi | 1. Pada bug yang ditangani sendiri, isi Root Cause & Solusi atau tandai sebagai **Duplikat**<br>2. Kirim komentar & klik **Copy `BUG-xxx`** | Solusi/duplikat tersimpan (developer non-PIC ditolak saat menandai duplikat); komentar & copy kode berjalan normal. | [ ] | |
+| 3.10a | Undang Tim & Terima/Tolak Undangan (Bug & Task) | 1. Developer A membuat Task/Bug lalu mengundang Developer B ke tim<br>2. Login Developer B -> cek status awal (`Menunggu Persetujuan`) & notifikasi lonceng<br>3. Uji **Tolak** (tetap bukan anggota & tidak bisa edit/geser Kanban) vs **Terima Undangan** (resmi bergabung, tampil di **Tugas Saya**, & bisa edit/geser Kanban) | Developer B hanya bergabung jika menekan **Terima Undangan** (`accepted`); jika ditolak (`declined`) atau masih `pending`, tidak bergabung ke tim. | [ ] | Terverifikasi di `TicketTeamTest` |
 | 3.11 | Riwayat Rilis (Tanpa Edit/Hapus) | 1. Buka `/releases` | Dapat melihat daftar & mencatat rilis, namun tombol **Edit** dan **Hapus** tidak tampil. | [ ] | Terverifikasi di `ReleaseHistoryUiTest` |
 | 3.12 | Laporan Periodik (Rekap Pribadi) | 1. Buka `/reports`<br>2. Klik **Ekspor CSV** dan **Export Excel** | Dropdown `Semua Developer` digantikan indikator `Rekap Pribadi: <Nama>`; data tabel & file ekspor hanya berisi progres pribadi Developer. | [ ] | Terverifikasi di `PeriodicReportUiTest` |
 | 3.13 | Lonceng Notifikasi, Persistent Filter, Unsaved Guard & Logout | 1. Cek notifikasi penunjukan PIC / handover di Lonceng<br>2. Uji filter tersimpan, `beforeunload`, lalu **Logout** | Notifikasi muncul & bisa ditandai dibaca; filter terjaga saat tekan Back; logout membersihkan sesi sepenuhnya. | [ ] | **Sesi Developer selesai** |
@@ -129,9 +131,9 @@ Checklist ini disusun **berurutan per peran** agar Anda cukup login **1 kali seb
 | 4.4 | Keamanan Input (Anti-XSS) & Console | Input `<script>alert(1)</script>` pada judul/komentar & cek Console F12 | Teks di-escape aman (`textContent`), 0 Uncaught Error di Console | [ ] |
 
 ### 📊 REKAPITULASI PENGUJIAN OTOMATIS TERAKHIR (4 DESEMBER 2026)
-* **Status Database:** Ter-migrasi lengkap (`comments`, `notifications`, `softDeletes` pada `projects` & `modules`, `duplicate_of_bug_id` & status `duplicate` pada `bugs`)
+* **Status Database:** Ter-migrasi lengkap (`comments`, `notifications`, `ticket_members`, `softDeletes` pada `projects` & `modules`, `duplicate_of_bug_id` & status `duplicate` pada `bugs`)
 * **Hasil Automated Feature & Stress Test:**
-  * `AuthAndAccountManagementTest`: **17 passed (150 assertions)**
+  * `TicketTeamTest` (**6 passed**), `AuthAndAccountManagementTest` (**17 passed, 150 assertions**)
   * `DashboardUiTest` (**14 passed**), `KanbanBoardTest` (**16 passed**), `TaskUiTest` (**33 passed**), `BugUiTest` (**27 passed**)
   * `ReleaseHistoryUiTest` & `WebhookAndErrorReceiverApiTest`: **24 passed (129 assertions)**
   * `PeriodicReportUiTest`: **15 passed (101 assertions)**

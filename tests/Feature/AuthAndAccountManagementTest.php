@@ -516,4 +516,48 @@ class AuthAndAccountManagementTest extends TestCase
             ->assertSee('modal-first-login-password-reminder', false)
             ->assertSee('Segera Ubah Password Default Anda');
     }
+
+    public function test_admin_can_create_account_without_password_and_defaults_to_password(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post('/admin/accounts', [
+            'name' => 'Dev Tanpa Password',
+            'email' => 'nopass@bugtracker.test',
+            'role' => 'developer',
+            'role_title' => 'Backend',
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.accounts.index'));
+
+        $created = User::query()->where('email', 'nopass@bugtracker.test')->firstOrFail();
+        $this->assertTrue(Hash::check('password', $created->password));
+    }
+
+    public function test_admin_one_click_reset_password_sets_default_password_and_marks_notification_read(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $dev = User::factory()->create([
+            'email' => 'resetme@bugtracker.test',
+            'password' => 'custom-secret-99',
+            'role' => 'developer',
+            'is_active' => true,
+        ]);
+
+        $this->postJson(route('login.forgot-password'), [
+            'email' => 'resetme@bugtracker.test',
+        ])->assertOk();
+
+        $notif = \App\Models\AppNotification::query()
+            ->where('user_id', $admin->id)
+            ->where('type', \App\Models\AppNotification::TYPE_PASSWORD_RESET_REQUESTED)
+            ->firstOrFail();
+        $this->assertNull($notif->read_at);
+
+        $this->actingAs($admin)
+            ->patch("/admin/accounts/{$dev->id}/reset-password")
+            ->assertRedirect(route('admin.accounts.index'));
+
+        $this->assertTrue(Hash::check('password', $dev->fresh()->password));
+        $this->assertNotNull($notif->fresh()->read_at);
+    }
 }

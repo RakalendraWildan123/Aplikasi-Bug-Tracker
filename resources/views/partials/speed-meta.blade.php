@@ -172,7 +172,7 @@
 
             const storageKey = `bt_filter_state:${path}`;
             const params = new URLSearchParams(window.location.search);
-            const filterKeys = ['project_id', 'assigned_to', 'developer_id', 'status', 'severity', 'task_type', 'tab', 'search', 'branch', 'period', 'preset', 'start_date', 'end_date', 'trashed'];
+            const filterKeys = ['project_id', 'assigned_to', 'developer_id', 'status', 'severity', 'task_type', 'tab', 'search', 'branch', 'period', 'preset', 'start_date', 'end_date'];
 
             const activeParams = new URLSearchParams();
             filterKeys.forEach((k) => {
@@ -187,18 +187,25 @@
             } else {
                 const saved = sessionStorage.getItem(storageKey);
                 if (saved) {
-                    window.location.replace(`${path}?${saved}`);
-                    return;
+                    const restored = new URLSearchParams(saved);
+                    restored.delete('trashed');
+                    const cleanSaved = restored.toString();
+                    if (cleanSaved) {
+                        sessionStorage.setItem(storageKey, cleanSaved);
+                        window.location.replace(`${path}?${cleanSaved}`);
+                        return;
+                    }
+                    sessionStorage.removeItem(storageKey);
                 }
             }
 
-            // Hapus filter tersimpan saat tombol Reset diklik
+            // Hapus filter tersimpan saat tombol Reset atau tab root halaman (mis. Proyek Aktif / Semua Task) diklik
             document.addEventListener('click', (e) => {
                 const link = e.target.closest('a');
                 if (!link || !link.href) return;
                 try {
                     const url = new URL(link.href, window.location.origin);
-                    if (url.pathname === path && url.search === '' && /reset/i.test(link.textContent || '')) {
+                    if (url.pathname === path && url.search === '') {
                         sessionStorage.removeItem(storageKey);
                     }
                 } catch (_) {}
@@ -206,25 +213,36 @@
         })();
 
         // 5. Lonceng Notifikasi Dalam Aplikasi
-        (function initAppNotifications() {
-            if (document.getElementById('app-notification-root')) return;
+        function initAppNotifications() {
+            if (!document.body || document.getElementById('app-notification-root')) return;
 
             const root = document.createElement('div');
             root.id = 'app-notification-root';
-            root.className = 'fixed bottom-5 right-5 z-[60] flex flex-col items-end';
+            root.className = 'fixed bottom-4 right-4 sm:bottom-5 sm:right-5 flex flex-col items-end';
+            root.style.position = 'fixed';
+            root.style.bottom = '1rem';
+            root.style.right = '1rem';
+            root.style.zIndex = '9999';
 
             const panel = document.createElement('div');
             panel.id = 'app-notification-panel';
-            panel.className = 'hidden mb-3 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden';
+            panel.className = 'hidden mb-3 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden flex flex-col';
+            panel.style.maxWidth = 'calc(100vw - 2rem)';
+            panel.style.maxHeight = 'calc(100vh - 5.5rem)';
             panel.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
                     <div class="flex items-center gap-2">
                         <span class="text-sm font-bold text-slate-900">Notifikasi</span>
                         <span id="app-notification-panel-count" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">0 baru</span>
                     </div>
-                    <button type="button" id="app-notification-read-all" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
-                        Tandai semua dibaca
-                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" id="app-notification-read-all" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            Tandai dibaca
+                        </button>
+                        <button type="button" id="app-notification-clear-all" class="text-[11px] font-semibold text-rose-600 hover:text-rose-800 cursor-pointer">
+                            Hapus semua
+                        </button>
+                    </div>
                 </div>
                 <div id="app-notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                     <p class="text-xs text-slate-400 italic text-center py-6">Memuat notifikasi...</p>
@@ -252,6 +270,7 @@
             const panelCountEl = document.getElementById('app-notification-panel-count');
             const listEl = document.getElementById('app-notification-list');
             const readAllBtn = document.getElementById('app-notification-read-all');
+            const clearAllBtn = document.getElementById('app-notification-clear-all');
 
             function getCsrfToken() {
                 return document.querySelector('meta[name="csrf-token"]')?.content
@@ -283,8 +302,9 @@
                 }
 
                 notifications.forEach((n) => {
-                    const item = document.createElement('button');
-                    item.type = 'button';
+                    const item = document.createElement('div');
+                    item.setAttribute('role', 'button');
+                    item.tabIndex = 0;
                     item.className = `w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-2.5 cursor-pointer ${n.is_read ? 'opacity-70' : 'bg-indigo-50/40'}`;
 
                     const dot = document.createElement('span');
@@ -311,10 +331,35 @@
                     msg.className = 'text-xs text-slate-600 leading-snug';
                     msg.textContent = n.message || '';
 
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.title = 'Hapus notifikasi';
+                    delBtn.setAttribute('aria-label', 'Hapus notifikasi');
+                    delBtn.className = 'p-1 rounded text-slate-400 hover:text-rose-600 transition shrink-0 cursor-pointer';
+                    delBtn.innerHTML = '&times;';
+                    delBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        try {
+                            const res = await fetch(`/notifications/${n.id}`, {
+                                method: 'DELETE',
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': getCsrfToken(),
+                                },
+                            });
+                            const data = await res.json();
+                            if (data.success) {
+                                updateBadge(data.unread_count);
+                                fetchNotifications();
+                            }
+                        } catch (_) {}
+                    });
+
                     content.appendChild(top);
                     content.appendChild(msg);
                     item.appendChild(dot);
                     item.appendChild(content);
+                    item.appendChild(delBtn);
 
                     item.addEventListener('click', async () => {
                         if (!n.is_read) {
@@ -379,6 +424,23 @@
                 } catch (_) {}
             });
 
+            clearAllBtn?.addEventListener('click', async () => {
+                try {
+                    const res = await fetch('/notifications', {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': getCsrfToken(),
+                        },
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        updateBadge(0);
+                        fetchNotifications();
+                    }
+                } catch (_) {}
+            });
+
             document.addEventListener('click', (e) => {
                 if (!root.contains(e.target)) {
                     panel.classList.add('hidden');
@@ -397,7 +459,13 @@
                     fetchNotifications();
                 }
             }, 15000);
-        })();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initAppNotifications);
+        } else {
+            initAppNotifications();
+        }
 
         // 6. 1-Klik Copy Kode Tiket & Referensi Commit
         document.addEventListener('click', async (e) => {

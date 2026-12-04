@@ -184,4 +184,50 @@ class NotificationTest extends TestCase
             ->assertOk()
             ->assertSee('app-notification-bell-btn', false);
     }
+
+    public function test_user_can_delete_single_and_all_notifications_with_authorization(): void
+    {
+        $n1 = AppNotification::query()->create([
+            'user_id' => $this->devOne->id,
+            'type' => AppNotification::TYPE_PIC_ASSIGNED,
+            'title' => 'Penunjukan PIC',
+            'message' => 'Notif Hapus 1',
+        ]);
+
+        $n2 = AppNotification::query()->create([
+            'user_id' => $this->devOne->id,
+            'type' => AppNotification::TYPE_STATUS_CHANGED,
+            'title' => 'Status Tugas',
+            'message' => 'Notif Hapus 2',
+        ]);
+
+        $nOther = AppNotification::query()->create([
+            'user_id' => $this->devTwo->id,
+            'type' => AppNotification::TYPE_STATUS_CHANGED,
+            'title' => 'Notif Dev Two',
+            'message' => 'Milik devTwo',
+        ]);
+
+        // Developer lain tidak bisa menghapus notifikasi devOne
+        $this->actingAs($this->devTwo)
+            ->deleteJson(route('notifications.destroy', $n1))
+            ->assertStatus(403);
+
+        // devOne menghapus n1
+        $this->actingAs($this->devOne)
+            ->deleteJson(route('notifications.destroy', $n1))
+            ->assertOk()
+            ->assertJsonPath('unread_count', 1);
+
+        $this->assertDatabaseMissing('notifications', ['id' => $n1->id]);
+
+        // devOne menghapus semua notifikasinya (milik devTwo tetap aman)
+        $this->actingAs($this->devOne)
+            ->deleteJson(route('notifications.destroy-all'))
+            ->assertOk()
+            ->assertJsonPath('unread_count', 0);
+
+        $this->assertDatabaseMissing('notifications', ['id' => $n2->id]);
+        $this->assertDatabaseHas('notifications', ['id' => $nOther->id]);
+    }
 }

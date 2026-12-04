@@ -79,4 +79,41 @@ class NotificationController extends Controller
             'unread_count' => 0,
         ]);
     }
+
+    public function destroy(Request $request, AppNotification $notification): JsonResponse
+    {
+        $user = $request->user();
+        if ((int) $notification->user_id !== (int) $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses ke notifikasi ini.',
+            ], 403);
+        }
+
+        $notification->delete();
+
+        $unreadCount = AppNotification::query()
+            ->where('user_id', $user->id)
+            ->unread()
+            ->count();
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => $unreadCount,
+        ]);
+    }
+
+    public function destroyAll(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        AppNotification::query()
+            ->where('user_id', $user->id)
+            ->delete();
+
+        return response()->json([
+            'success' => true,
+            'unread_count' => 0,
+        ]);
+    }
 }

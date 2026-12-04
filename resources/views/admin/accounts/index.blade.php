@@ -501,6 +501,24 @@
                                                 <span>Edit</span>
                                             </button>
 
+                                            {{-- Tombol Reset Password 1-Klik ke Default ("password") --}}
+                                            @if ($account->id !== $user->id)
+                                                <form method="POST" action="{{ route('admin.accounts.reset-password', $account) }}" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button
+                                                        type="submit"
+                                                        class="btn-reset-default-password inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 transition cursor-pointer shadow-2xs"
+                                                        title="Reset password ke default (password)"
+                                                    >
+                                                        <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+                                                        </svg>
+                                                        <span>Reset Password</span>
+                                                    </button>
+                                                </form>
+                                            @endif
+
                                             {{-- Tombol Toggle Status (Aktif / Non-Aktif) via Pop-up Modal --}}
                                             @if ($account->id !== $user->id)
                                                 @if ($account->is_active)
@@ -699,32 +717,9 @@
                 />
             </div>
 
-            {{-- Password & Konfirmasi --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="create-password" class="block text-xs font-bold text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
-                    <input
-                        type="password"
-                        id="create-password"
-                        name="password"
-                        required
-                        minlength="8"
-                        placeholder="Minimal 8 karakter"
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                    />
-                </div>
-                <div>
-                    <label for="create-password-confirmation" class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Password <span class="text-rose-500">*</span></label>
-                    <input
-                        type="password"
-                        id="create-password-confirmation"
-                        name="password_confirmation"
-                        required
-                        minlength="8"
-                        placeholder="Ulangi password"
-                        class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                    />
-                </div>
+            {{-- Info Password Default --}}
+            <div class="rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-900">
+                <span class="font-bold">Password Default:</span> Akun baru otomatis menggunakan password default <code class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 font-mono font-semibold text-indigo-700">password</code>. Pemilik akun akan diminta menggantinya setelah login pertama.
             </div>
 
             {{-- Status Aktif Langsung --}}
@@ -767,7 +762,7 @@
         <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/75">
             <div>
                 <h3 class="text-lg font-bold text-slate-900">Edit Data Akun</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Perbarui profil, peranan, atau reset password akun.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui profil, peranan, dan status aktif akun.</p>
             </div>
             <button type="button" class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -886,33 +881,6 @@
                     <input type="checkbox" id="edit-is-active" name="is_active" value="1" class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
                     <span class="text-xs font-semibold text-slate-700">Status Akun Aktif (Dapat Login)</span>
                 </label>
-            </div>
-
-            {{-- Reset / Ganti Password Opsional --}}
-            <div class="pt-3 border-t border-slate-200">
-                <p class="text-xs font-bold text-slate-800 mb-1">Ganti Password <span class="text-slate-400 font-normal">(Kosongkan jika tidak ingin mengubah)</span></p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
-                    <div>
-                        <input
-                            type="password"
-                            id="edit-password"
-                            name="password"
-                            minlength="8"
-                            placeholder="Password baru (opsional)"
-                            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                        />
-                    </div>
-                    <div>
-                        <input
-                            type="password"
-                            id="edit-password-confirmation"
-                            name="password_confirmation"
-                            minlength="8"
-                            placeholder="Ulangi password baru"
-                            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                        />
-                    </div>
-                </div>
             </div>
 
             {{-- Tombol Aksi Modal Edit --}}

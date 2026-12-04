@@ -30,7 +30,7 @@ class StoreAccountRequest extends FormRequest
                 'max:150',
                 Rule::unique('users', 'email'),
             ],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'role' => ['required', Rule::in(User::ROLES)],
             'is_active' => ['sometimes', 'boolean'],
             'role_title' => [

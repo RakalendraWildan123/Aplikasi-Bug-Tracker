@@ -112,7 +112,7 @@ class AccountController extends Controller
         $userPayload = [
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => $validated['password'],
+            'password' => ! empty($validated['password']) ? $validated['password'] : 'password',
             'role' => $role,
             'is_active' => $isActive,
             'foto_profil' => $photoPath,
@@ -170,10 +170,6 @@ class AccountController extends Controller
             'is_active' => $isActive,
             'foto_profil' => $newPhotoPath,
         ];
-
-        if (! empty($validated['password'])) {
-            $userPayload['password'] = $validated['password'];
-        }
 
         if ($role === 'developer') {
             $avatarInput = trim((string) ($validated['avatar'] ?? ''));
@@ -239,23 +235,41 @@ class AccountController extends Controller
 
     public function resetPassword(Request $request, User $user): JsonResponse|RedirectResponse
     {
-        $validated = $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $hasCustomPassword = $request->filled('password');
+
+        if ($hasCustomPassword) {
+            $validated = $request->validate([
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+            ]);
+            $newPassword = $validated['password'];
+        } else {
+            $newPassword = 'password';
+        }
 
         $user->update([
-            'password' => $validated['password'],
+            'password' => $newPassword,
         ]);
+
+        // Tandai notifikasi permintaan reset password untuk akun ini sebagai sudah dibaca
+        \App\Models\AppNotification::query()
+            ->where('type', \App\Models\AppNotification::TYPE_PASSWORD_RESET_REQUESTED)
+            ->whereNull('read_at')
+            ->where('message', 'like', "%{$user->email}%")
+            ->update(['read_at' => now()]);
+
+        $successMessage = $hasCustomPassword
+            ? "Password akun {$user->name} berhasil direset."
+            : "Password akun {$user->name} berhasil direset ke default (password).";
 
         if ($request->wantsJson()) {
             return response()->json([
-                'message' => "Password {$user->name} berhasil direset.",
+                'message' => $successMessage,
             ]);
         }
 
         return redirect()
-            ->route('admin.accounts.edit', $user)
-            ->with('status', "Password akun {$user->name} berhasil direset.");
+            ->route($hasCustomPassword ? 'admin.accounts.edit' : 'admin.accounts.index', $hasCustomPassword ? $user : [])
+            ->with('status', $successMessage);
     }
 
     public function destroy(Request $request, User $user): JsonResponse|RedirectResponse

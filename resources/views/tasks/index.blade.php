@@ -1348,9 +1348,21 @@
                     </div>
 
                     <div>
-                        <label for="{{ $user->isAdmin() ? 'input-task-assigned-to' : '' }}" class="block text-xs font-semibold text-slate-800 mb-1">
-                            Penanggung Jawab
-                        </label>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="{{ $user->isAdmin() ? 'input-task-assigned-to' : '' }}" class="block text-xs font-semibold text-slate-800">
+                                Penanggung Jawab
+                            </label>
+                            <div id="task-create-mode-toggle" class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="task_work_mode" value="mandiri" checked class="sr-only peer" onchange="document.getElementById('task-create-team-wrapper')?.classList.add('hidden'); document.querySelectorAll('input[name=\'task_create_team_ids[]\']').forEach(c => c.checked = false);">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow-2xs transition">Mandiri</span>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="task_work_mode" value="tim" class="sr-only peer" onchange="document.getElementById('task-create-team-wrapper')?.classList.remove('hidden');">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-2xs transition">Tim</span>
+                                </label>
+                            </div>
+                        </div>
                         @if ($user->isAdmin())
                             <select
                                 id="input-task-assigned-to"
@@ -1373,26 +1385,26 @@
                                 <span id="display-task-assigned-badge" class="hidden"></span>
                             </div>
                         @endif
-                    </div>
 
-                    {{-- Anggota Tim / Undangan Tim (hanya saat membuat tugas baru) --}}
-                    <div id="task-create-team-wrapper">
-                        <label class="block text-xs font-semibold text-slate-800 mb-1">
-                            {{ $user->isAdmin() ? 'Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
-                        </label>
-                        <div class="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            @foreach ($developers as $dev)
-                                @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
-                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
-                                        <input type="checkbox" name="task_create_team_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
-                                        <span class="truncate">{{ $dev->name }}</span>
-                                    </label>
-                                @endif
-                            @endforeach
+                        {{-- Anggota Tim / Undangan Tim (muncul saat Mode Tim dipilih pada tugas baru) --}}
+                        <div id="task-create-team-wrapper" class="hidden mt-2.5 rounded-lg border border-indigo-200 bg-indigo-50/40 p-2.5">
+                            <p class="text-[11px] font-bold text-slate-700 mb-1.5">
+                                {{ $user->isAdmin() ? 'Pilih Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
+                            </p>
+                            <div class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                @foreach ($developers as $dev)
+                                    @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
+                                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
+                                            <input type="checkbox" name="task_create_team_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                                            <span class="truncate">{{ $dev->name }}</span>
+                                        </label>
+                                    @endif
+                                @endforeach
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5">
+                                {{ $user->isAdmin() ? 'Developer yang dicentang Admin langsung bergabung ke tim.' : 'Developer yang dicentang akan menerima undangan tim.' }}
+                            </p>
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-1">
-                            {{ $user->isAdmin() ? 'Developer yang dipilih Admin langsung bergabung ke tim tanpa perlu konfirmasi.' : 'Developer yang dipilih akan menerima undangan dan bergabung jika menyetujuinya.' }}
-                        </p>
                     </div>
                 </div>
 
@@ -1881,7 +1893,10 @@
                 });
                 if (btnSubmit) btnSubmit.classList.remove('hidden');
                 if (taskReadonlyNotice) taskReadonlyNotice.classList.add('hidden');
-                document.getElementById('task-create-team-wrapper')?.classList.remove('hidden');
+                document.getElementById('task-create-mode-toggle')?.classList.remove('hidden');
+                const mandiriRadio = document.querySelector('input[name="task_work_mode"][value="mandiri"]');
+                if (mandiriRadio) mandiriRadio.checked = true;
+                document.getElementById('task-create-team-wrapper')?.classList.add('hidden');
                 document.querySelectorAll('input[name="task_create_team_ids[]"]').forEach((cb) => { cb.checked = false; });
                 if (window.TicketTeamManager) {
                     window.TicketTeamManager.hide('task-form');
@@ -1981,6 +1996,7 @@
                 });
                 if (btnSubmit) btnSubmit.classList.toggle('hidden', !canEditThisTask);
                 if (taskReadonlyNotice) taskReadonlyNotice.classList.toggle('hidden', canEditThisTask);
+                document.getElementById('task-create-mode-toggle')?.classList.add('hidden');
                 document.getElementById('task-create-team-wrapper')?.classList.add('hidden');
                 if (window.TicketTeamManager && taskId) {
                     window.TicketTeamManager.init('task-form', 'task', taskId, {{ (int) $user->id }});
