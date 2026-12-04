@@ -17,6 +17,8 @@ class AppNotification extends Model
     public const TYPE_HANDOVER_REQUESTED = 'handover_requested';
     public const TYPE_STATUS_CHANGED = 'status_changed';
     public const TYPE_PASSWORD_RESET_REQUESTED = 'password_reset_requested';
+    public const TYPE_TEAM_ADDED = 'team_added';
+    public const TYPE_TEAM_INVITED = 'team_invited';
 
     /**
      * @var list<string>

@@ -39,14 +39,22 @@ class TaskController extends Controller
 
         // 2. Hitung Jumlah untuk Tab Navigasi: Semua Task vs Task Saya
         $allTasksCount = (clone $baseQuery)->count();
-        $myTasksCount = (clone $baseQuery)->where('assigned_to', $currentUser->id)->count();
+        $myTasksCount = (clone $baseQuery)
+            ->where(function ($sub) use ($currentUser) {
+                $sub->where('assigned_to', $currentUser->id)
+                    ->orWhereHas('acceptedTeamMembers', fn ($tm) => $tm->where('user_id', $currentUser->id));
+            })
+            ->count();
 
         // 3. Query Koleksi Tasks (Pencatatan bug tidak otomatis menambahkan task baru)
         $tasksQuery = Task::query()
-            ->with(['project', 'module', 'creator', 'assignee', 'repoHistories'])
+            ->with(['project', 'module', 'creator', 'assignee', 'repoHistories', 'teamMembers.user:id,name,avatar,avatar_bg', 'teamMembers.inviter:id,name'])
             ->withCount('comments')
             ->when($activeTab === 'my_tasks', function ($q) use ($currentUser) {
-                $q->where('assigned_to', $currentUser->id);
+                $q->where(function ($sub) use ($currentUser) {
+                    $sub->where('assigned_to', $currentUser->id)
+                        ->orWhereHas('acceptedTeamMembers', fn ($tm) => $tm->where('user_id', $currentUser->id));
+                });
             })
             ->when($search, function ($q, $term) {
                 $q->where(function ($sub) use ($term) {
@@ -130,6 +138,8 @@ class TaskController extends Controller
             'project_id' => ['required', 'exists:projects,id'],
             'module_id' => ['nullable', 'exists:modules,id'],
             'assigned_to' => ['nullable', 'exists:users,id'],
+            'team_member_ids' => ['nullable', 'array'],
+            'team_member_ids.*' => ['integer', 'exists:users,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'task_type' => ['required', 'string', Rule::in(Task::TYPES)],
@@ -187,13 +197,16 @@ class TaskController extends Controller
         }
 
         $sourceBugId = $validated['source_bug_id'] ?? null;
-        unset($validated['source_bug_id']);
+        $teamMemberIds = $validated['team_member_ids'] ?? [];
+        unset($validated['source_bug_id'], $validated['team_member_ids']);
 
         $task = Task::create($validated);
 
         if ($task->assigned_to) {
             \App\Services\NotificationService::notifyPicAssigned($user, (int) $task->assigned_to, $task);
         }
+
+        $task->addInitialTeamMembers($user, $teamMemberIds);
 
         if (! empty($sourceBugId)) {
             Bug::query()
@@ -217,7 +230,7 @@ class TaskController extends Controller
     {
         $currentUser = $request->user();
 
-        if (! $currentUser->isAdmin() && (int) $task->assigned_to !== (int) $currentUser->id) {
+        if (! $currentUser->isAdmin() && ! $task->isTeamCollaborator($currentUser)) {
             $errorMessage = 'Hanya Admin atau PIC tugas yang dapat mengubah detail tugas ini.';
             if ($request->wantsJson()) {
                 return response()->json([
@@ -237,6 +250,8 @@ class TaskController extends Controller
             'project_id' => ['required', 'exists:projects,id'],
             'module_id' => ['nullable', 'exists:modules,id'],
             'assigned_to' => ['nullable', 'exists:users,id'],
+            'team_member_ids' => ['nullable', 'array'],
+            'team_member_ids.*' => ['integer', 'exists:users,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'task_type' => ['required', 'string', Rule::in(Task::TYPES)],

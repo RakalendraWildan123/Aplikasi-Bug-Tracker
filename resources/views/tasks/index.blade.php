@@ -1374,6 +1374,26 @@
                             </div>
                         @endif
                     </div>
+
+                    {{-- Anggota Tim / Undangan Tim (hanya saat membuat tugas baru) --}}
+                    <div id="task-create-team-wrapper">
+                        <label class="block text-xs font-semibold text-slate-800 mb-1">
+                            {{ $user->isAdmin() ? 'Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
+                        </label>
+                        <div class="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            @foreach ($developers as $dev)
+                                @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
+                                        <input type="checkbox" name="task_create_team_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                                        <span class="truncate">{{ $dev->name }}</span>
+                                    </label>
+                                @endif
+                            @endforeach
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            {{ $user->isAdmin() ? 'Developer yang dipilih Admin langsung bergabung ke tim tanpa perlu konfirmasi.' : 'Developer yang dipilih akan menerima undangan dan bergabung jika menyetujuinya.' }}
+                        </p>
+                    </div>
                 </div>
 
                 {{-- 5. Catatan Kendala / Blocker --}}
@@ -1440,6 +1460,9 @@
                     >
                     <p class="text-[11px] text-slate-500 mt-1">Format: JPG, PNG, PDF, DOC/X, XLS/X, TXT, ZIP (Maks. 5 MB).</p>
                 </div>
+
+                {{-- Tim Pengerjaan Tugas --}}
+                @include('partials.ticket-team', ['prefix' => 'task-form', 'developers' => $developers])
 
                 {{-- Diskusi & Komentar Tugas --}}
                 @include('partials.comments', ['prefix' => 'task-form'])
@@ -1858,6 +1881,11 @@
                 });
                 if (btnSubmit) btnSubmit.classList.remove('hidden');
                 if (taskReadonlyNotice) taskReadonlyNotice.classList.add('hidden');
+                document.getElementById('task-create-team-wrapper')?.classList.remove('hidden');
+                document.querySelectorAll('input[name="task_create_team_ids[]"]').forEach((cb) => { cb.checked = false; });
+                if (window.TicketTeamManager) {
+                    window.TicketTeamManager.hide('task-form');
+                }
                 if (window.CommentsManager) {
                     window.CommentsManager.hide('task-form');
                 }
@@ -1953,6 +1981,10 @@
                 });
                 if (btnSubmit) btnSubmit.classList.toggle('hidden', !canEditThisTask);
                 if (taskReadonlyNotice) taskReadonlyNotice.classList.toggle('hidden', canEditThisTask);
+                document.getElementById('task-create-team-wrapper')?.classList.add('hidden');
+                if (window.TicketTeamManager && taskId) {
+                    window.TicketTeamManager.init('task-form', 'task', taskId, {{ (int) $user->id }});
+                }
                 if (window.CommentsManager && taskId) {
                     window.CommentsManager.load('task-form', `/tasks/${taskId}/comments`);
                 }
@@ -2036,6 +2068,11 @@
                 if (blockerInput.value.trim()) formData.append('blocker_notes', blockerInput.value.trim());
                 if (!isEditing && sourceBugInput?.value) formData.append('source_bug_id', sourceBugInput.value);
                 if (assignedToInput) formData.append('assigned_to', assignedToInput.value || '');
+                if (!isEditing) {
+                    document.querySelectorAll('input[name="task_create_team_ids[]"]:checked').forEach((cb) => {
+                        formData.append('team_member_ids[]', cb.value);
+                    });
+                }
                 if (descriptionInput.value.trim()) formData.append('description', descriptionInput.value.trim());
                 if (attachmentInput?.files?.length) {
                     formData.append('attachment', attachmentInput.files[0]);

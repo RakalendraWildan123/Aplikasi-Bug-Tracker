@@ -20,7 +20,7 @@ class KanbanController extends Controller
         $typeFilter = $request->query('task_type');
 
         $query = Task::query()
-            ->with(['project', 'module', 'assignee'])
+            ->with(['project', 'module', 'assignee', 'teamMembers.user:id,name,avatar,avatar_bg', 'teamMembers.inviter:id,name'])
             ->withCount('comments')
             ->when($projectFilter, function ($q, $projectId) {
                 $q->where('project_id', $projectId);
@@ -118,7 +118,7 @@ class KanbanController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->isAdmin() && (int) $task->assigned_to !== (int) $user->id) {
+        if (! $user->isAdmin() && ! $task->isTeamCollaborator($user)) {
             $errorMessage = 'Hanya Admin atau PIC tugas yang dapat mengubah detail tugas ini.';
             if ($request->wantsJson()) {
                 return response()->json([
@@ -186,8 +186,8 @@ class KanbanController extends Controller
     {
         $user = $request->user();
 
-        // Validasi otoritas: pemilik tugas atau Admin dapat memindahkan status kartu
-        if (! $user->isAdmin() && (int) $task->assigned_to !== (int) $user->id) {
+        // Validasi otoritas: pemilik tugas, anggota tim diterima, atau Admin dapat memindahkan status kartu
+        if (! $user->isAdmin() && ! $task->isTeamCollaborator($user)) {
             $assigneeName = $task->assignee?->name ?? 'pengembang lain';
             $errorMessage = $task->assigned_to
                 ? "Hanya orang yang mengerjakan task ini ({$assigneeName}) yang dapat memindahkan kartu tugas."

@@ -61,6 +61,14 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::post('/tasks/{task}/comments', [\App\Http\Controllers\CommentController::class, 'storeTask'])->name('tasks.comments.store');
     Route::delete('/comments/{comment}', [\App\Http\Controllers\CommentController::class, 'destroy'])->name('comments.destroy');
 
+    // Tim & Undangan Tim pada Bug / Task
+    Route::get('/bugs/{bug}/team', [\App\Http\Controllers\TicketTeamController::class, 'indexBug'])->name('bugs.team.index');
+    Route::post('/bugs/{bug}/team', [\App\Http\Controllers\TicketTeamController::class, 'inviteBug'])->name('bugs.team.invite');
+    Route::get('/tasks/{task}/team', [\App\Http\Controllers\TicketTeamController::class, 'indexTask'])->name('tasks.team.index');
+    Route::post('/tasks/{task}/team', [\App\Http\Controllers\TicketTeamController::class, 'inviteTask'])->name('tasks.team.invite');
+    Route::post('/team-members/{member}/respond', [\App\Http\Controllers\TicketTeamController::class, 'respond'])->name('team-members.respond');
+    Route::delete('/team-members/{member}', [\App\Http\Controllers\TicketTeamController::class, 'destroy'])->name('team-members.destroy');
+
     // Riwayat Rilis & Repo Modul
     Route::get('/releases', [\App\Http\Controllers\RepoHistoryController::class, 'index'])->name('releases.index');
     Route::post('/releases', [\App\Http\Controllers\RepoHistoryController::class, 'store'])->name('releases.store');

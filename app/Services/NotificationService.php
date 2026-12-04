@@ -136,4 +136,38 @@ class NotificationService
 
         AppNotification::query()->insert($rows);
     }
+
+    public static function notifyTeamMemberAddedOrInvited(?User $actor, int $memberUserId, Bug|Task $ticket, bool $directAdded): void
+    {
+        if ($actor && (int) $actor->id === $memberUserId) {
+            return;
+        }
+
+        $isBug = $ticket instanceof Bug;
+        $label = $isBug ? 'Bug' : 'Tugas';
+        $actorName = $actor?->name ?? ($directAdded ? 'Admin' : 'Rekan tim');
+        $url = $isBug
+            ? route('bugs.index', ['search' => $ticket->title], false)
+            : route('tasks.index', ['search' => $ticket->title], false);
+
+        if ($directAdded) {
+            AppNotification::query()->create([
+                'user_id' => $memberUserId,
+                'type' => AppNotification::TYPE_TEAM_ADDED,
+                'title' => "Ditambahkan ke Tim {$label}",
+                'message' => "{$actorName} menambahkan Anda ke dalam tim untuk {$label} \"{$ticket->title}\".",
+                'url' => $url,
+            ]);
+
+            return;
+        }
+
+        AppNotification::query()->create([
+            'user_id' => $memberUserId,
+            'type' => AppNotification::TYPE_TEAM_INVITED,
+            'title' => "Undangan Tim {$label}",
+            'message' => "{$actorName} mengundang Anda bergabung ke tim {$label} \"{$ticket->title}\". Buka tiket untuk menerima atau menolak undangan.",
+            'url' => $url,
+        ]);
+    }
 }

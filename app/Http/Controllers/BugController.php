@@ -36,7 +36,7 @@ class BugController extends Controller
         ];
 
         $bugsQuery = Bug::query()
-            ->with(['project', 'module', 'creator', 'assignee', 'convertedTask', 'duplicateOf:id,title,status'])
+            ->with(['project', 'module', 'creator', 'assignee', 'convertedTask', 'duplicateOf:id,title,status', 'teamMembers.user:id,name,avatar,avatar_bg', 'teamMembers.inviter:id,name'])
             ->withCount('comments')
             ->when($search, function ($q, $term) {
                 $q->where(function ($sub) use ($term) {
@@ -96,6 +96,8 @@ class BugController extends Controller
             'project_id' => ['required', 'exists:projects,id'],
             'module_id' => ['nullable', 'exists:modules,id'],
             'assigned_to' => ['nullable', 'exists:users,id'],
+            'team_member_ids' => ['nullable', 'array'],
+            'team_member_ids.*' => ['integer', 'exists:users,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'reported_by' => ['nullable', 'string', 'max:150'],
@@ -147,11 +149,16 @@ class BugController extends Controller
             $validated['resolved_at'] = now();
         }
 
+        $teamMemberIds = $validated['team_member_ids'] ?? [];
+        unset($validated['team_member_ids']);
+
         $bug = Bug::create($validated);
 
         if ($bug->assigned_to) {
             \App\Services\NotificationService::notifyPicAssigned($user, (int) $bug->assigned_to, $bug);
         }
+
+        $bug->addInitialTeamMembers($user, $teamMemberIds);
 
 
 
@@ -168,7 +175,7 @@ class BugController extends Controller
 
     public function show(Request $request, Bug $bug): JsonResponse
     {
-        $bug->load(['project', 'module', 'creator', 'assignee', 'duplicateOf:id,title,status']);
+        $bug->load(['project', 'module', 'creator', 'assignee', 'duplicateOf:id,title,status', 'teamMembers.user:id,name,avatar,avatar_bg', 'teamMembers.inviter:id,name']);
 
         return response()->json([
             'success' => true,
@@ -228,7 +235,7 @@ class BugController extends Controller
         if (isset($validated['status'])) {
             if ($validated['status'] === 'duplicate') {
                 $actor = $request->user();
-                if ($actor && ! $actor->isAdmin() && $bug->assigned_to && (int) $bug->assigned_to !== (int) $actor->id) {
+                if ($actor && ! $actor->isAdmin() && $bug->assigned_to && ! $bug->isTeamCollaborator($actor)) {
                     $errMsg = 'Hanya Admin atau PIC bug yang dapat menandai bug ini sebagai duplikat.';
                     if ($request->wantsJson()) {
                         return response()->json(['success' => false, 'message' => $errMsg], 403);

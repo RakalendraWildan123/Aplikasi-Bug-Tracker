@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTicketTeam;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use InvalidArgumentException;
 class Bug extends Model
 {
     /** @use HasFactory<\Database\Factories\BugFactory> */
-    use HasFactory;
+    use HasFactory, HasTicketTeam;
 
     public const SEVERITIES = [
         'critical',

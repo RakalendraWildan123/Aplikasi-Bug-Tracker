@@ -902,6 +902,9 @@
                     >
                 </div>
 
+                {{-- Tim Pengerjaan Tugas --}}
+                @include('partials.ticket-team', ['prefix' => 'kanban-task', 'developers' => $developers])
+
                 {{-- Diskusi & Komentar Tugas --}}
                 @include('partials.comments', ['prefix' => 'kanban-task'])
 
@@ -1411,6 +1414,9 @@
                 if (editTaskReadonlyNotice) editTaskReadonlyNotice.classList.toggle('hidden', canEditTask);
 
                 editTaskError.classList.add('hidden');
+                if (window.TicketTeamManager && taskId) {
+                    window.TicketTeamManager.init('kanban-task', 'task', taskId, {{ (int) $user->id }});
+                }
                 if (window.CommentsManager && taskId) {
                     window.CommentsManager.load('kanban-task', `/tasks/${taskId}/comments`);
                 }

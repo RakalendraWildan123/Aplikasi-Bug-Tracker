@@ -1171,6 +1171,9 @@
                     </div>
                 </div>
 
+                {{-- Tim Pengerjaan Bug --}}
+                @include('partials.ticket-team', ['prefix' => 'bug-detail', 'developers' => $developers])
+
                 {{-- Diskusi & Komentar Bug --}}
                 @include('partials.comments', ['prefix' => 'bug-detail'])
 
@@ -1396,6 +1399,26 @@
                             </div>
                         </div>
                     @endif
+                </div>
+
+                {{-- Anggota Tim / Undangan Tim --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        {{ $user->isAdmin() ? 'Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
+                    </label>
+                    <div class="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        @foreach ($developers as $dev)
+                            @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
+                                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
+                                    <input type="checkbox" name="team_member_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                                    <span class="truncate">{{ $dev->name }}</span>
+                                </label>
+                            @endif
+                        @endforeach
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        {{ $user->isAdmin() ? 'Developer yang dipilih Admin langsung bergabung ke tim tanpa perlu konfirmasi.' : 'Developer yang dipilih akan menerima undangan dan bergabung jika menyetujuinya.' }}
+                    </p>
                 </div>
 
                 <div>
@@ -1729,6 +1752,10 @@
                         </div>
                     `;
                     timelineContainer.appendChild(resolvedEvent);
+                }
+
+                if (window.TicketTeamManager) {
+                    window.TicketTeamManager.init('bug-detail', 'bug', data.id, {{ (int) $user->id }});
                 }
 
                 if (window.CommentsManager) {
