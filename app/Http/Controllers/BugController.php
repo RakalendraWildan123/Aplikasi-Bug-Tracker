@@ -120,7 +120,7 @@ class BugController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $validated['attachment_path'] = $file->store('attachments/bugs', 'public');
+            $validated['attachment_path'] = \App\Support\MediaStorage::store($file, 'attachments/bugs');
             $validated['attachment_name'] = basename($file->getClientOriginalName());
         }
         unset($validated['attachment']);
@@ -218,7 +218,7 @@ class BugController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $validated['attachment_path'] = $file->store('attachments/bugs', 'public');
+            $validated['attachment_path'] = \App\Support\MediaStorage::store($file, 'attachments/bugs');
             $validated['attachment_name'] = basename($file->getClientOriginalName());
             $shouldDeleteOld = $oldAttachment !== null && $oldAttachment !== $validated['attachment_path'];
         } elseif ($request->boolean('hapus_attachment')) {
@@ -274,7 +274,7 @@ class BugController extends Controller
         }
 
         if ($shouldDeleteOld && $oldAttachment) {
-            Storage::disk('public')->delete($oldAttachment);
+            \App\Support\MediaStorage::delete($oldAttachment);
         }
 
 
@@ -306,7 +306,7 @@ class BugController extends Controller
         $bug->delete();
 
         if ($oldAttachment) {
-            Storage::disk('public')->delete($oldAttachment);
+            \App\Support\MediaStorage::delete($oldAttachment);
         }
 
         if ($request->wantsJson()) {
@@ -411,13 +411,31 @@ class BugController extends Controller
             return redirect()->back()->with('error_message', $message);
         }
 
-        $user = $request->user();
-        $title = '[Bug Fix] ' . $bug->title;
+        $validated = $request->validate([
+            'project_id' => ['nullable', 'exists:projects,id'],
+            'module_id' => ['nullable', 'exists:modules,id'],
+            'assigned_to' => ['nullable', 'exists:users,id'],
+            'team_member_ids' => ['nullable', 'array'],
+            'team_member_ids.*' => ['integer', 'exists:users,id'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'task_type' => ['nullable', 'string', Rule::in(Task::TYPES)],
+            'status' => ['nullable', 'string', Rule::in(Task::STATUSES)],
+            'target_date' => ['nullable', 'date'],
+            'blocker_notes' => ['nullable', 'string'],
+        ]);
+
+        $title = trim((string) ($validated['title'] ?? ''));
+        if ($title === '') {
+            $title = '[Bug Fix] ' . $bug->title;
+        }
         if (mb_strlen($title) > 250) {
             $title = mb_substr($title, 0, 247) . '...';
         }
 
-        $assignedTo = $bug->assigned_to;
+        $assignedTo = array_key_exists('assigned_to', $validated)
+            ? ($validated['assigned_to'] ?: null)
+            : $bug->assigned_to;
         if ($assignedTo === null && $user && ! $user->isAdmin()) {
             $assignedTo = $user->id;
         }
@@ -430,18 +448,30 @@ class BugController extends Controller
             $descParts[] = 'Root Cause: ' . $bug->root_cause;
         }
 
+        $description = array_key_exists('description', $validated) && trim((string) $validated['description']) !== ''
+            ? $validated['description']
+            : implode("\n\n", $descParts);
+
+        $taskStatus = $validated['status'] ?? 'todo';
         $task = Task::query()->create([
-            'project_id' => $bug->project_id,
-            'module_id' => $bug->module_id,
+            'project_id' => $validated['project_id'] ?? $bug->project_id,
+            'module_id' => array_key_exists('module_id', $validated) ? ($validated['module_id'] ?: null) : $bug->module_id,
             'created_by' => $user?->id,
             'assigned_to' => $assignedTo,
             'title' => $title,
-            'description' => implode("\n\n", $descParts),
-            'task_type' => 'maintenance',
-            'status' => 'todo',
+            'description' => $description,
+            'task_type' => $validated['task_type'] ?? 'maintenance',
+            'status' => $taskStatus,
             'start_date' => now()->toDateString(),
-            'target_date' => now()->addDays(3)->toDateString(),
+            'target_date' => $validated['target_date'] ?? now()->addDays(3)->toDateString(),
+            'completed_at' => $taskStatus === 'done' ? now() : null,
+            'blocker_notes' => $validated['blocker_notes'] ?? null,
         ]);
+
+        if ($task->assigned_to) {
+            \App\Services\NotificationService::notifyPicAssigned($user, (int) $task->assigned_to, $task);
+        }
+        $task->addInitialTeamMembers($user, $validated['team_member_ids'] ?? []);
 
         $bug->update([
             'converted_task_id' => $task->id,
@@ -482,47 +512,80 @@ class BugController extends Controller
         $title = trim($request->string('title')->toString());
         $projectId = $request->integer('project_id');
 
-        if (mb_strlen($title) < 3) {
+        if (mb_strlen($title) < 5) {
             return response()->json(['matches' => []]);
         }
 
-        $stopWords = ['yang', 'dan', 'saat', 'pada', 'untuk', 'dari', 'atau', 'dengan', 'the', 'and', 'for', 'with', 'error'];
+        $stopWords = [
+            'yang', 'dan', 'saat', 'pada', 'untuk', 'dari', 'atau', 'dengan', 'dalam', 'ketika',
+            'tidak', 'bisa', 'dapat', 'akan', 'sudah', 'belum', 'hanya', 'jika', 'kalau',
+            'data', 'fitur', 'halaman', 'tombol', 'menu', 'bug', 'error', 'gagal',
+            'the', 'and', 'for', 'with', 'not',
+        ];
         $words = collect(preg_split('/\s+/', mb_strtolower($title)) ?: [])
             ->map(fn ($w) => trim($w, ".,:;!?\"'()[]{}"))
             ->filter(fn ($w) => mb_strlen($w) >= 3 && ! in_array($w, $stopWords, true))
             ->unique()
-            ->take(5)
+            ->take(8)
             ->values();
 
         if ($words->isEmpty()) {
-            $words = collect([mb_strtolower($title)]);
+            return response()->json(['matches' => []]);
         }
 
-        $query = Bug::query()
+        $candidates = Bug::query()
             ->with('project:id,name,code')
-            ->where('status', '!=', 'resolved')
+            ->whereNotIn('status', ['resolved', 'duplicate'])
             ->where(function ($q) use ($words, $title) {
                 $q->where('title', 'like', "%{$title}%");
                 foreach ($words as $word) {
                     $q->orWhere('title', 'like', "%{$word}%");
                 }
-            });
+            })
+            ->latest('id')
+            ->limit(25)
+            ->get(['id', 'project_id', 'title', 'status', 'severity']);
 
-        if ($projectId > 0) {
-            $query->orderByRaw('CASE WHEN project_id = ? THEN 0 ELSE 1 END', [$projectId]);
-        }
+        $titleLower = mb_strtolower($title);
+        $minRequiredWords = min(5, $words->count());
 
-        $matches = $query->latest('id')
-            ->limit(3)
-            ->get(['id', 'project_id', 'title', 'status', 'severity'])
-            ->map(fn (Bug $b) => [
-                'id' => $b->id,
-                'code' => 'BUG-' . str_pad((string) $b->id, 3, '0', STR_PAD_LEFT),
-                'title' => $b->title,
-                'status' => $b->status,
-                'severity' => $b->severity,
-                'project' => $b->project?->name,
-            ]);
+        $matches = $candidates
+            ->map(function (Bug $b) use ($words, $titleLower, $projectId, $minRequiredWords) {
+                $candLower = mb_strtolower($b->title);
+                $isSubstring = str_contains($candLower, $titleLower) || str_contains($titleLower, $candLower);
+                $hitCount = $words->filter(fn (string $w) => str_contains($candLower, $w))->count();
+
+                similar_text($titleLower, $candLower, $similarityPct);
+
+                $isRelevant = $isSubstring
+                    || ($hitCount >= $minRequiredWords && ($words->count() >= 3 || $similarityPct >= 65));
+
+                if (! $isRelevant) {
+                    return null;
+                }
+
+                $score = ($isSubstring ? 100 : 0)
+                    + ($hitCount * 20)
+                    + ($projectId > 0 && (int) $b->project_id === $projectId ? 10 : 0)
+                    + (int) round($similarityPct / 10);
+
+                return [
+                    'score' => $score,
+                    'data' => [
+                        'id' => $b->id,
+                        'code' => 'BUG-' . str_pad((string) $b->id, 3, '0', STR_PAD_LEFT),
+                        'title' => $b->title,
+                        'status' => $b->status,
+                        'severity' => $b->severity,
+                        'project' => $b->project?->name,
+                    ],
+                ];
+            })
+            ->filter()
+            ->sortByDesc('score')
+            ->take(3)
+            ->pluck('data')
+            ->values();
 
         return response()->json([
             'matches' => $matches,

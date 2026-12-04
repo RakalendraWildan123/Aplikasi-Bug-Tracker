@@ -621,6 +621,12 @@
                                     @else
                                         <span class="text-xs text-slate-400 italic">Belum ditugaskan</span>
                                     @endif
+                                    @php $acceptedTeamCount = $task->teamMembers->where('status', 'accepted')->count(); @endphp
+                                    @if ($acceptedTeamCount > 0)
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            Tim (+{{ $acceptedTeamCount }})
+                                        </span>
+                                    @endif
                                 </div>
                                 <div class="text-[11px] {{ $isTaskOverdue ? 'text-rose-600 font-bold' : ($isTaskDueToday ? 'text-amber-700 font-semibold' : 'text-slate-500') }} flex items-center gap-1.5 flex-wrap">
                                     <svg class="w-3.5 h-3.5 {{ $isTaskOverdue ? 'text-rose-500' : ($isTaskDueToday ? 'text-amber-500' : 'text-slate-400') }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -792,6 +798,8 @@
                                     data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
                                     data-attachment-url="{{ $task->attachment_url ?? '' }}"
                                     data-attachment-name="{{ $task->attachment_name ?? '' }}"
+                                    data-team-count="{{ $task->teamMembers->where('status', 'accepted')->count() }}"
+                                    data-team-member-ids="{{ $task->teamMembers->where('status', 'accepted')->pluck('user_id')->implode(',') }}"
                                 >
                                     <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
@@ -959,6 +967,12 @@
                                         @else
                                             <span class="text-xs text-slate-400 italic">Belum ditugaskan</span>
                                         @endif
+                                        @php $acceptedTeamCountRow = $task->teamMembers->where('status', 'accepted')->count(); @endphp
+                                        @if ($acceptedTeamCountRow > 0)
+                                            <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                Tim (+{{ $acceptedTeamCountRow }})
+                                            </span>
+                                        @endif
                                     </td>
 
                                     {{-- 7. Tombol Aksi --}}
@@ -1110,6 +1124,8 @@
                                                 data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
                                                 data-attachment-url="{{ $task->attachment_url ?? '' }}"
                                                 data-attachment-name="{{ $task->attachment_name ?? '' }}"
+                                                data-team-count="{{ $task->teamMembers->where('status', 'accepted')->count() }}"
+                                                data-team-member-ids="{{ $task->teamMembers->where('status', 'accepted')->pluck('user_id')->implode(',') }}"
                                             >
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
@@ -1208,7 +1224,7 @@
 
                 {{-- Banner Mode Baca & Diskusi untuk Developer Non-PIC --}}
                 <div id="task-form-readonly-notice" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-                    Mode Baca &amp; Diskusi: Hanya Admin atau PIC terkait yang dapat mengubah detail tugas ini. Anda tetap dapat berdiskusi di kolom komentar di bawah.
+                    Mode Baca &amp; Diskusi: Anda dapat melihat detail tugas ini dan berdiskusi di kolom komentar di bawah.
                 </div>
 
                 {{-- 0. Pilih dari Laporan Bug (Opsional, khusus saat Tambah Tugas) --}}
@@ -1334,39 +1350,70 @@
                 </div>
 
                 {{-- 4. Target Deadline & Ditugaskan Kepada --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                     <div>
-                        <label for="input-task-target-date" class="block text-xs font-semibold text-slate-800 mb-1">
+                        <label for="input-task-target-date" class="flex items-center text-xs font-semibold text-slate-800 mb-1" style="min-height: 28px;">
                             Target Selesai (Deadline)
                         </label>
                         <input
                             id="input-task-target-date"
                             name="target_date"
                             type="date"
+                            style="height: 40px;"
                             class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 transition focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
                         >
                     </div>
 
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center justify-between gap-2 mb-1" style="min-height: 28px;">
                             <label for="{{ $user->isAdmin() ? 'input-task-assigned-to' : '' }}" class="block text-xs font-semibold text-slate-800">
                                 Penanggung Jawab
                             </label>
-                            <div id="task-create-mode-toggle" class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="task_work_mode" value="mandiri" checked class="sr-only peer" onchange="document.getElementById('task-create-team-wrapper')?.classList.add('hidden'); document.querySelectorAll('input[name=\'task_create_team_ids[]\']').forEach(c => c.checked = false);">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow-2xs transition">Mandiri</span>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="task_work_mode" value="tim" class="sr-only peer" onchange="document.getElementById('task-create-team-wrapper')?.classList.remove('hidden');">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-2xs transition">Tim</span>
-                                </label>
+                            <div id="task-create-mode-toggle" class="inline-flex rounded-lg border border-slate-300 bg-slate-200 p-0.5 text-[11px] font-semibold">
+                                <button type="button" data-task-mode="mandiri"
+                                    onclick="window.setTaskWorkMode('mandiri')"
+                                    class="px-2.5 py-0.5 rounded-md transition cursor-pointer"
+                                    style="background-color: #4f46e5; color: #ffffff;">Mandiri</button>
+                                <button type="button" data-task-mode="tim"
+                                    onclick="window.setTaskWorkMode('tim')"
+                                    class="px-2.5 py-0.5 rounded-md text-slate-600 transition cursor-pointer"
+                                    style="background-color: transparent;">Tim</button>
                             </div>
+                            <script>
+                                window.setTaskWorkMode = window.setTaskWorkMode || ((mode, keepSinglePic = false) => {
+                                    const btnM = document.querySelector('[data-task-mode="mandiri"]');
+                                    const btnT = document.querySelector('[data-task-mode="tim"]');
+                                    const singlePic = document.getElementById('input-task-assigned-to');
+                                    const wrap = document.getElementById('task-create-team-wrapper');
+                                    const panel = document.getElementById('task-create-team-panel');
+                                    const defaultLbl = @json($user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --');
+                                    const isTeam = mode === 'tim';
+                                    if (btnM) {
+                                        btnM.style.backgroundColor = isTeam ? 'transparent' : '#4f46e5';
+                                        btnM.style.color = isTeam ? '' : '#ffffff';
+                                        btnM.classList.toggle('text-slate-600', isTeam);
+                                    }
+                                    if (btnT) {
+                                        btnT.style.backgroundColor = isTeam ? '#4f46e5' : 'transparent';
+                                        btnT.style.color = isTeam ? '#ffffff' : '';
+                                        btnT.classList.toggle('text-slate-600', !isTeam);
+                                    }
+                                    if (singlePic) singlePic.classList.toggle('hidden', isTeam && !keepSinglePic);
+                                    if (wrap) wrap.classList.toggle('hidden', !isTeam || keepSinglePic);
+                                    if (!isTeam) {
+                                        if (panel) panel.classList.add('hidden');
+                                        document.querySelectorAll('input[name="task_create_team_ids[]"]').forEach(c => { c.checked = false; });
+                                        const lbl = document.getElementById('task-create-team-label');
+                                        if (lbl) lbl.textContent = defaultLbl;
+                                    }
+                                });
+                            </script>
                         </div>
                         @if ($user->isAdmin())
                             <select
                                 id="input-task-assigned-to"
                                 name="assigned_to"
+                                style="height: 40px;"
                                 class="block w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 transition focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
                             >
                                 <option value="">-- Belum Ditugaskan (Open) --</option>
@@ -1375,7 +1422,7 @@
                                 @endforeach
                             </select>
                         @else
-                            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
+                            <div id="task-self-pic-box" class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
@@ -1386,24 +1433,31 @@
                             </div>
                         @endif
 
-                        {{-- Anggota Tim / Undangan Tim (muncul saat Mode Tim dipilih pada tugas baru) --}}
-                        <div id="task-create-team-wrapper" class="hidden mt-2.5 rounded-lg border border-indigo-200 bg-indigo-50/40 p-2.5">
-                            <p class="text-[11px] font-bold text-slate-700 mb-1.5">
-                                {{ $user->isAdmin() ? 'Pilih Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
-                            </p>
-                            <div class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {{-- Dropdown Checklist Anggota Tim / Undangan Tim --}}
+                        <div id="task-create-team-wrapper" class="hidden relative {{ $user->isAdmin() ? '' : 'mt-2' }}">
+                            <button
+                                type="button"
+                                id="task-create-team-btn"
+                                onclick="document.getElementById('task-create-team-panel')?.classList.toggle('hidden')"
+                                style="height: 40px;"
+                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 flex items-center justify-between gap-2 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
+                            >
+                                <span id="task-create-team-label" class="truncate">{{ $user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --' }}</span>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                                </svg>
+                            </button>
+                            <div id="task-create-team-panel" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 rounded-lg border border-slate-200 bg-white shadow-xl p-2 max-h-44 overflow-y-auto space-y-1">
                                 @foreach ($developers as $dev)
                                     @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
-                                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
-                                            <input type="checkbox" name="task_create_team_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 rounded px-2 py-1.5 transition-colors">
+                                            <input type="checkbox" name="task_create_team_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                                onchange="const n = document.querySelectorAll('input[name=\'task_create_team_ids[]\']:checked').length; const lbl = document.getElementById('task-create-team-label'); if (lbl) lbl.textContent = n > 0 ? ('{{ $user->isAdmin() ? 'Anggota Tim' : 'Undang Rekan' }} (' + n + ' dipilih)') : '{{ $user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --' }}';">
                                             <span class="truncate">{{ $dev->name }}</span>
                                         </label>
                                     @endif
                                 @endforeach
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1.5">
-                                {{ $user->isAdmin() ? 'Developer yang dicentang Admin langsung bergabung ke tim.' : 'Developer yang dicentang akan menerima undangan tim.' }}
-                            </p>
                         </div>
                     </div>
                 </div>
@@ -1893,11 +1947,15 @@
                 });
                 if (btnSubmit) btnSubmit.classList.remove('hidden');
                 if (taskReadonlyNotice) taskReadonlyNotice.classList.add('hidden');
-                document.getElementById('task-create-mode-toggle')?.classList.remove('hidden');
-                const mandiriRadio = document.querySelector('input[name="task_work_mode"][value="mandiri"]');
-                if (mandiriRadio) mandiriRadio.checked = true;
-                document.getElementById('task-create-team-wrapper')?.classList.add('hidden');
-                document.querySelectorAll('input[name="task_create_team_ids[]"]').forEach((cb) => { cb.checked = false; });
+                if (window.setTaskWorkMode) window.setTaskWorkMode('mandiri');
+                setTimeout(() => {
+                    const descEl = document.getElementById('input-task-description');
+                    if (descEl) {
+                        descEl.style.overflowY = 'hidden';
+                        descEl.style.resize = 'none';
+                        descEl.style.height = 'auto';
+                    }
+                }, 20);
                 if (window.TicketTeamManager) {
                     window.TicketTeamManager.hide('task-form');
                 }
@@ -1996,8 +2054,29 @@
                 });
                 if (btnSubmit) btnSubmit.classList.toggle('hidden', !canEditThisTask);
                 if (taskReadonlyNotice) taskReadonlyNotice.classList.toggle('hidden', canEditThisTask);
-                document.getElementById('task-create-mode-toggle')?.classList.add('hidden');
-                document.getElementById('task-create-team-wrapper')?.classList.add('hidden');
+                const teamIds = (btnEdit.dataset.teamMemberIds || '')
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                const hasTeam = teamIds.length > 0;
+
+                if (window.setTaskWorkMode) {
+                    window.setTaskWorkMode(hasTeam ? 'tim' : 'mandiri');
+                }
+                if (hasTeam) {
+                    const prechecked = new Set(teamIds);
+                    if (assignedTo) prechecked.add(String(assignedTo));
+                    document.querySelectorAll('input[name="task_create_team_ids[]"]').forEach((cb) => {
+                        cb.checked = prechecked.has(String(cb.value));
+                    });
+                    const checkedCount = document.querySelectorAll('input[name="task_create_team_ids[]"]:checked').length;
+                    const teamLbl = document.getElementById('task-create-team-label');
+                    if (teamLbl) {
+                        teamLbl.textContent = checkedCount > 0
+                            ? ('{{ $user->isAdmin() ? 'Anggota Tim' : 'Undang Rekan' }} (' + checkedCount + ' dipilih)')
+                            : '{{ $user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --' }}';
+                    }
+                }
                 if (window.TicketTeamManager && taskId) {
                     window.TicketTeamManager.init('task-form', 'task', taskId, {{ (int) $user->id }});
                 }
@@ -2005,7 +2084,26 @@
                     window.CommentsManager.load('task-form', `/tasks/${taskId}/comments`);
                 }
                 modalForm.classList.remove('hidden');
-                setTimeout(() => titleInput.focus(), 100);
+                setTimeout(() => {
+                    if (descriptionInput) {
+                        descriptionInput.style.overflowY = 'hidden';
+                        descriptionInput.style.resize = 'none';
+                        descriptionInput.style.height = 'auto';
+                        if (descriptionInput.scrollHeight > 0) {
+                            descriptionInput.style.height = `${descriptionInput.scrollHeight}px`;
+                        }
+                    }
+                    titleInput.focus();
+                }, 50);
+            });
+
+            descriptionInput?.addEventListener('input', () => {
+                descriptionInput.style.overflowY = 'hidden';
+                descriptionInput.style.resize = 'none';
+                descriptionInput.style.height = 'auto';
+                if (descriptionInput.scrollHeight > 0) {
+                    descriptionInput.style.height = `${descriptionInput.scrollHeight}px`;
+                }
             });
 
             // Filter modul berdasarkan proyek yang dipilih
@@ -2084,9 +2182,17 @@
                 if (blockerInput.value.trim()) formData.append('blocker_notes', blockerInput.value.trim());
                 if (!isEditing && sourceBugInput?.value) formData.append('source_bug_id', sourceBugInput.value);
                 if (assignedToInput) formData.append('assigned_to', assignedToInput.value || '');
-                if (!isEditing) {
-                    document.querySelectorAll('input[name="task_create_team_ids[]"]:checked').forEach((cb) => {
-                        formData.append('team_member_ids[]', cb.value);
+                const checkedTeam = Array.from(document.querySelectorAll('input[name="task_create_team_ids[]"]:checked')).map((cb) => cb.value);
+                const isTeamPickerActive = assignedToInput && assignedToInput.classList.contains('hidden');
+                if (isTeamPickerActive) {
+                    formData.set('assigned_to', checkedTeam[0] || '');
+                }
+                if (!isEditing || isUserAdmin) {
+                    if (isEditing && isUserAdmin) {
+                        formData.append('sync_team', '1');
+                    }
+                    checkedTeam.forEach((val) => {
+                        formData.append('team_member_ids[]', val);
                     });
                 }
                 if (descriptionInput.value.trim()) formData.append('description', descriptionInput.value.trim());

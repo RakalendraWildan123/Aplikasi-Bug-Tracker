@@ -26,6 +26,7 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::get('/kanban', [\App\Http\Controllers\KanbanController::class, 'index'])->name('kanban.index');
     Route::put('/kanban/tasks/{task}', [\App\Http\Controllers\KanbanController::class, 'update'])->name('kanban.tasks.update');
     Route::patch('/kanban/tasks/{task}/status', [\App\Http\Controllers\KanbanController::class, 'updateStatus'])->name('kanban.tasks.update-status');
+    Route::patch('/kanban/tasks/{task}/reassign', [\App\Http\Controllers\KanbanController::class, 'reassign'])->name('kanban.tasks.reassign');
 
     Route::get('/tasks', [\App\Http\Controllers\TaskController::class, 'index'])->name('tasks.index');
     Route::post('/tasks', [\App\Http\Controllers\TaskController::class, 'store'])->name('tasks.store');

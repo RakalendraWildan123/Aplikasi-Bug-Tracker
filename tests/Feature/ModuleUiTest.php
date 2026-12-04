@@ -39,7 +39,7 @@ class ModuleUiTest extends TestCase
         $this->actingAs($developer)->get('/modules')
             ->assertOk()
             ->assertSee('Modul Awal')
-            ->assertSee('Mode Baca (Kelola Modul Khusus Admin)')
+            ->assertSee('Mode Baca')
             ->assertDontSee('id="btn-open-create-module"', false)
             ->assertDontSee('class="btn-edit-module', false)
             ->assertDontSee('class="btn-delete-module', false);

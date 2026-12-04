@@ -182,6 +182,36 @@ class KanbanController extends Controller
         return redirect()->route('kanban.index')->with('status_message', 'Data tugas berhasil diperbarui.');
     }
 
+    public function reassign(Request $request, Task $task): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user || ! $user->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Admin yang dapat mengganti penanggung jawab.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+        ]);
+
+        $oldAssignedTo = $task->assigned_to ? (int) $task->assigned_to : null;
+        $newAssignedTo = ! empty($validated['assigned_to']) ? (int) $validated['assigned_to'] : null;
+
+        $task->update(['assigned_to' => $newAssignedTo]);
+
+        if ($newAssignedTo && $newAssignedTo !== $oldAssignedTo) {
+            \App\Services\NotificationService::notifyPicAssigned($user, $newAssignedTo, $task);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penanggung jawab berhasil diperbarui.',
+            'task' => $task->fresh(['project', 'module', 'assignee']),
+        ]);
+    }
+
     public function updateStatus(Request $request, Task $task): JsonResponse|RedirectResponse
     {
         $user = $request->user();

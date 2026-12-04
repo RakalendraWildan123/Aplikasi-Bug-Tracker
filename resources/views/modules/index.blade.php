@@ -283,7 +283,7 @@
                     </button>
                 @else
                     <span class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-600 shrink-0">
-                        Mode Baca (Kelola Modul Khusus Admin)
+                        Mode Baca
                     </span>
                 @endif
             </div>

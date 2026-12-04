@@ -171,7 +171,7 @@ class TaskController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $validated['attachment_path'] = $file->store('attachments/tasks', 'public');
+            $validated['attachment_path'] = \App\Support\MediaStorage::store($file, 'attachments/tasks');
             $validated['attachment_name'] = basename($file->getClientOriginalName());
         }
         unset($validated['attachment'], $validated['hapus_attachment']);
@@ -286,7 +286,7 @@ class TaskController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $validated['attachment_path'] = $file->store('attachments/tasks', 'public');
+            $validated['attachment_path'] = \App\Support\MediaStorage::store($file, 'attachments/tasks');
             $validated['attachment_name'] = basename($file->getClientOriginalName());
             $shouldDeleteOld = $oldAttachment !== null && $oldAttachment !== $validated['attachment_path'];
         } elseif ($request->boolean('hapus_attachment')) {
@@ -309,7 +309,27 @@ class TaskController extends Controller
         $oldAssignedTo = $task->assigned_to ? (int) $task->assigned_to : null;
         $oldStatus = (string) $task->status;
 
+        $teamMemberIds = $validated['team_member_ids'] ?? [];
+        unset($validated['team_member_ids']);
+
         $task->update($validated);
+
+        if ($currentUser->isAdmin() && $request->boolean('sync_team')) {
+            $targetIds = collect($teamMemberIds)
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn (int $id) => $id > 0)
+                ->reject(fn (int $id) => $task->assigned_to && $id === (int) $task->assigned_to)
+                ->unique()
+                ->values();
+
+            $task->acceptedTeamMembers()
+                ->whereNotIn('user_id', $targetIds->all())
+                ->delete();
+
+            $existingUserIds = $task->teamMembers()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+            $toAdd = $targetIds->reject(fn (int $id) => in_array($id, $existingUserIds, true))->values()->all();
+            $task->addInitialTeamMembers($currentUser, $toAdd);
+        }
 
         if ($task->assigned_to && (int) $task->assigned_to !== $oldAssignedTo) {
             \App\Services\NotificationService::notifyPicAssigned($request->user(), (int) $task->assigned_to, $task);
@@ -319,7 +339,7 @@ class TaskController extends Controller
         }
 
         if ($shouldDeleteOld && $oldAttachment) {
-            Storage::disk('public')->delete($oldAttachment);
+            \App\Support\MediaStorage::delete($oldAttachment);
         }
 
         if ($request->wantsJson()) {
@@ -358,7 +378,7 @@ class TaskController extends Controller
         $task->delete();
 
         if ($oldAttachment) {
-            Storage::disk('public')->delete($oldAttachment);
+            \App\Support\MediaStorage::delete($oldAttachment);
         }
 
         if ($request->wantsJson()) {

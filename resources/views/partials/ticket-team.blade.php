@@ -103,9 +103,7 @@ window.TicketTeamManager = window.TicketTeamManager || (() => {
 
         const hintEl = document.getElementById(`${prefix}-team-role-hint`);
         if (hintEl) {
-            hintEl.textContent = isAdmin
-                ? 'Admin: langsung menambahkan anggota'
-                : 'Developer: perlu persetujuan undangan';
+            hintEl.textContent = '';
         }
 
         const addLabelEl = document.getElementById(`${prefix}-team-add-btn-label`);

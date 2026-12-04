@@ -102,7 +102,7 @@ class User extends Authenticatable
     protected function fotoProfilUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (): ?string => $this->foto_profil ? '/storage/'.ltrim($this->foto_profil, '/') : null,
+            get: fn (): ?string => \App\Support\MediaStorage::url($this->foto_profil),
         );
     }
 

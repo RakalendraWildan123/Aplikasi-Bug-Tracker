@@ -119,7 +119,7 @@ class Bug extends Model
 
     public function getAttachmentUrlAttribute(): ?string
     {
-        return $this->attachment_path ? Storage::disk('public')->url($this->attachment_path) : null;
+        return \App\Support\MediaStorage::url($this->attachment_path);
     }
 
     /**

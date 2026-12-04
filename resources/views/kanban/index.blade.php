@@ -489,6 +489,21 @@
                                             <span class="card-type-badge px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $typeBadges[$task->task_type] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
                                                 {{ $typeLabels[$task->task_type] ?? $task->task_type }}
                                             </span>
+                                            <button
+                                                type="button"
+                                                draggable="false"
+                                                class="btn-open-comments inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-[10px] font-semibold transition cursor-pointer"
+                                                title="Diskusi &amp; Komentar"
+                                                data-task-id="{{ $task->id }}"
+                                                data-title="{{ $task->title }}"
+                                                data-project-code="{{ $task->project?->code ?? '' }}"
+                                                data-project-name="{{ $task->project?->name ?? '' }}"
+                                            >
+                                                <svg class="w-3 h-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                                                </svg>
+                                                <span class="kanban-comment-count-badge">{{ (int) ($task->comments_count ?? 0) }}</span>
+                                            </button>
                                         </div>
                                     </div>
 
@@ -581,6 +596,10 @@
                                                             class="quick-reassign-option w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-2 hover:bg-slate-50 transition cursor-pointer {{ $isCurrentPic ? 'bg-indigo-50 font-bold text-indigo-700' : 'text-slate-700' }}"
                                                             data-task-id="{{ $task->id }}"
                                                             data-developer-id="{{ $dev->id }}"
+                                                            data-developer-name="{{ $dev->name }}"
+                                                            data-developer-avatar="{{ $dev->avatar ?? 'DV' }}"
+                                                            data-developer-bg="{{ $dev->avatar_bg ?? '#1E293B' }}"
+                                                            data-developer-photo="{{ $dev->foto_profil_url ?? '' }}"
                                                         >
                                                             <span class="truncate">{{ $dev->name }}</span>
                                                             <span class="text-[10px] text-slate-400 shrink-0">{{ (int) ($dev->active_tasks_count ?? 0) }} tugas</span>
@@ -839,7 +858,7 @@
 
                 {{-- Banner Mode Baca & Diskusi untuk Developer Non-PIC --}}
                 <div id="edit-task-readonly-notice" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-                    Mode Baca &amp; Diskusi: Hanya Admin atau PIC terkait yang dapat mengubah detail tugas ini. Anda tetap dapat berdiskusi di kolom komentar di bawah.
+                    Mode Baca &amp; Diskusi: Anda dapat melihat detail tugas ini dan berdiskusi di kolom komentar di bawah.
                 </div>
 
                 {{-- 1. Judul Tugas --}}
@@ -986,6 +1005,34 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    {{-- MODAL POP-UP KOMENTAR KHUSUS KANBAN (TANPA FORM EDIT TASK) --}}
+    <div
+        id="modal-kanban-comments"
+        class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden"
+        role="dialog"
+        aria-modal="true"
+    >
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+                <div class="min-w-0">
+                    <span id="kanban-comments-project" class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded mb-1">Tugas</span>
+                    <h3 id="kanban-comments-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Diskusi Tugas</h3>
+                </div>
+                <button type="button" id="btn-close-kanban-comments" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">
+                @include('partials.comments', ['prefix' => 'kanban-comments'])
+            </div>
+            <div class="px-5 py-3 border-t border-slate-200 bg-slate-50/70 flex justify-end">
+                <button type="button" id="btn-tutup-kanban-comments" class="px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    Tutup
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1934,9 +1981,46 @@
                 }
             });
 
+            // MODAL KOMENTAR KHUSUS KANBAN (Tanpa Form Edit Task)
+            const modalKanbanComments = document.getElementById('modal-kanban-comments');
+            const kanbanCommentsProject = document.getElementById('kanban-comments-project');
+            const kanbanCommentsTitle = document.getElementById('kanban-comments-title');
+            const closeKanbanComments = () => modalKanbanComments?.classList.add('hidden');
+            document.getElementById('btn-close-kanban-comments')?.addEventListener('click', closeKanbanComments);
+            document.getElementById('btn-tutup-kanban-comments')?.addEventListener('click', closeKanbanComments);
+            modalKanbanComments?.addEventListener('click', (e) => {
+                if (e.target === modalKanbanComments) closeKanbanComments();
+            });
+
+            document.addEventListener('click', (e) => {
+                const btnComments = e.target.closest('.btn-open-comments');
+                if (!btnComments) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const taskId = btnComments.getAttribute('data-task-id');
+                const title = btnComments.getAttribute('data-title') || 'Diskusi Tugas';
+                const projCode = btnComments.getAttribute('data-project-code') || '';
+                const projName = btnComments.getAttribute('data-project-name') || '';
+
+                if (kanbanCommentsProject) {
+                    kanbanCommentsProject.textContent = projCode ? `[${projCode}] ${projName}` : 'Tugas';
+                }
+                if (kanbanCommentsTitle) {
+                    kanbanCommentsTitle.textContent = title;
+                }
+                if (window.CommentsManager && taskId) {
+                    window.CommentsManager.load('kanban-comments', `/tasks/${taskId}/comments`, (count) => {
+                        const badge = btnComments.querySelector('.kanban-comment-count-badge');
+                        if (badge) badge.textContent = String(count);
+                    });
+                }
+                modalKanbanComments?.classList.remove('hidden');
+            });
+
             // Cegah mousedown pada kontrol kartu memicu dragstart HTML5 pada parent card
             document.addEventListener('mousedown', (e) => {
-                if (e.target.closest('.btn-move-prev, .btn-move-next, .task-status-select, .btn-edit-task, .btn-takeover-task, .btn-quick-reassign, .quick-reassign-menu')) {
+                if (e.target.closest('.btn-move-prev, .btn-move-next, .task-status-select, .btn-edit-task, .btn-open-comments, .btn-takeover-task, .btn-quick-reassign, .quick-reassign-menu')) {
                     e.stopPropagation();
                 }
             });
@@ -1984,41 +2068,68 @@
                     e.preventDefault();
                     e.stopPropagation();
                     const taskId = optionBtn.getAttribute('data-task-id');
-                    const devId = optionBtn.getAttribute('data-developer-id') || null;
+                    const devId = optionBtn.getAttribute('data-developer-id') || '';
+                    const menu = optionBtn.closest('.quick-reassign-menu');
+                    menu?.classList.add('hidden');
+
+                    if (!taskId) return;
+
                     const card = document.getElementById(`card-task-${taskId}`);
-                    const btnEdit = card?.querySelector('.btn-edit-task');
-                    optionBtn.closest('.quick-reassign-menu')?.classList.add('hidden');
+                    const toggleBtn = card?.querySelector('.btn-quick-reassign');
+                    const prevHtml = toggleBtn ? toggleBtn.innerHTML : '';
+                    const prevAssignedTo = card ? (card.getAttribute('data-assigned-to') || '') : '';
 
-                    if (!taskId || !btnEdit) return;
+                    // Optimistic UI: langsung perbarui tampilan penanggung jawab pada kartu (0ms)
+                    const esc = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                    const chevronSvg = '<svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>';
 
-                    const payload = {
-                        title: btnEdit.getAttribute('data-title') || '',
-                        description: btnEdit.getAttribute('data-description') || null,
-                        task_type: btnEdit.getAttribute('data-task-type') || 'feature',
-                        status: card.getAttribute('data-current-status') || btnEdit.getAttribute('data-status') || 'todo',
-                        target_date: btnEdit.getAttribute('data-target-date') || null,
-                        blocker_notes: btnEdit.getAttribute('data-blocker-notes') || null,
-                        assigned_to: devId,
-                    };
+                    if (toggleBtn) {
+                        if (devId) {
+                            const devName = optionBtn.getAttribute('data-developer-name') || 'Developer';
+                            const devAvatar = optionBtn.getAttribute('data-developer-avatar') || 'DV';
+                            const devBg = optionBtn.getAttribute('data-developer-bg') || '#1E293B';
+                            const devPhoto = optionBtn.getAttribute('data-developer-photo') || '';
+                            const avatarHtml = devPhoto
+                                ? `<img src="${esc(devPhoto)}" alt="${esc(devName)}" class="w-6 h-6 rounded-full object-cover border border-slate-200">`
+                                : `<div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs" style="background-color: ${esc(devBg)}">${esc(devAvatar)}</div>`;
+                            toggleBtn.innerHTML = `${avatarHtml}<span class="card-assignee-name text-[11px] font-semibold text-slate-700 truncate max-w-[80px]">${esc(devName)}</span>${chevronSvg}`;
+                        } else {
+                            toggleBtn.innerHTML = `<span class="card-assignee-name text-[11px] text-slate-400 italic">Belum ditugaskan</span>${chevronSvg}`;
+                        }
+                    }
+                    if (card) {
+                        card.setAttribute('data-assigned-to', devId);
+                    }
+                    menu?.querySelectorAll('.quick-reassign-option').forEach((opt) => {
+                        const isSelected = (opt.getAttribute('data-developer-id') || '') === devId;
+                        opt.classList.toggle('bg-indigo-50', isSelected);
+                        opt.classList.toggle('font-bold', isSelected);
+                        opt.classList.toggle('text-indigo-700', isSelected);
+                    });
 
                     try {
-                        const response = await fetch(`/kanban/tasks/${taskId}`, {
-                            method: 'PUT',
+                        const response = await fetch(`/kanban/tasks/${taskId}/reassign`, {
+                            method: 'PATCH',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'X-CSRF-TOKEN': "{{ csrf_token() }}",
                                 'Accept': 'application/json'
                             },
-                            body: JSON.stringify(payload)
+                            body: JSON.stringify({
+                                assigned_to: devId ? Number(devId) : null,
+                            })
                         });
                         const data = await response.json();
                         if (response.ok && data.success) {
-                            showToast('Penanggung jawab berhasil diperbarui.');
-                            setTimeout(() => window.location.reload(), 200);
+                            showToast(data.message || 'Penanggung jawab berhasil diperbarui.');
                         } else {
+                            if (toggleBtn) toggleBtn.innerHTML = prevHtml;
+                            if (card) card.setAttribute('data-assigned-to', prevAssignedTo);
                             showToast(data.message || 'Gagal mengganti penanggung jawab.', true);
                         }
                     } catch (_) {
+                        if (toggleBtn) toggleBtn.innerHTML = prevHtml;
+                        if (card) card.setAttribute('data-assigned-to', prevAssignedTo);
                         showToast('Terjadi kesalahan jaringan saat mengganti penanggung jawab.', true);
                     }
                     return;

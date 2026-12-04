@@ -682,19 +682,25 @@
                                         <span>✓ Jadi Task</span>
                                     </a>
                                 @elseif ($user->isAdmin())
-                                    <form method="POST" action="{{ route('bugs.convert-to-task', $bug) }}" class="inline">
-                                        @csrf
-                                        <button
-                                            type="submit"
-                                            class="btn-convert-bug-task inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition cursor-pointer shadow-2xs shrink-0"
-                                            title="Konversi bug ini menjadi tugas pengerjaan"
-                                        >
-                                            <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-                                            </svg>
-                                            <span>Konversi ke Task</span>
-                                        </button>
-                                    </form>
+                                    <button
+                                        type="button"
+                                        class="btn-convert-bug-task inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition cursor-pointer shadow-2xs shrink-0"
+                                        title="Konversi bug ini menjadi tugas pengerjaan"
+                                        data-convert-url="{{ route('bugs.convert-to-task', $bug) }}"
+                                        data-bug-id="{{ $bug->id }}"
+                                        data-bug-title="{{ $bug->title }}"
+                                        data-project-id="{{ $bug->project_id }}"
+                                        data-module-id="{{ $bug->module_id ?? '' }}"
+                                        data-assigned-to="{{ $bug->assigned_to ?? '' }}"
+                                        data-description="{{ $bug->description ?? '' }}"
+                                        data-root-cause="{{ $bug->root_cause ?? '' }}"
+                                        data-severity="{{ strtoupper($bug->severity) }}"
+                                    >
+                                        <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                                        </svg>
+                                        <span>Konversi ke Task</span>
+                                    </button>
                                 @endif
 
                                 {{-- Tombol Hapus Bug (Khusus Admin atau Pelapor Awal) --}}
@@ -940,19 +946,25 @@
                                                     <span>✓ Jadi Task</span>
                                                 </a>
                                             @elseif ($user->isAdmin())
-                                                <form method="POST" action="{{ route('bugs.convert-to-task', $bug) }}" class="inline">
-                                                    @csrf
-                                                    <button
-                                                        type="submit"
-                                                        class="btn-convert-bug-task inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition cursor-pointer shadow-2xs shrink-0"
-                                                        title="Konversi bug ini menjadi tugas pengerjaan"
-                                                    >
-                                                        <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-                                                        </svg>
-                                                        <span>Konversi ke Task</span>
-                                                    </button>
-                                                </form>
+                                                <button
+                                                    type="button"
+                                                    class="btn-convert-bug-task inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition cursor-pointer shadow-2xs shrink-0"
+                                                    title="Konversi bug ini menjadi tugas pengerjaan"
+                                                    data-convert-url="{{ route('bugs.convert-to-task', $bug) }}"
+                                                    data-bug-id="{{ $bug->id }}"
+                                                    data-bug-title="{{ $bug->title }}"
+                                                    data-project-id="{{ $bug->project_id }}"
+                                                    data-module-id="{{ $bug->module_id ?? '' }}"
+                                                    data-assigned-to="{{ $bug->assigned_to ?? '' }}"
+                                                    data-description="{{ $bug->description ?? '' }}"
+                                                    data-root-cause="{{ $bug->root_cause ?? '' }}"
+                                                    data-severity="{{ strtoupper($bug->severity) }}"
+                                                >
+                                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                                                    </svg>
+                                                    <span>Konversi ke Task</span>
+                                                </button>
                                             @endif
 
                                             {{-- 3. Tombol Hapus Bug (Khusus Admin atau Pelapor Awal) --}}
@@ -1382,16 +1394,45 @@
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <label for="{{ $user->isAdmin() ? 'create-bug-assigned-to' : '' }}" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Penanggung Jawab</label>
-                        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="bug_work_mode" value="mandiri" checked class="sr-only peer" onchange="document.getElementById('bug-create-team-box')?.classList.add('hidden'); document.querySelectorAll('#bug-create-team-box input[type=checkbox]').forEach(c => c.checked = false);">
-                                <span class="inline-block px-2.5 py-1 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow-2xs transition">Mandiri</span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="bug_work_mode" value="tim" class="sr-only peer" onchange="document.getElementById('bug-create-team-box')?.classList.remove('hidden');">
-                                <span class="inline-block px-2.5 py-1 rounded-md text-slate-600 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-2xs transition">Tim</span>
-                            </label>
+                        <div class="inline-flex rounded-lg border border-slate-300 bg-slate-200 p-0.5 text-[11px] font-semibold">
+                            <button type="button" data-bug-mode="mandiri"
+                                onclick="window.setBugWorkMode('mandiri')"
+                                class="px-2.5 py-1 rounded-md transition cursor-pointer"
+                                style="background-color: #4f46e5; color: #ffffff;">Mandiri</button>
+                            <button type="button" data-bug-mode="tim"
+                                onclick="window.setBugWorkMode('tim')"
+                                class="px-2.5 py-1 rounded-md text-slate-600 transition cursor-pointer"
+                                style="background-color: transparent;">Tim</button>
                         </div>
+                        <script>
+                            window.setBugWorkMode = window.setBugWorkMode || ((mode) => {
+                                const btnM = document.querySelector('[data-bug-mode="mandiri"]');
+                                const btnT = document.querySelector('[data-bug-mode="tim"]');
+                                const singlePic = document.getElementById('create-bug-assigned-to');
+                                const wrap = document.getElementById('bug-create-team-box');
+                                const panel = document.getElementById('bug-create-team-panel');
+                                const defaultLbl = @json($user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --');
+                                const isTeam = mode === 'tim';
+                                if (btnM) {
+                                    btnM.style.backgroundColor = isTeam ? 'transparent' : '#4f46e5';
+                                    btnM.style.color = isTeam ? '' : '#ffffff';
+                                    btnM.classList.toggle('text-slate-600', isTeam);
+                                }
+                                if (btnT) {
+                                    btnT.style.backgroundColor = isTeam ? '#4f46e5' : 'transparent';
+                                    btnT.style.color = isTeam ? '#ffffff' : '';
+                                    btnT.classList.toggle('text-slate-600', !isTeam);
+                                }
+                                if (singlePic) singlePic.classList.toggle('hidden', isTeam);
+                                if (wrap) wrap.classList.toggle('hidden', !isTeam);
+                                if (!isTeam) {
+                                    if (panel) panel.classList.add('hidden');
+                                    document.querySelectorAll('#bug-create-team-box input[type=checkbox]').forEach(c => { c.checked = false; });
+                                    const lbl = document.getElementById('bug-create-team-label');
+                                    if (lbl) lbl.textContent = defaultLbl;
+                                }
+                            });
+                        </script>
                     </div>
                     @if ($user->isAdmin())
                         <select id="create-bug-assigned-to" name="assigned_to" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer">
@@ -1401,7 +1442,7 @@
                             @endforeach
                         </select>
                     @else
-                        <div class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
+                        <div id="bug-self-pic-box" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
@@ -1412,23 +1453,29 @@
                         </div>
                     @endif
 
-                    <div id="bug-create-team-box" class="hidden mt-2.5 rounded-lg border border-indigo-200 bg-indigo-50/40 p-2.5">
-                        <p class="text-[11px] font-bold text-slate-700 mb-1.5">
-                            {{ $user->isAdmin() ? 'Pilih Anggota Tim (Langsung Gabung)' : 'Undang Rekan Tim (Perlu Persetujuan)' }}
-                        </p>
-                        <div class="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <div id="bug-create-team-box" class="hidden relative {{ $user->isAdmin() ? '' : 'mt-2' }}">
+                        <button
+                            type="button"
+                            id="bug-create-team-btn"
+                            onclick="document.getElementById('bug-create-team-panel')?.classList.toggle('hidden')"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 flex items-center justify-between gap-2 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
+                        >
+                            <span id="bug-create-team-label" class="truncate">{{ $user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --' }}</span>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                            </svg>
+                        </button>
+                        <div id="bug-create-team-panel" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 rounded-lg border border-slate-200 bg-white shadow-xl p-2 max-h-44 overflow-y-auto space-y-1">
                             @foreach ($developers as $dev)
                                 @if ($user->isAdmin() || (int) $dev->id !== (int) $user->id)
-                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-2 py-1 transition-colors">
-                                        <input type="checkbox" name="team_member_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 rounded px-2 py-1.5 transition-colors">
+                                        <input type="checkbox" name="team_member_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                            onchange="const checked = Array.from(document.querySelectorAll('#bug-create-team-box input[type=checkbox]:checked')); const lbl = document.getElementById('bug-create-team-label'); if (lbl) lbl.textContent = checked.length > 0 ? ('{{ $user->isAdmin() ? 'Anggota Tim' : 'Undang Rekan' }} (' + checked.length + ' dipilih)') : '{{ $user->isAdmin() ? '-- Pilih Anggota Tim --' : '-- Undang Rekan Tim --' }}'; const sel = document.getElementById('create-bug-assigned-to'); if (sel && sel.classList.contains('hidden')) sel.value = checked[0]?.value || '';">
                                         <span class="truncate">{{ $dev->name }}</span>
                                     </label>
                                 @endif
                             @endforeach
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-1.5">
-                            {{ $user->isAdmin() ? 'Developer yang dicentang Admin langsung bergabung ke tim.' : 'Developer yang dicentang akan menerima undangan tim.' }}
-                        </p>
                     </div>
                 </div>
 
@@ -1471,6 +1518,125 @@
             </form>
         </div>
     </div>
+
+    @if ($user->isAdmin())
+    {{-- ========================================================================= --}}
+    {{-- MODAL KONVERSI BUG KE TASK (Mirip Form Tambah Tugas)                      --}}
+    {{-- ========================================================================= --}}
+    <div id="modal-convert-bug-task" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden my-auto">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/70 shrink-0">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Konversi Bug ke Task</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Atur detail tugas hasil konversi sebelum disimpan ke Daftar Tugas &amp; Kanban.</p>
+                </div>
+                <button type="button" class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="form-convert-bug-task" method="POST" action="" class="p-6 space-y-4 overflow-y-auto flex-1">
+                @csrf
+                <div>
+                    <label for="convert-task-title" class="block text-xs font-semibold text-slate-800 mb-1">Judul Tugas <span class="text-rose-500">*</span></label>
+                    <input type="text" id="convert-task-title" name="title" required placeholder="Contoh: [Bug Fix] ..." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="convert-task-project" class="block text-xs font-semibold text-slate-800 mb-1">Proyek <span class="text-rose-500">*</span></label>
+                        <select id="convert-task-project" name="project_id" required class="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                            @foreach ($projects as $proj)
+                                <option value="{{ $proj->id }}">[{{ $proj->code }}] {{ $proj->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="convert-task-module" class="block text-xs font-semibold text-slate-800 mb-1">Modul</label>
+                        <select id="convert-task-module" name="module_id" class="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                            <option value="">-- Umum / Lintas Modul --</option>
+                            @foreach ($modules as $mod)
+                                <option value="{{ $mod->id }}" data-project-id="{{ $mod->project_id }}">{{ $mod->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="convert-task-type" class="block text-xs font-semibold text-slate-800 mb-1">Tipe Tugas <span class="text-rose-500">*</span></label>
+                        <select id="convert-task-type" name="task_type" required class="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                            <option value="maintenance">Maintenance</option>
+                            <option value="feature">Fitur</option>
+                            <option value="enhancement">Peningkatan</option>
+                            <option value="refactor">Refaktor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="convert-task-status" class="block text-xs font-semibold text-slate-800 mb-1">Status <span class="text-rose-500">*</span></label>
+                        <select id="convert-task-status" name="status" required class="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                            <option value="todo">To Do</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="review">Review</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                    <div>
+                        <label for="convert-task-target-date" class="flex items-center text-xs font-semibold text-slate-800 mb-1" style="min-height: 28px;">Target Selesai (Deadline)</label>
+                        <input type="date" id="convert-task-target-date" name="target_date" style="height: 40px;" class="block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1" style="min-height: 28px;">
+                            <label for="convert-task-assigned-to" class="text-xs font-semibold text-slate-800">Penanggung Jawab</label>
+                            <div class="inline-flex rounded-lg border border-slate-300 bg-slate-200 p-0.5 text-[11px] font-semibold">
+                                <button type="button" data-convert-mode="mandiri" onclick="window.setConvertWorkMode('mandiri')" class="px-2.5 py-0.5 rounded-md transition cursor-pointer" style="background-color: #4f46e5; color: #ffffff;">Mandiri</button>
+                                <button type="button" data-convert-mode="tim" onclick="window.setConvertWorkMode('tim')" class="px-2.5 py-0.5 rounded-md text-slate-600 transition cursor-pointer" style="background-color: transparent;">Tim</button>
+                            </div>
+                        </div>
+                        <select id="convert-task-assigned-to" name="assigned_to" style="height: 40px;" class="block w-full rounded-lg border border-slate-300 py-2 pl-3 pr-8 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer">
+                            <option value="">-- Belum Ditugaskan (Open) --</option>
+                            @foreach ($developers as $dev)
+                                <option value="{{ $dev->id }}">{{ $dev->name }} ({{ (int) ($dev->active_tasks_count ?? 0) }} tugas aktif)</option>
+                            @endforeach
+                        </select>
+                        <div id="convert-team-box" class="hidden relative">
+                            <button type="button" onclick="document.getElementById('convert-team-panel')?.classList.toggle('hidden')" style="height: 40px;" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+                                <span id="convert-team-label" class="truncate">-- Pilih Anggota Tim --</span>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                            </button>
+                            <div id="convert-team-panel" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 rounded-lg border border-slate-200 bg-white shadow-xl p-2 max-h-44 overflow-y-auto space-y-1">
+                                @foreach ($developers as $dev)
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 rounded px-2 py-1.5 transition-colors">
+                                        <input type="checkbox" name="team_member_ids[]" value="{{ $dev->id }}" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                            onchange="const checked = Array.from(document.querySelectorAll('#convert-team-box input[type=checkbox]:checked')); const lbl = document.getElementById('convert-team-label'); if (lbl) lbl.textContent = checked.length > 0 ? `Anggota Tim (${checked.length} dipilih)` : '-- Pilih Anggota Tim --'; const sel = document.getElementById('convert-task-assigned-to'); if (sel && sel.classList.contains('hidden')) sel.value = checked[0]?.value || '';">
+                                        <span class="truncate">{{ $dev->name }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="convert-task-blocker" class="block text-xs font-semibold text-slate-800 mb-1">Catatan Kendala (Blocker Notes)</label>
+                    <input type="text" id="convert-task-blocker" name="blocker_notes" placeholder="Contoh: Menunggu akses API atau log server" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900">
+                </div>
+
+                <div>
+                    <label for="convert-task-description" class="block text-xs font-semibold text-slate-800 mb-1">Deskripsi &amp; Detail Tugas</label>
+                    <textarea id="convert-task-description" name="description" rows="3" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
+                    <button type="button" class="btn-close-modal px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-slate-900 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer shadow-xs">Konversi ke Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 
     {{-- ========================================================================= --}}
     {{-- MODAL HAPUS BUG                                                           --}}
@@ -1932,6 +2098,128 @@
                 dupTimer = setTimeout(runDuplicateCheck, 300);
             });
             createProjectSelect?.addEventListener('change', runDuplicateCheck);
+
+            @if ($user->isAdmin())
+            // MODAL KONVERSI BUG KE TASK
+            const modalConvert = document.getElementById('modal-convert-bug-task');
+            const formConvert = document.getElementById('form-convert-bug-task');
+            const convertTitle = document.getElementById('convert-task-title');
+            const convertProject = document.getElementById('convert-task-project');
+            const convertModule = document.getElementById('convert-task-module');
+            const convertType = document.getElementById('convert-task-type');
+            const convertStatus = document.getElementById('convert-task-status');
+            const convertTargetDate = document.getElementById('convert-task-target-date');
+            const convertAssigned = document.getElementById('convert-task-assigned-to');
+            const convertBlocker = document.getElementById('convert-task-blocker');
+            const convertDesc = document.getElementById('convert-task-description');
+
+            window.setConvertWorkMode = (mode) => {
+                const btnM = document.querySelector('[data-convert-mode="mandiri"]');
+                const btnT = document.querySelector('[data-convert-mode="tim"]');
+                const wrap = document.getElementById('convert-team-box');
+                const panel = document.getElementById('convert-team-panel');
+                const isTeam = mode === 'tim';
+                if (btnM) {
+                    btnM.style.backgroundColor = isTeam ? 'transparent' : '#4f46e5';
+                    btnM.style.color = isTeam ? '' : '#ffffff';
+                    btnM.classList.toggle('text-slate-600', isTeam);
+                }
+                if (btnT) {
+                    btnT.style.backgroundColor = isTeam ? '#4f46e5' : 'transparent';
+                    btnT.style.color = isTeam ? '#ffffff' : '';
+                    btnT.classList.toggle('text-slate-600', !isTeam);
+                }
+                if (convertAssigned) convertAssigned.classList.toggle('hidden', isTeam);
+                if (wrap) wrap.classList.toggle('hidden', !isTeam);
+                if (!isTeam) {
+                    if (panel) panel.classList.add('hidden');
+                    document.querySelectorAll('#convert-team-box input[type=checkbox]').forEach(c => { c.checked = false; });
+                    const lbl = document.getElementById('convert-team-label');
+                    if (lbl) lbl.textContent = '-- Pilih Anggota Tim --';
+                }
+            };
+
+            const filterConvertModules = (targetModuleId = '') => {
+                const projId = convertProject?.value || '';
+                if (!convertModule) return;
+                Array.from(convertModule.options).forEach((opt) => {
+                    if (!opt.value) {
+                        opt.hidden = false;
+                        return;
+                    }
+                    const modProj = opt.getAttribute('data-project-id') || '';
+                    opt.hidden = Boolean(projId && modProj !== projId);
+                });
+                convertModule.value = targetModuleId || '';
+            };
+
+            convertProject?.addEventListener('change', () => filterConvertModules(''));
+
+            document.addEventListener('click', (e) => {
+                const btnConvert = e.target.closest('.btn-convert-bug-task');
+                if (!btnConvert) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const bugId = btnConvert.getAttribute('data-bug-id') || '';
+                const bugTitle = btnConvert.getAttribute('data-bug-title') || '';
+                const projectId = btnConvert.getAttribute('data-project-id') || '';
+                const moduleId = btnConvert.getAttribute('data-module-id') || '';
+                const assignedTo = btnConvert.getAttribute('data-assigned-to') || '';
+                const desc = btnConvert.getAttribute('data-description') || '';
+                const rootCause = btnConvert.getAttribute('data-root-cause') || '';
+                const severity = btnConvert.getAttribute('data-severity') || 'MEDIUM';
+
+                if (formConvert) formConvert.action = btnConvert.getAttribute('data-convert-url') || '';
+                if (convertTitle) convertTitle.value = `[Bug Fix] ${bugTitle}`;
+                if (convertProject) convertProject.value = projectId;
+                filterConvertModules(moduleId);
+                if (convertType) convertType.value = 'maintenance';
+                if (convertStatus) convertStatus.value = 'todo';
+                if (convertTargetDate) {
+                    const d = new Date();
+                    d.setDate(d.getDate() + 3);
+                    convertTargetDate.value = d.toISOString().slice(0, 10);
+                }
+                if (convertAssigned) convertAssigned.value = assignedTo;
+                if (convertBlocker) convertBlocker.value = '';
+                if (convertDesc) {
+                    const parts = [
+                        `Tindak lanjut perbaikan bug (#${bugId} - Keparahan: ${severity}).`,
+                        `Deskripsi Bug: ${desc || '-'}`,
+                    ];
+                    if (rootCause) parts.push(`Root Cause: ${rootCause}`);
+                    convertDesc.value = parts.join('\n\n');
+                }
+                window.setConvertWorkMode('mandiri');
+                modalConvert?.classList.remove('hidden');
+                setTimeout(() => convertTitle?.focus(), 80);
+            });
+            @endif
+
+            // Auto-resize textarea pada modal Bug agar tidak perlu scroll di dalam textarea
+            const autoResizeBugTextarea = (el) => {
+                if (!el) return;
+                el.style.overflowY = 'hidden';
+                el.style.resize = 'none';
+                el.style.height = 'auto';
+                if (el.scrollHeight > 0) {
+                    el.style.height = `${el.scrollHeight}px`;
+                }
+            };
+
+            const bugModalTextareas = document.querySelectorAll('#modal-create-bug textarea, #modal-detail-bug textarea, #modal-solution-bug textarea, #modal-convert-bug-task textarea');
+            bugModalTextareas.forEach((ta) => {
+                ta.addEventListener('input', () => autoResizeBugTextarea(ta));
+            });
+
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('[onclick*="insertBugReportTemplate"], .btn-detail-bug, .btn-solution-bug{{ $user->isAdmin() ? ', .btn-convert-bug-task' : '' }}')) {
+                    setTimeout(() => {
+                        bugModalTextareas.forEach(autoResizeBugTextarea);
+                    }, 30);
+                }
+            });
         })();
     </script>
 </body>

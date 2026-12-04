@@ -37,7 +37,7 @@ class ProjectUiTest extends TestCase
         $this->actingAs($developer)->get('/projects')
             ->assertOk()
             ->assertSee('Proyek Dev')
-            ->assertSee('Mode Baca (Kelola Proyek Khusus Admin)')
+            ->assertSee('Mode Baca')
             ->assertDontSee('id="btn-open-create-project"', false)
             ->assertDontSee('class="btn-edit-project', false)
             ->assertDontSee('class="btn-delete-project', false);

@@ -106,7 +106,7 @@ class AccountController extends Controller
 
         $photoPath = null;
         if ($request->hasFile('foto_profil')) {
-            $photoPath = $request->file('foto_profil')->store('profile-photos', 'public');
+            $photoPath = \App\Support\MediaStorage::store($request->file('foto_profil'), 'profile-photos');
         }
 
         $userPayload = [
@@ -156,7 +156,7 @@ class AccountController extends Controller
         $shouldDeleteOld = false;
 
         if ($request->hasFile('foto_profil')) {
-            $newPhotoPath = $request->file('foto_profil')->store('profile-photos', 'public');
+            $newPhotoPath = \App\Support\MediaStorage::store($request->file('foto_profil'), 'profile-photos');
             $shouldDeleteOld = $oldPhoto !== null && $oldPhoto !== $newPhotoPath;
         } elseif ($request->boolean('hapus_foto_profil')) {
             $newPhotoPath = null;
@@ -187,7 +187,7 @@ class AccountController extends Controller
         $user->update($userPayload);
 
         if ($shouldDeleteOld && $oldPhoto) {
-            Storage::disk('public')->delete($oldPhoto);
+            \App\Support\MediaStorage::delete($oldPhoto);
         }
 
         if ($request->wantsJson()) {
@@ -289,7 +289,7 @@ class AccountController extends Controller
         $user->delete();
 
         if ($photoToDelete) {
-            Storage::disk('public')->delete($photoToDelete);
+            \App\Support\MediaStorage::delete($photoToDelete);
         }
 
         if ($request->wantsJson()) {
