@@ -226,6 +226,7 @@ class TaskUiTest extends TestCase
     {
         $user = User::factory()->create();
         $task = Task::factory()->create([
+            'assigned_to' => $user->id,
             'title' => 'Judul Sebelum Diedit',
             'status' => 'todo',
         ]);
@@ -643,6 +644,7 @@ class TaskUiTest extends TestCase
 
     public function test_create_release_button_only_appears_on_done_tasks(): void
     {
+        $admin = User::factory()->admin()->create(['name' => 'Admin Rilis']);
         $dev = User::factory()->create(['name' => 'Developer A']);
         $project = Project::factory()->create();
 
@@ -660,7 +662,13 @@ class TaskUiTest extends TestCase
             'status' => 'in_progress',
         ]);
 
-        $res = $this->actingAs($dev)->get('/tasks');
+        // Developer tidak melihat tombol Buat Rilis (khusus Admin sebagai gatekeeper produksi)
+        $this->actingAs($dev)->get('/tasks')
+            ->assertOk()
+            ->assertDontSee('btn-create-release-from-task', false);
+
+        // Admin melihat tombol Buat Rilis hanya pada task berstatus Done
+        $res = $this->actingAs($admin)->get('/tasks');
         $res->assertOk();
         $res->assertSee('Buat Rilis');
         $res->assertSee("task_id={$doneTask->id}", false);
@@ -672,7 +680,7 @@ class TaskUiTest extends TestCase
             'task_id' => $doneTask->id,
         ]);
 
-        $this->actingAs($dev)->get('/tasks')
+        $this->actingAs($admin)->get('/tasks')
             ->assertOk()
             ->assertSee('Dirilis');
     }
@@ -853,5 +861,37 @@ class TaskUiTest extends TestCase
         $this->actingAs($admin)->get('/bugs')
             ->assertOk()
             ->assertSee('Budi Santoso (2 tugas aktif, 1 bug aktif)');
+    }
+
+    public function test_developer_cannot_update_other_developer_task_but_admin_can(): void
+    {
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $devA = User::factory()->create(['role' => 'developer', 'is_active' => true]);
+        $devB = User::factory()->create(['role' => 'developer', 'is_active' => true]);
+        $project = Project::factory()->create();
+
+        $taskOfB = Task::factory()->create([
+            'project_id' => $project->id,
+            'assigned_to' => $devB->id,
+            'title' => 'Tugas Milik B',
+            'task_type' => 'feature',
+            'status' => 'todo',
+        ]);
+
+        $this->actingAs($devA)->putJson("/tasks/{$taskOfB->id}", [
+            'project_id' => $project->id,
+            'title' => 'Coba Edit Tugas B',
+            'task_type' => 'feature',
+            'status' => 'in_progress',
+        ])->assertStatus(403);
+
+        $this->actingAs($admin)->putJson("/tasks/{$taskOfB->id}", [
+            'project_id' => $project->id,
+            'title' => 'Diedit Oleh Admin',
+            'task_type' => 'feature',
+            'status' => 'in_progress',
+        ])->assertOk();
+
+        $this->assertSame('Diedit Oleh Admin', $taskOfB->fresh()->title);
     }
 }

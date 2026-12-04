@@ -18,9 +18,12 @@ class ReportController extends Controller
 {
     public function index(Request $request): View|JsonResponse
     {
+        $user = $request->user();
         $preset = $request->string('preset', 'all')->toString();
         $projectId = $request->string('project_id')->toString();
-        $developerId = $request->string('developer_id')->toString();
+        $developerId = $user && $user->isAdmin()
+            ? $request->string('developer_id')->toString()
+            : (string) ($user?->id ?? '');
         $customStart = $request->input('start_date');
         $customEnd = $request->input('end_date');
 
@@ -187,9 +190,12 @@ class ReportController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
+        $user = $request->user();
         $preset = $request->string('preset', 'all')->toString();
         $projectId = $request->string('project_id')->toString();
-        $developerId = $request->string('developer_id')->toString();
+        $developerId = $user && $user->isAdmin()
+            ? $request->string('developer_id')->toString()
+            : (string) ($user?->id ?? '');
 
         [$startDate, $endDate] = $this->resolveDateRange(
             $preset,
@@ -310,9 +316,12 @@ class ReportController extends Controller
 
     public function exportExcel(Request $request): StreamedResponse
     {
+        $user = $request->user();
         $preset = $request->string('preset', 'all')->toString();
         $projectId = $request->string('project_id')->toString();
-        $developerId = $request->string('developer_id')->toString();
+        $developerId = $user && $user->isAdmin()
+            ? $request->string('developer_id')->toString()
+            : (string) ($user?->id ?? '');
 
         [$startDate, $endDate] = $this->resolveDateRange(
             $preset,

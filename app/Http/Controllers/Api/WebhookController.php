@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Bug;
 use App\Models\Module;
 use App\Models\Project;
+use App\Models\RepoHistory;
 use App\Models\Task;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -48,7 +50,12 @@ class WebhookController extends Controller
         }
 
         $ref = (string) ($request->input('ref') ?? $request->input('branch') ?? 'main');
-        $branch = Str::after($ref, 'refs/heads/');
+        $releaseTag = Str::startsWith($ref, 'refs/tags/')
+            ? Str::after($ref, 'refs/tags/')
+            : ($request->filled('release_tags') ? trim((string) $request->input('release_tags')) : null);
+        $branch = Str::startsWith($ref, 'refs/tags/')
+            ? (string) ($request->input('branch') ?? 'main')
+            : Str::after($ref, 'refs/heads/');
         if ($branch === '') {
             $branch = 'main';
         }
@@ -71,6 +78,7 @@ class WebhookController extends Controller
 
         $updatedBugs = [];
         $updatedTasks = [];
+        $recordedReleases = [];
 
         foreach ($commits as $commit) {
             if (! is_array($commit)) {
@@ -87,6 +95,39 @@ class WebhookController extends Controller
                 ? (string) ($commit['author']['name'] ?? $commit['author']['username'] ?? 'Developer')
                 : (string) ($commit['author'] ?? 'Developer');
             $committedAt = (string) ($commit['timestamp'] ?? now()->toIso8601String());
+
+            $linkedTaskId = null;
+            if (preg_match('/\[TASK-0*(\d+)\]/i', $message, $taskMatch)) {
+                $matchedTask = Task::query()->where('project_id', $project->id)->find((int) $taskMatch[1]);
+                if ($matchedTask) {
+                    $linkedTaskId = $matchedTask->id;
+                }
+            }
+
+            $normalizedHash = Str::lower(trim($hash));
+            if (strlen($normalizedHash) >= 7) {
+                $normalizedHash = substr($normalizedHash, 0, 40);
+                try {
+                    $releaseDate = Carbon::parse($committedAt)->toDateString();
+                } catch (\Throwable) {
+                    $releaseDate = now()->toDateString();
+                }
+
+                $release = RepoHistory::query()->firstOrCreate(
+                    [
+                        'project_id' => $project->id,
+                        'commit_hash' => $normalizedHash,
+                    ],
+                    [
+                        'task_id' => $linkedTaskId,
+                        'release_date' => $releaseDate,
+                        'release_tags' => $releaseTag,
+                        'branch_name' => $branch,
+                        'summary_changes' => trim($message),
+                    ]
+                );
+                $recordedReleases[] = $release->id;
+            }
 
             if (! preg_match_all('/\[(BUG|TASK)-0*(\d+)\]/i', $message, $matches, PREG_SET_ORDER)) {
                 continue;
@@ -150,6 +191,7 @@ class WebhookController extends Controller
             'branch' => $branch,
             'updated_bugs' => $updatedBugs,
             'updated_tasks' => $updatedTasks,
+            'recorded_releases' => $recordedReleases,
         ]);
     }
 

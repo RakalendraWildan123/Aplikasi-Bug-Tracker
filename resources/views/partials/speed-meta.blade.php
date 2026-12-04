@@ -69,6 +69,9 @@
                     <a href="/tasks" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium"><span>Daftar Tugas</span><span class="text-[10px] text-slate-400">/tasks</span></a>
                     <a href="/bugs" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium"><span>Pelacak Bug</span><span class="text-[10px] text-slate-400">/bugs</span></a>
                     <a href="/releases" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium"><span>Riwayat Rilis</span><span class="text-[10px] text-slate-400">/releases</span></a>
+                    @if (auth()->user()?->isAdmin())
+                    <a href="/admin/accounts" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium"><span>Master Akun</span><span class="text-[10px] text-slate-400">/admin/accounts</span></a>
+                    @endif
                 </div>
             </div>
         `;

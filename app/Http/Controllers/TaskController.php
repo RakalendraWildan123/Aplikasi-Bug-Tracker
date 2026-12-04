@@ -215,6 +215,20 @@ class TaskController extends Controller
 
     public function update(Request $request, Task $task): JsonResponse|RedirectResponse
     {
+        $currentUser = $request->user();
+
+        if (! $currentUser->isAdmin() && (int) $task->assigned_to !== (int) $currentUser->id) {
+            $errorMessage = 'Hanya Admin atau PIC tugas yang dapat mengubah detail tugas ini.';
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 403);
+            }
+
+            return redirect()->route('tasks.index')->with('error_message', $errorMessage);
+        }
+
         if ($request->input('task_type') === 'bug') {
             $request->merge(['task_type' => 'maintenance']);
         }

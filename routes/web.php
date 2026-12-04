@@ -86,26 +86,25 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::get('/reports/export/csv', [\App\Http\Controllers\ReportController::class, 'exportCsv'])->name('reports.export.csv');
     Route::get('/reports/export/excel', [\App\Http\Controllers\ReportController::class, 'exportExcel'])->name('reports.export.excel');
 
-    // Fitur Master Data (Proyek & Modul dapat diakses oleh Developer dan Admin)
-    // Master Proyek / CRUD Proyek
+    // Fitur Master Data (Developer Read-Only; Mutasi khusus Admin)
     Route::get('/projects', [\App\Http\Controllers\ProjectController::class, 'index'])->name('projects.index');
-    Route::post('/projects', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
     Route::get('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');
-    Route::put('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
-    Route::post('/projects/{project}/regenerate-key', [\App\Http\Controllers\ProjectController::class, 'regenerateApiKey'])->name('projects.regenerate-key');
-    Route::post('/projects/{project}/restore', [\App\Http\Controllers\ProjectController::class, 'restore'])->withTrashed()->name('projects.restore');
-    Route::delete('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'destroy'])->name('projects.destroy');
 
-    // Master Modul / CRUD Modul
     Route::get('/modules', [\App\Http\Controllers\ModuleController::class, 'index'])->name('modules.index');
-    Route::post('/modules', [\App\Http\Controllers\ModuleController::class, 'store'])->name('modules.store');
     Route::get('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'show'])->name('modules.show');
-    Route::put('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'update'])->name('modules.update');
-    Route::post('/modules/{module}/restore', [\App\Http\Controllers\ModuleController::class, 'restore'])->withTrashed()->name('modules.restore');
-    Route::delete('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'destroy'])->name('modules.destroy');
 
     // Fitur Master Data Khusus Atasan / Admin
     Route::middleware('role:admin')->group(function () {
+        Route::post('/projects', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');
+        Route::put('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'update'])->name('projects.update');
+        Route::post('/projects/{project}/regenerate-key', [\App\Http\Controllers\ProjectController::class, 'regenerateApiKey'])->name('projects.regenerate-key');
+        Route::post('/projects/{project}/restore', [\App\Http\Controllers\ProjectController::class, 'restore'])->withTrashed()->name('projects.restore');
+        Route::delete('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'destroy'])->name('projects.destroy');
+
+        Route::post('/modules', [\App\Http\Controllers\ModuleController::class, 'store'])->name('modules.store');
+        Route::put('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'update'])->name('modules.update');
+        Route::post('/modules/{module}/restore', [\App\Http\Controllers\ModuleController::class, 'restore'])->withTrashed()->name('modules.restore');
+        Route::delete('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'destroy'])->name('modules.destroy');
         // Master Akun / CRUD Akun (Khusus Atasan / Admin)
         Route::prefix('admin/accounts')
             ->name('admin.accounts.')

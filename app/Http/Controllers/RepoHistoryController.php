@@ -150,13 +150,70 @@ class RepoHistoryController extends Controller
         ]);
     }
 
-    public function update(Request $request, RepoHistory $release): never
+    public function update(Request $request, RepoHistory $release): JsonResponse|RedirectResponse
     {
-        abort(403, 'Riwayat rilis bersifat permanen dan tidak dapat diubah.');
+        if (! $request->user()?->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat mengubah riwayat rilis.');
+        }
+
+        $validated = $request->validate([
+            'project_id' => ['required', 'integer', 'exists:projects,id'],
+            'task_id' => ['nullable', 'integer', 'exists:tasks,id'],
+            'release_date' => ['required', 'date'],
+            'release_tags' => ['nullable', 'string', 'max:50'],
+            'branch_name' => ['required', 'string', 'max:100'],
+            'commit_hash' => [
+                'required',
+                'string',
+                'min:7',
+                'max:40',
+                Rule::unique('repo_histories')->where('project_id', $request->input('project_id'))->ignore($release->id),
+            ],
+            'summary_changes' => ['nullable', 'string'],
+        ], [
+            'project_id.required' => 'Proyek wajib dipilih.',
+            'release_date.required' => 'Tanggal rilis wajib ditentukan.',
+            'branch_name.required' => 'Nama branch wajib diisi.',
+            'commit_hash.required' => 'Commit hash wajib diisi.',
+            'commit_hash.min' => 'Commit hash minimal 7 karakter.',
+            'commit_hash.unique' => 'Commit hash sudah pernah dicatat untuk proyek ini.',
+        ]);
+
+        $validated['branch_name'] = trim($validated['branch_name']);
+        $validated['commit_hash'] = Str::lower(trim($validated['commit_hash']));
+        $validated['release_tags'] = ! empty($validated['release_tags']) ? trim($validated['release_tags']) : null;
+
+        $release->update($validated);
+        $release->load(['project.modules', 'task']);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Riwayat rilis berhasil diperbarui.',
+                'release' => $release,
+            ]);
+        }
+
+        return redirect()
+            ->route('releases.index')
+            ->with('status', 'Riwayat rilis berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, RepoHistory $release): never
+    public function destroy(Request $request, RepoHistory $release): JsonResponse|RedirectResponse
     {
-        abort(403, 'Riwayat rilis bersifat permanen dan tidak dapat dihapus.');
+        if (! $request->user()?->isAdmin()) {
+            abort(403, 'Hanya Admin yang dapat menghapus riwayat rilis.');
+        }
+
+        $release->delete();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Riwayat rilis berhasil dihapus.',
+            ]);
+        }
+
+        return redirect()
+            ->route('releases.index')
+            ->with('status', 'Riwayat rilis berhasil dihapus.');
     }
 }

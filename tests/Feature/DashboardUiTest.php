@@ -236,4 +236,45 @@ class DashboardUiTest extends TestCase
         $response->assertSee('data-status-filter="active"', false);
         $response->assertSee('data-status-filter="inactive"', false);
     }
+
+    public function test_dashboard_applies_admin_global_vs_developer_personal_and_readonly_permissions(): void
+    {
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $dev = User::factory()->create(['role' => 'developer', 'is_active' => true]);
+        $otherDev = User::factory()->create(['role' => 'developer', 'is_active' => true]);
+
+        $projectA = Project::factory()->create();
+        $projectB = Project::factory()->create();
+
+        Task::factory()->create(['project_id' => $projectA->id, 'assigned_to' => $dev->id, 'status' => 'in_progress']);
+        Task::factory()->create(['project_id' => $projectB->id, 'assigned_to' => $otherDev->id, 'status' => 'in_progress']);
+        Bug::factory()->create(['project_id' => $projectA->id, 'assigned_to' => $dev->id, 'severity' => 'critical', 'status' => 'open']);
+
+        // Admin: Global scope
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Global (Seluruh Proyek &amp; Tim)', false)
+            ->assertSee('Pemantauan Kinerja Tim (Admin)')
+            ->assertDontSee('Tugas Pribadi Saya');
+
+        $this->actingAs($admin)->getJson('/dashboard')
+            ->assertOk()
+            ->assertJsonPath('scope', 'global');
+
+        // Developer: Personal/Tim scope & Read-Only technical metrics
+        $this->actingAs($dev)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Personal &amp; Tim (Fokus Pekerjaan Pribadi &amp; Proyek Terkait)', false)
+            ->assertSee('Tugas Pribadi Saya')
+            ->assertSee('Bug Terkait Saya')
+            ->assertSee('Proyek Terkait Saya')
+            ->assertSee('Read-Only &bull; Transparansi Kualitas Kode', false);
+
+        $this->actingAs($dev)->getJson('/dashboard')
+            ->assertOk()
+            ->assertJsonPath('scope', 'personal')
+            ->assertJsonPath('personal_metrics.my_tasks_in_progress', 1)
+            ->assertJsonPath('personal_metrics.my_open_bugs', 1)
+            ->assertJsonPath('personal_metrics.related_projects_count', 1);
+    }
 }

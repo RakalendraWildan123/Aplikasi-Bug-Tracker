@@ -269,17 +269,23 @@
                     <p class="mt-1 text-sm text-slate-600">Kelola modul fitur untuk setiap proyek, pemetaan tugas, dan cakupan bug.</p>
                 </div>
 
-                {{-- Tombol Buka Modal Tambah Modul --}}
-                <button
-                    type="button"
-                    id="btn-open-create-module"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition cursor-pointer shrink-0"
-                >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                    </svg>
-                    <span>Tambah Modul</span>
-                </button>
+                {{-- Tombol Buka Modal Tambah Modul (Khusus Admin) --}}
+                @if ($user->isAdmin())
+                    <button
+                        type="button"
+                        id="btn-open-create-module"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition cursor-pointer shrink-0"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                        <span>Tambah Modul</span>
+                    </button>
+                @else
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-600 shrink-0">
+                        Mode Baca (Kelola Modul Khusus Admin)
+                    </span>
+                @endif
             </div>
 
             {{-- Kartu Metrik Ringkasan (Bersih, Jelas, Informatif) --}}
@@ -378,7 +384,9 @@
                                 <th scope="col" class="py-3.5 pl-5 pr-3">Modul & Deskripsi</th>
                                 <th scope="col" class="py-3.5 px-3">Proyek Induk</th>
                                 <th scope="col" class="py-3.5 px-3">Cakupan Terkait</th>
-                                <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                                @if ($user->isAdmin())
+                                    <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -432,7 +440,8 @@
                                         </div>
                                     </td>
 
-                                    {{-- 4. Aksi: Edit & Arsipkan / Pulihkan --}}
+                                    {{-- 4. Aksi: Edit & Arsipkan / Pulihkan (Khusus Admin) --}}
+                                    @if ($user->isAdmin())
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
                                             @if ($module->trashed())
@@ -476,10 +485,11 @@
                                             @endif
                                         </div>
                                     </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="py-12 text-center">
+                                    <td colspan="{{ $user->isAdmin() ? 4 : 3 }}" class="py-12 text-center">
                                         <div class="max-w-xs mx-auto text-center">
                                             <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3">
                                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">

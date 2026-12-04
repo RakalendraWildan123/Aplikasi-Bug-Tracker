@@ -28,35 +28,38 @@ class ProjectUiTest extends TestCase
         $response->assertSee('Master Proyek');
     }
 
-    public function test_developer_can_create_update_or_delete_project(): void
+    public function test_developer_has_readonly_access_to_projects_and_cannot_mutate(): void
     {
         $developer = User::factory()->create(['role' => 'developer']);
         $project = Project::factory()->create(['name' => 'Proyek Dev']);
 
-        // Attempt POST
-        $this->actingAs($developer)->post('/projects', [
+        // Developer dapat melihat daftar proyek secara Read-Only
+        $this->actingAs($developer)->get('/projects')
+            ->assertOk()
+            ->assertSee('Proyek Dev')
+            ->assertSee('Mode Baca (Kelola Proyek Khusus Admin)')
+            ->assertDontSee('id="btn-open-create-project"', false)
+            ->assertDontSee('class="btn-edit-project', false)
+            ->assertDontSee('class="btn-delete-project', false);
+
+        // Developer ditolak 403 untuk seluruh mutasi proyek & API key
+        $this->actingAs($developer)->postJson('/projects', [
             'name' => 'Proyek Baru Dev',
             'code' => 'DEV01',
             'status' => 'active',
             'color' => '#10B981',
-        ])->assertRedirect(route('projects.index'));
+        ])->assertStatus(403);
 
-        $this->assertDatabaseHas('projects', ['code' => 'DEV01']);
-
-        // Attempt PUT
-        $this->actingAs($developer)->put("/projects/{$project->id}", [
+        $this->actingAs($developer)->putJson("/projects/{$project->id}", [
             'name' => 'Proyek Dimodifikasi',
             'code' => $project->code,
             'status' => 'active',
             'color' => '#EF4444',
-        ])->assertRedirect(route('projects.index'));
+        ])->assertStatus(403);
 
-        $this->assertDatabaseHas('projects', ['id' => $project->id, 'name' => 'Proyek Dimodifikasi']);
-
-        // Attempt DELETE
-        $this->actingAs($developer)->delete("/projects/{$project->id}")->assertRedirect(route('projects.index'));
-
-        $this->assertSoftDeleted('projects', ['id' => $project->id]);
+        $this->actingAs($developer)->postJson("/projects/{$project->id}/regenerate-key")->assertStatus(403);
+        $this->actingAs($developer)->deleteJson("/projects/{$project->id}")->assertStatus(403);
+        $this->actingAs($developer)->postJson("/projects/{$project->id}/restore")->assertStatus(403);
     }
 
     public function test_admin_user_can_view_projects_page(): void

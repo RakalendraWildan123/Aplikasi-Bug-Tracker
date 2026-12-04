@@ -1,4 +1,18 @@
 {{-- Metrik Performa Teknis: MTTR, Re-open/Regression Rate, dan Bug Density per Modul --}}
+<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Metrik Performa Teknis</h3>
+        @if (auth()->user()?->isAdmin())
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                Pemantauan Kinerja Tim (Admin)
+            </span>
+        @else
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Read-Only &bull; Transparansi Kualitas Kode
+            </span>
+        @endif
+    </div>
+</div>
 <div class="mb-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
     {{-- 1. MTTR (Mean Time to Resolution) --}}
     <div class="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between">

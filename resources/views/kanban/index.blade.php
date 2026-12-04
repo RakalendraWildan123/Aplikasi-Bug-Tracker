@@ -781,6 +781,11 @@
                     <span id="edit-task-error-text">Terjadi kesalahan validasi.</span>
                 </div>
 
+                {{-- Banner Mode Baca & Diskusi untuk Developer Non-PIC --}}
+                <div id="edit-task-readonly-notice" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                    Mode Baca &amp; Diskusi: Hanya Admin atau PIC terkait yang dapat mengubah detail tugas ini. Anda tetap dapat berdiskusi di kolom komentar di bawah.
+                </div>
+
                 {{-- 1. Judul Tugas --}}
                 <div>
                     <label for="edit-task-title" class="block text-xs font-semibold text-slate-800 mb-1">
@@ -858,17 +863,29 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-800 mb-1">
+                        <label for="{{ $user->isAdmin() ? 'edit-task-assigned-to' : '' }}" class="block text-xs font-semibold text-slate-800 mb-1">
                             Penanggung Jawab
                         </label>
-                        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-                                </svg>
-                                <span id="display-kanban-assigned-name" class="font-semibold text-slate-900">Belum ditugaskan</span>
+                        @if ($user->isAdmin())
+                            <select
+                                id="edit-task-assigned-to"
+                                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
+                            >
+                                <option value="">-- Belum Ditugaskan (Open) --</option>
+                                @foreach ($developers as $dev)
+                                    <option value="{{ $dev->id }}">{{ $dev->name }} ({{ (int) ($dev->active_tasks_count ?? 0) }} tugas aktif)</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                                    </svg>
+                                    <span id="display-kanban-assigned-name" class="font-semibold text-slate-900">Belum ditugaskan</span>
+                                </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
 
@@ -1320,7 +1337,9 @@
             const editTaskType = document.getElementById('edit-task-type');
             const editTaskStatus = document.getElementById('edit-task-status');
             const editTaskTargetDate = document.getElementById('edit-task-target-date');
+            const editTaskAssignedTo = document.getElementById('edit-task-assigned-to');
             const displayKanbanAssignedName = document.getElementById('display-kanban-assigned-name');
+            const editTaskReadonlyNotice = document.getElementById('edit-task-readonly-notice');
             const editTaskBlocker = document.getElementById('edit-task-blocker');
             const modalTaskProject = document.getElementById('modal-task-project');
 
@@ -1378,9 +1397,18 @@
                 editTaskType.value = taskType;
                 editTaskStatus.value = status;
                 editTaskTargetDate.value = targetDate;
+                if (editTaskAssignedTo) editTaskAssignedTo.value = assignedTo || '';
                 if (displayKanbanAssignedName) displayKanbanAssignedName.textContent = devName;
                 editTaskBlocker.value = blocker;
                 modalTaskProject.textContent = projCode ? `[${projCode}] ${projName}` : 'Tugas';
+
+                const isKanbanAdmin = {{ $user->isAdmin() ? 'true' : 'false' }};
+                const canEditTask = isKanbanAdmin || (assignedTo !== '' && String(assignedTo) === '{{ $user->id }}');
+                [editTaskTitle, editTaskDesc, editTaskType, editTaskStatus, editTaskTargetDate, editTaskBlocker].forEach((el) => {
+                    if (el) el.disabled = !canEditTask;
+                });
+                if (btnSubmitEditTask) btnSubmitEditTask.classList.toggle('hidden', !canEditTask);
+                if (editTaskReadonlyNotice) editTaskReadonlyNotice.classList.toggle('hidden', canEditTask);
 
                 editTaskError.classList.add('hidden');
                 if (window.CommentsManager && taskId) {
@@ -1404,6 +1432,7 @@
                     status: editTaskStatus.value,
                     target_date: editTaskTargetDate.value || null,
                     blocker_notes: editTaskBlocker.value.trim() || null,
+                    ...(editTaskAssignedTo ? { assigned_to: editTaskAssignedTo.value || null } : {}),
                 };
 
                 if (!payload.title) {

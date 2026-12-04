@@ -76,7 +76,13 @@ class KanbanController extends Controller
         ];
 
         $projects = Project::query()->orderBy('name')->get(['id', 'name', 'code', 'color']);
-        $developers = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'avatar', 'avatar_bg']);
+        $developers = User::query()
+            ->where('is_active', true)
+            ->withCount([
+                'assignedTasks as active_tasks_count' => fn ($q) => $q->where('status', '!=', 'done'),
+            ])
+            ->orderBy('name')
+            ->get(['id', 'name', 'avatar', 'avatar_bg']);
         $currentUser = $request->user();
 
         $pendingApprovals = Task::query()
@@ -110,6 +116,20 @@ class KanbanController extends Controller
 
     public function update(Request $request, Task $task): JsonResponse|RedirectResponse
     {
+        $user = $request->user();
+
+        if (! $user->isAdmin() && (int) $task->assigned_to !== (int) $user->id) {
+            $errorMessage = 'Hanya Admin atau PIC tugas yang dapat mengubah detail tugas ini.';
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage,
+                ], 403);
+            }
+
+            return redirect()->route('kanban.index')->with('error_message', $errorMessage);
+        }
+
         if ($request->input('task_type') === 'bug') {
             $request->merge(['task_type' => 'maintenance']);
         }
@@ -127,6 +147,10 @@ class KanbanController extends Controller
             'task_type.required' => 'Tipe tugas wajib dipilih.',
             'status.required' => 'Status tugas wajib dipilih.',
         ]);
+
+        if (! $user->isAdmin()) {
+            unset($validated['assigned_to']);
+        }
 
         $newStatus = $validated['status'];
         if ($newStatus === 'done' && ! $task->completed_at) {
@@ -182,6 +206,10 @@ class KanbanController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(Task::STATUSES)],
         ]);
+
+        if (! $user->isAdmin()) {
+            unset($validated['assigned_to']);
+        }
 
         $newStatus = $validated['status'];
 

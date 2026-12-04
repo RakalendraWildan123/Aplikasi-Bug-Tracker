@@ -415,4 +415,71 @@ class ReleaseHistoryUiTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['task_id']);
     }
+
+    public function test_admin_can_edit_and_delete_release_history_while_developer_cannot(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $dev = User::factory()->create(['role' => 'developer']);
+        $project = Project::factory()->create();
+
+        $release = RepoHistory::create([
+            'project_id' => $project->id,
+            'release_date' => '2026-11-10',
+            'release_tags' => 'v1.0.0',
+            'branch_name' => 'main',
+            'commit_hash' => 'adm1234567890abcdef1234',
+            'summary_changes' => 'Rilis awal',
+        ]);
+
+        // Admin melihat modal edit & hapus
+        $this->actingAs($admin)->get('/releases')
+            ->assertOk()
+            ->assertSee('id="modal-edit-release"', false)
+            ->assertSee('id="modal-delete-release"', false);
+
+        // Admin dapat mengubah riwayat rilis
+        $this->actingAs($admin)->putJson("/releases/{$release->id}", [
+            'project_id' => $project->id,
+            'release_date' => '2026-11-12',
+            'release_tags' => 'v1.0.1',
+            'branch_name' => 'production',
+            'commit_hash' => 'adm1234567890abcdef1234',
+            'summary_changes' => 'Rilis diperbaiki Admin',
+        ])->assertOk();
+
+        $this->assertSame('v1.0.1', $release->fresh()->release_tags);
+        $this->assertSame('production', $release->fresh()->branch_name);
+
+        // Developer tetap ditolak 403
+        $this->actingAs($dev)->deleteJson("/releases/{$release->id}")->assertStatus(403);
+
+        // Admin dapat menghapus riwayat rilis
+        $this->actingAs($admin)->deleteJson("/releases/{$release->id}")->assertOk();
+        $this->assertDatabaseMissing('repo_histories', ['id' => $release->id]);
+    }
+
+    public function test_git_webhook_automatically_records_release_history(): void
+    {
+        $project = Project::factory()->create(['code' => 'AUTO']);
+
+        $this->postJson('/api/webhooks/git', [
+            'api_key' => $project->api_key,
+            'ref' => 'refs/tags/v2.5.0',
+            'branch' => 'main',
+            'commits' => [
+                [
+                    'id' => 'abc1234567890def',
+                    'message' => 'Release v2.5.0 ke produksi',
+                    'timestamp' => '2026-12-02T16:40:00+07:00',
+                ],
+            ],
+        ])->assertOk();
+
+        $this->assertDatabaseHas('repo_histories', [
+            'project_id' => $project->id,
+            'release_tags' => 'v2.5.0',
+            'commit_hash' => 'abc1234567890def',
+            'summary_changes' => 'Release v2.5.0 ke produksi',
+        ]);
+    }
 }

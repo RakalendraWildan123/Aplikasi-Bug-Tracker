@@ -479,24 +479,30 @@
                             </select>
                         </div>
 
-                        {{-- Filter Developer & Tombol Submit --}}
+                        {{-- Filter Developer (Khusus Admin) / Info Rekap Pribadi (Developer) & Tombol Submit --}}
                         <div class="flex items-center gap-2">
                             <div class="flex-1">
-                                <label for="developer_id" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
-                                    PIC Pengembang
+                                <label for="{{ $user->isAdmin() ? 'developer_id' : '' }}" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                                    {{ $user->isAdmin() ? 'PIC Pengembang' : 'Cakupan Laporan' }}
                                 </label>
-                                <select
-                                    id="developer_id"
-                                    name="developer_id"
-                                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer"
-                                >
-                                    <option value="">Semua Developer</option>
-                                    @foreach ($developers as $dev)
-                                        <option value="{{ $dev->id }}" {{ (string) $developerIdFilter === (string) $dev->id ? 'selected' : '' }}>
-                                            {{ $dev->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                @if ($user->isAdmin())
+                                    <select
+                                        id="developer_id"
+                                        name="developer_id"
+                                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer"
+                                    >
+                                        <option value="">Semua Developer</option>
+                                        @foreach ($developers as $dev)
+                                            <option value="{{ $dev->id }}" {{ (string) $developerIdFilter === (string) $dev->id ? 'selected' : '' }}>
+                                                {{ $dev->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @else
+                                    <div class="w-full rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 truncate">
+                                        Rekap Pribadi: {{ $user->name }}
+                                    </div>
+                                @endif
                             </div>
 
                             <input type="hidden" name="preset" value="custom">

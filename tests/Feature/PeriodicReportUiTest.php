@@ -92,7 +92,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_page_renders_filter_bar_and_preset_buttons(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $project = Project::factory()->create([
             'name' => 'Sistem Rekam Medis',
             'code' => 'SRM',
@@ -143,7 +143,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_page_renders_task_and_bug_detail_tables(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $project = Project::factory()->create();
 
         Task::factory()->create([
@@ -169,7 +169,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_filter_by_preset_and_project(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $projectA = Project::factory()->create(['name' => 'Proyek Alpha', 'code' => 'P-ALPHA']);
         $projectB = Project::factory()->create(['name' => 'Proyek Beta', 'code' => 'P-BETA']);
 
@@ -192,7 +192,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_filter_by_developer(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $devA = Developer::factory()->create(['name' => 'Developer Alpha']);
         $devB = Developer::factory()->create(['name' => 'Developer Beta']);
         $project = Project::factory()->create();
@@ -247,7 +247,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_export_csv_downloads_valid_csv_stream(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $project = Project::factory()->create([
             'name' => 'Proyek CSV Ekspor',
             'code' => 'CSVEXP',
@@ -295,7 +295,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_page_displays_grouped_bugs_with_count_root_cause_and_solution(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $project = Project::factory()->create([
             'name' => 'Portal Layanan',
             'code' => 'PORTAL',
@@ -332,7 +332,7 @@ class PeriodicReportUiTest extends TestCase
 
     public function test_reports_export_excel_downloads_grouped_bugs_with_root_cause_and_solution(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $project = Project::factory()->create([
             'name' => 'Sistem Inventori',
             'code' => 'INV',
@@ -359,5 +359,40 @@ class PeriodicReportUiTest extends TestCase
         $this->assertStringContainsString('Stok Barang Minus', $content);
         $this->assertStringContainsString('Race condition saat checkout bersamaan', $content);
         $this->assertStringContainsString('Tambahkan lockForUpdate pada query stok', $content);
+    }
+
+    public function test_developer_reports_and_exports_are_scoped_to_own_activity(): void
+    {
+        $devA = User::factory()->create(['name' => 'Dev A', 'role' => 'developer']);
+        $devB = User::factory()->create(['name' => 'Dev B', 'role' => 'developer']);
+        $project = Project::factory()->create(['name' => 'Proyek Tim', 'code' => 'TIM']);
+
+        Task::factory()->create([
+            'project_id' => $project->id,
+            'assigned_to' => $devA->id,
+            'title' => 'Tugas Pribadi Dev A',
+        ]);
+        Task::factory()->create([
+            'project_id' => $project->id,
+            'assigned_to' => $devB->id,
+            'title' => 'Tugas Rahasia Dev B',
+        ]);
+
+        // Developer tidak melihat dropdown Semua Developer dan hanya melihat aktivitasnya sendiri
+        $this->actingAs($devA)->get("/reports?developer_id={$devB->id}")
+            ->assertOk()
+            ->assertSee('Rekap Pribadi: Dev A')
+            ->assertDontSee('Semua Developer')
+            ->assertSee('Tugas Pribadi Dev A')
+            ->assertDontSee('Tugas Rahasia Dev B');
+
+        // Ekspor CSV & Excel oleh Developer juga hanya berisi aktivitas pribadinya
+        $csv = $this->actingAs($devA)->get('/reports/export/csv')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Tugas Pribadi Dev A', $csv);
+        $this->assertStringNotContainsString('Tugas Rahasia Dev B', $csv);
+
+        $xls = $this->actingAs($devA)->get('/reports/export/excel')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Tugas Pribadi Dev A', $xls);
+        $this->assertStringNotContainsString('Tugas Rahasia Dev B', $xls);
     }
 }

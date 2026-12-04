@@ -275,6 +275,52 @@
             {{-- Notifikasi Peringatan Password Default --}}
             @include('partials.default-password-alert')
 
+            {{-- Indikator Cakupan Statistik (Admin Global vs Developer Personal/Tim) --}}
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-800">Ringkasan Statistik Tugas &amp; Bug</span>
+                    @if ($user->isAdmin())
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            Global (Seluruh Proyek &amp; Tim)
+                        </span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                            Personal &amp; Tim (Fokus Pekerjaan Pribadi &amp; Proyek Terkait)
+                        </span>
+                    @endif
+                </div>
+                <span class="text-[11px] text-slate-500">
+                    {{ $user->isAdmin() ? 'Admin melihat agregat seluruh proyek & tim.' : 'Developer fokus pada pekerjaan pribadi & proyek terkait.' }}
+                </span>
+            </div>
+
+            @if (! $user->isAdmin() && isset($personalMetrics))
+                {{-- Fokus Pekerjaan Pribadi Developer --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                    <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Tugas Pribadi Saya</p>
+                            <p class="text-lg font-extrabold text-indigo-950 mt-0.5">{{ $personalMetrics['my_tasks_in_progress'] }} Berjalan &bull; {{ $personalMetrics['my_tasks_done'] }} Selesai</p>
+                        </div>
+                        <a href="{{ route('tasks.index', ['tab' => 'my_tasks']) }}" class="text-xs font-semibold text-indigo-700 hover:underline shrink-0">Lihat &rarr;</a>
+                    </div>
+                    <div class="rounded-xl border border-rose-200 bg-rose-50/60 px-4 py-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Bug Terkait Saya</p>
+                            <p class="text-lg font-extrabold text-rose-950 mt-0.5">{{ $personalMetrics['my_open_bugs'] }} Terbuka ({{ $personalMetrics['my_critical_bugs'] }} Kritis)</p>
+                        </div>
+                        <a href="{{ route('bugs.index', ['assigned_to' => $user->id]) }}" class="text-xs font-semibold text-rose-700 hover:underline shrink-0">Lihat &rarr;</a>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Proyek Terkait Saya</p>
+                            <p class="text-lg font-extrabold text-slate-900 mt-0.5">{{ $personalMetrics['related_projects_count'] }} Proyek</p>
+                        </div>
+                        <a href="{{ route('kanban.index', ['developer_id' => $user->id]) }}" class="text-xs font-semibold text-slate-700 hover:underline shrink-0">Kanban &rarr;</a>
+                    </div>
+                </div>
+            @endif
+
             {{-- Ringkasan 4 Metrik Cepat Utama (Bersih & Tegas, Ramah Desktop & Tablet) --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 {{-- 1. Proyek Aktif --}}

@@ -275,18 +275,24 @@
                     <p class="mt-1 text-sm text-slate-600">Kelola data proyek sistem, kode unik, repositori kode sumber, status siklus, dan label warna identitas.</p>
                 </div>
 
-                {{-- Tombol Buka Pop-up Tambah Proyek --}}
+                {{-- Tombol Buka Pop-up Tambah Proyek (Khusus Admin) --}}
                 <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        id="btn-open-create-project"
-                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                        </svg>
-                        <span>Tambah Proyek Baru</span>
-                    </button>
+                    @if ($user->isAdmin())
+                        <button
+                            type="button"
+                            id="btn-open-create-project"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                            </svg>
+                            <span>Tambah Proyek Baru</span>
+                        </button>
+                    @else
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-600">
+                            Mode Baca (Kelola Proyek Khusus Admin)
+                        </span>
+                    @endif
                 </div>
             </div>
 
@@ -391,7 +397,9 @@
                                 <th scope="col" class="py-3.5 px-3">Status Siklus</th>
                                 <th scope="col" class="py-3.5 px-3 hidden md:table-cell">Repositori Git</th>
                                 <th scope="col" class="py-3.5 px-3">Cakupan Data</th>
-                                <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                                @if ($user->isAdmin())
+                                    <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -493,7 +501,8 @@
                                         </div>
                                     </td>
 
-                                    {{-- 5. Aksi: Edit & Arsipkan / Pulihkan --}}
+                                    {{-- 5. Aksi: Edit & Arsipkan / Pulihkan (Khusus Admin) --}}
+                                    @if ($user->isAdmin())
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
                                             @if ($project->trashed())
@@ -537,10 +546,11 @@
                                             @endif
                                         </div>
                                     </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-12 text-center">
+                                    <td colspan="{{ $user->isAdmin() ? 5 : 4 }}" class="py-12 text-center">
                                         <div class="flex flex-col items-center justify-center text-slate-400">
                                             <svg class="w-12 h-12 stroke-1 text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>

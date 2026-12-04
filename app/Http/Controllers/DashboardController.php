@@ -139,13 +139,60 @@ class DashboardController extends Controller
             ->get();
 
         $technicalMetrics = $techMetricsService->summary();
+        $isGlobalScope = $user->isAdmin();
+
+        $myTaskAgg = Task::query()
+            ->where('assigned_to', $user->id)
+            ->selectRaw("
+                COUNT(*) as my_tasks_total,
+                SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as my_tasks_in_progress,
+                SUM(CASE WHEN status = 'todo' THEN 1 ELSE 0 END) as my_tasks_todo,
+                SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) as my_tasks_done
+            ")
+            ->first();
+
+        $myBugAgg = Bug::query()
+            ->where(function ($q) use ($user) {
+                $q->where('assigned_to', $user->id)->orWhere('created_by', $user->id);
+            })
+            ->selectRaw("
+                COUNT(*) as my_total_bugs,
+                SUM(CASE WHEN status IN ('open', 'in_progress') THEN 1 ELSE 0 END) as my_open_bugs,
+                SUM(CASE WHEN status IN ('open', 'in_progress') AND severity = 'critical' THEN 1 ELSE 0 END) as my_critical_bugs
+            ")
+            ->first();
+
+        $relatedProjectIds = Task::query()
+            ->where('assigned_to', $user->id)
+            ->pluck('project_id')
+            ->merge(
+                Bug::query()
+                    ->where(fn ($q) => $q->where('assigned_to', $user->id)->orWhere('created_by', $user->id))
+                    ->pluck('project_id')
+            )
+            ->filter()
+            ->unique()
+            ->count();
+
+        $personalMetrics = [
+            'related_projects_count' => $relatedProjectIds,
+            'my_tasks_total' => (int) ($myTaskAgg->my_tasks_total ?? 0),
+            'my_tasks_in_progress' => (int) ($myTaskAgg->my_tasks_in_progress ?? 0),
+            'my_tasks_todo' => (int) ($myTaskAgg->my_tasks_todo ?? 0),
+            'my_tasks_done' => (int) ($myTaskAgg->my_tasks_done ?? 0),
+            'my_total_bugs' => (int) ($myBugAgg->my_total_bugs ?? 0),
+            'my_open_bugs' => (int) ($myBugAgg->my_open_bugs ?? 0),
+            'my_critical_bugs' => (int) ($myBugAgg->my_critical_bugs ?? 0),
+        ];
 
         // Respon JSON jika diminta secara eksplisit melalui API/AJAX
         if ($request->wantsJson()) {
             return response()->json([
                 'status' => 'online',
                 'name' => config('app.name', 'Aplikasi Bug Tracker'),
+                'scope' => $isGlobalScope ? 'global' : 'personal',
                 'metrics' => $metrics,
+                'personal_metrics' => $personalMetrics,
                 'technical_metrics' => $technicalMetrics,
                 'active_accounts' => $activeAccounts,
                 'latest_release' => $latestRelease,
@@ -156,7 +203,9 @@ class DashboardController extends Controller
 
         return view('dashboard.index', compact(
             'user',
+            'isGlobalScope',
             'metrics',
+            'personalMetrics',
             'technicalMetrics',
             'latestRelease',
             'recentTasks',

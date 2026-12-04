@@ -757,7 +757,7 @@
                                         >
                                             <span>✓ Dirilis</span>
                                         </a>
-                                    @else
+                                    @elseif ($user->isAdmin())
                                         <a
                                             href="{{ route('releases.index', ['create' => 1, 'project_id' => $task->project_id, 'task_id' => $task->id]) }}"
                                             class="btn-create-release-from-task inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition shadow-2xs"
@@ -1075,7 +1075,7 @@
                                         >
                                             <span>✓ Dirilis</span>
                                         </a>
-                                    @else
+                                    @elseif ($user->isAdmin())
                                         <a
                                             href="{{ route('releases.index', ['create' => 1, 'project_id' => $task->project_id, 'task_id' => $task->id]) }}"
                                             class="btn-create-release-from-task inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition shadow-2xs"
@@ -1204,6 +1204,11 @@
                 {{-- Alert Error Validasi --}}
                 <div id="task-form-error" class="hidden rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
                     <span id="task-form-error-text">Terjadi kesalahan validasi.</span>
+                </div>
+
+                {{-- Banner Mode Baca & Diskusi untuk Developer Non-PIC --}}
+                <div id="task-form-readonly-notice" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                    Mode Baca &amp; Diskusi: Hanya Admin atau PIC terkait yang dapat mengubah detail tugas ini. Anda tetap dapat berdiskusi di kolom komentar di bawah.
                 </div>
 
                 {{-- 0. Pilih dari Laporan Bug (Opsional, khusus saat Tambah Tugas) --}}
@@ -1810,6 +1815,7 @@
 
             const formError = document.getElementById('task-form-error');
             const formErrorText = document.getElementById('task-form-error-text');
+            const taskReadonlyNotice = document.getElementById('task-form-readonly-notice');
             const btnSubmit = document.getElementById('btn-submit-task-form');
             const submitText = document.getElementById('submit-task-text');
             const submitSpinner = document.getElementById('submit-task-spinner');
@@ -1847,6 +1853,11 @@
                     }
                 }
                 formError.classList.add('hidden');
+                [titleInput, projectInput, moduleInput, typeInput, statusInput, targetDateInput, blockerInput, descriptionInput, attachmentInput].forEach((el) => {
+                    if (el) el.disabled = false;
+                });
+                if (btnSubmit) btnSubmit.classList.remove('hidden');
+                if (taskReadonlyNotice) taskReadonlyNotice.classList.add('hidden');
                 if (window.CommentsManager) {
                     window.CommentsManager.hide('task-form');
                 }
@@ -1936,6 +1947,12 @@
                 modalTitle.textContent = 'Edit Data Tugas';
                 submitText.textContent = 'Simpan Perubahan';
                 formError.classList.add('hidden');
+                const canEditThisTask = isUserAdmin || (assignedTo !== '' && String(assignedTo) === '{{ $user->id }}');
+                [titleInput, projectInput, moduleInput, typeInput, statusInput, targetDateInput, blockerInput, descriptionInput, attachmentInput].forEach((el) => {
+                    if (el) el.disabled = !canEditThisTask;
+                });
+                if (btnSubmit) btnSubmit.classList.toggle('hidden', !canEditThisTask);
+                if (taskReadonlyNotice) taskReadonlyNotice.classList.toggle('hidden', canEditThisTask);
                 if (window.CommentsManager && taskId) {
                     window.CommentsManager.load('task-form', `/tasks/${taskId}/comments`);
                 }

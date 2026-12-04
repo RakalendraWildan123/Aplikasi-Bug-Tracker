@@ -213,7 +213,7 @@ class KanbanBoardTest extends TestCase
 
     public function test_authenticated_user_can_update_task_details_via_put(): void
     {
-        $user = User::factory()->create(['role' => 'developer']);
+        $admin = User::factory()->admin()->create();
         $dev = User::factory()->create(['role' => 'developer']);
 
         $task = Task::factory()->create([
@@ -223,7 +223,7 @@ class KanbanBoardTest extends TestCase
             'status' => 'todo',
         ]);
 
-        $response = $this->actingAs($user)
+        $response = $this->actingAs($admin)
             ->putJson("/kanban/tasks/{$task->id}", [
                 'title' => 'Judul Baru Diperbarui',
                 'description' => 'Deskripsi baru lengkap',
@@ -253,7 +253,7 @@ class KanbanBoardTest extends TestCase
     public function test_update_task_validates_required_fields(): void
     {
         $user = User::factory()->create(['role' => 'developer']);
-        $task = Task::factory()->create(['title' => 'Judul Tetap']);
+        $task = Task::factory()->create(['title' => 'Judul Tetap', 'assigned_to' => $user->id]);
 
         $response = $this->actingAs($user)
             ->putJson("/kanban/tasks/{$task->id}", [
@@ -412,5 +412,50 @@ class KanbanBoardTest extends TestCase
             ->assertOk();
 
         $this->assertSame('review', $task->fresh()->status);
+    }
+
+    public function test_developer_cannot_edit_other_developer_card_but_can_comment_and_admin_can_reassign(): void
+    {
+        $admin = User::factory()->admin()->create(['is_active' => true]);
+        $devA = User::factory()->create(['role' => 'developer', 'is_active' => true]);
+        $devB = User::factory()->create(['role' => 'developer', 'is_active' => true]);
+
+        $taskOfB = Task::factory()->create([
+            'assigned_to' => $devB->id,
+            'title' => 'Tugas Milik B',
+            'status' => 'todo',
+        ]);
+
+        // Developer A tidak bisa mengubah detail tugas milik B
+        $this->actingAs($devA)
+            ->putJson("/kanban/tasks/{$taskOfB->id}", [
+                'title' => 'Diubah oleh A',
+                'task_type' => 'feature',
+                'status' => 'in_progress',
+            ])
+            ->assertStatus(403);
+
+        // Developer A tetap bisa berdiskusi di komentar tugas milik B
+        $this->actingAs($devA)
+            ->postJson(route('tasks.comments.store', $taskOfB), [
+                'body' => 'Bisa bantu cek bagian API-nya?',
+            ])
+            ->assertCreated();
+
+        // Developer tidak melihat dropdown reassign PIC langsung; Admin melihatnya
+        $this->actingAs($devA)->get('/kanban')->assertOk()->assertDontSee('id="edit-task-assigned-to"', false);
+        $this->actingAs($admin)->get('/kanban')->assertOk()->assertSee('id="edit-task-assigned-to"', false);
+
+        // Admin bisa langsung mengintervensi / memindahkan PIC ke devA
+        $this->actingAs($admin)
+            ->putJson("/kanban/tasks/{$taskOfB->id}", [
+                'title' => 'Tugas Milik B',
+                'task_type' => 'feature',
+                'status' => 'in_progress',
+                'assigned_to' => $devA->id,
+            ])
+            ->assertOk();
+
+        $this->assertSame($devA->id, $taskOfB->fresh()->assigned_to);
     }
 }

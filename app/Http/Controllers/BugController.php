@@ -227,6 +227,15 @@ class BugController extends Controller
 
         if (isset($validated['status'])) {
             if ($validated['status'] === 'duplicate') {
+                $actor = $request->user();
+                if ($actor && ! $actor->isAdmin() && $bug->assigned_to && (int) $bug->assigned_to !== (int) $actor->id) {
+                    $errMsg = 'Hanya Admin atau PIC bug yang dapat menandai bug ini sebagai duplikat.';
+                    if ($request->wantsJson()) {
+                        return response()->json(['success' => false, 'message' => $errMsg], 403);
+                    }
+
+                    return redirect()->back()->with('error_message', $errMsg);
+                }
                 if ((int) ($validated['duplicate_of_bug_id'] ?? 0) === (int) $bug->id) {
                     if ($request->wantsJson()) {
                         return response()->json([
@@ -276,7 +285,15 @@ class BugController extends Controller
 
     public function destroy(Request $request, Bug $bug): JsonResponse|RedirectResponse
     {
+        $user = $request->user();
+        if (! $user->isAdmin() && (int) $bug->created_by !== (int) $user->id) {
+            $errMsg = 'Hanya Admin atau pelapor awal yang dapat menghapus laporan bug ini.';
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $errMsg], 403);
+            }
 
+            return redirect()->route('bugs.index')->with('error_message', $errMsg);
+        }
 
         $oldAttachment = $bug->attachment_path;
         $bug->delete();
@@ -362,6 +379,19 @@ class BugController extends Controller
      */
     public function convertToTask(Request $request, Bug $bug): JsonResponse|RedirectResponse
     {
+        $user = $request->user();
+        if (! $user->isAdmin()) {
+            $message = 'Hanya Admin (Triage) yang dapat mengonversi bug menjadi tugas tim.';
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 403);
+            }
+
+            return redirect()->back()->with('error_message', $message);
+        }
+
         if ($bug->converted_task_id && $bug->convertedTask) {
             $message = 'Bug ini sudah dikonversi menjadi tugas sebelumnya.';
             if ($request->wantsJson()) {

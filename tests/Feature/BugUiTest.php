@@ -251,7 +251,7 @@ class BugUiTest extends TestCase
     public function test_user_can_delete_bug_via_delete(): void
     {
         $user = User::factory()->create();
-        $bug = Bug::factory()->create(['title' => 'Bug Akan Dihapus']);
+        $bug = Bug::factory()->create(['title' => 'Bug Akan Dihapus', 'created_by' => $user->id]);
 
         $response = $this->actingAs($user)->deleteJson("/bugs/{$bug->id}");
 
@@ -459,6 +459,7 @@ class BugUiTest extends TestCase
 
     public function test_user_can_convert_bug_to_task(): void
     {
+        $admin = User::factory()->admin()->create(['name' => 'Kepala IT']);
         $dev = User::factory()->create(['name' => 'Developer Alpha']);
         $project = Project::factory()->create();
 
@@ -470,13 +471,19 @@ class BugUiTest extends TestCase
             'root_cause' => 'Tipe data float tidak dibulatkan',
         ]);
 
-        // Halaman bugs menampilkan tombol Konversi ke Task
+        // Developer tidak melihat tombol Konversi ke Task dan ditolak 403
         $this->actingAs($dev)->get('/bugs')
+            ->assertOk()
+            ->assertDontSee('btn-convert-bug-task', false);
+        $this->actingAs($dev)->postJson("/bugs/{$bug->id}/convert-to-task")->assertStatus(403);
+
+        // Halaman bugs untuk Admin menampilkan tombol Konversi ke Task
+        $this->actingAs($admin)->get('/bugs')
             ->assertOk()
             ->assertSee('Konversi ke Task');
 
-        // Konversi ke task
-        $response = $this->actingAs($dev)->postJson("/bugs/{$bug->id}/convert-to-task");
+        // Konversi ke task oleh Admin
+        $response = $this->actingAs($admin)->postJson("/bugs/{$bug->id}/convert-to-task");
         $response->assertCreated();
         $response->assertJson(['success' => true]);
 
@@ -494,6 +501,7 @@ class BugUiTest extends TestCase
 
     public function test_cannot_convert_already_converted_bug(): void
     {
+        $admin = User::factory()->admin()->create();
         $dev = User::factory()->create();
         $project = Project::factory()->create();
 
@@ -503,8 +511,35 @@ class BugUiTest extends TestCase
             'title' => 'Bug Sudah Dikonversi',
         ]);
 
-        $this->actingAs($dev)->postJson("/bugs/{$bug->id}/convert-to-task")->assertCreated();
-        $this->actingAs($dev)->postJson("/bugs/{$bug->id}/convert-to-task")->assertStatus(422);
+        $this->actingAs($admin)->postJson("/bugs/{$bug->id}/convert-to-task")->assertCreated();
+        $this->actingAs($admin)->postJson("/bugs/{$bug->id}/convert-to-task")->assertStatus(422);
+    }
+
+    public function test_developer_cannot_delete_other_developer_bug_or_mark_other_pic_bug_duplicate(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $devA = User::factory()->create(['role' => 'developer']);
+        $devB = User::factory()->create(['role' => 'developer']);
+        $project = Project::factory()->create();
+
+        $origBug = Bug::factory()->create(['project_id' => $project->id, 'created_by' => $devB->id]);
+        $bugOfB = Bug::factory()->create([
+            'project_id' => $project->id,
+            'created_by' => $devB->id,
+            'assigned_to' => $devB->id,
+        ]);
+
+        // DevA bukan pelapor awal -> 403 saat hapus
+        $this->actingAs($devA)->deleteJson("/bugs/{$bugOfB->id}")->assertStatus(403);
+
+        // DevA bukan PIC bug -> 403 saat tandai duplikat
+        $this->actingAs($devA)->putJson("/bugs/{$bugOfB->id}", [
+            'status' => 'duplicate',
+            'duplicate_of_bug_id' => $origBug->id,
+        ])->assertStatus(403);
+
+        // Admin bisa menghapus bug milik siapa saja
+        $this->actingAs($admin)->deleteJson("/bugs/{$bugOfB->id}")->assertOk();
     }
 
     public function test_admin_can_choose_assignee_on_bugs_page_while_developer_cannot(): void

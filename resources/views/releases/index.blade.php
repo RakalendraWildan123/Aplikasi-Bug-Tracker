@@ -387,6 +387,9 @@
                                 <th scope="col" class="py-3.5 px-3">Branch & Commit Hash</th>
                                 <th scope="col" class="py-3.5 px-3 hidden md:table-cell">Modul Proyek</th>
                                 <th scope="col" class="py-3.5 pl-3 pr-5">Catatan Rilis</th>
+                                @if ($user->isAdmin())
+                                    <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -518,10 +521,41 @@
                                             {{ $rel->summary_changes ?: '-' }}
                                         </div>
                                     </td>
+
+                                    @if ($user->isAdmin())
+                                        <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                                            <div class="inline-flex items-center justify-end gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    class="btn-edit-release inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
+                                                    data-release="{{ json_encode([
+                                                        'id' => $rel->id,
+                                                        'project_id' => $rel->project_id,
+                                                        'task_id' => $rel->task_id,
+                                                        'release_date' => $rel->release_date ? $rel->release_date->format('Y-m-d') : '',
+                                                        'release_tags' => $rel->release_tags,
+                                                        'branch_name' => $rel->branch_name,
+                                                        'commit_hash' => $rel->commit_hash,
+                                                        'summary_changes' => $rel->summary_changes,
+                                                    ]) }}"
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn-delete-release inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer shadow-2xs"
+                                                    data-id="{{ $rel->id }}"
+                                                    data-label="{{ $rel->release_tags ?: substr((string) $rel->commit_hash, 0, 8) }}"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            </div>
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-12 text-center">
+                                    <td colspan="{{ $user->isAdmin() ? 6 : 5 }}" class="py-12 text-center">
                                         <div class="max-w-xs mx-auto text-center">
                                             <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3">
                                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -705,6 +739,81 @@
     </div>
 </div>
 
+@if ($user->isAdmin())
+{{-- MODAL 2: EDIT RIWAYAT RILIS (Khusus Admin) --}}
+<div id="modal-edit-release" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden" aria-modal="true" role="dialog">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Edit Riwayat Rilis</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui tag versi, branch, commit hash, atau catatan rilis.</p>
+            </div>
+            <button type="button" class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <form id="form-edit-release" method="POST" action="" class="p-6 space-y-4">
+            @csrf
+            @method('PUT')
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="edit-release-project-id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Proyek *</label>
+                    <select id="edit-release-project-id" name="project_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                        @foreach ($projects as $proj)
+                            <option value="{{ $proj->id }}">[{{ $proj->code }}] {{ $proj->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="edit-release-date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tanggal Rilis *</label>
+                    <input type="date" id="edit-release-date" name="release_date" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="edit-release-tags" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tag Versi</label>
+                    <input type="text" id="edit-release-tags" name="release_tags" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800">
+                </div>
+                <div>
+                    <label for="edit-release-branch" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Branch *</label>
+                    <input type="text" id="edit-release-branch" name="branch_name" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800">
+                </div>
+            </div>
+            <div>
+                <label for="edit-release-commit" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Commit Hash *</label>
+                <input type="text" id="edit-release-commit" name="commit_hash" required minlength="7" maxlength="40" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-800">
+            </div>
+            <div>
+                <label for="edit-release-summary" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Catatan Rilis</label>
+                <textarea id="edit-release-summary" name="summary_changes" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800"></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                <button type="button" class="btn-close-modal px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-slate-900 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- MODAL 3: HAPUS RIWAYAT RILIS (Khusus Admin) --}}
+<div id="modal-delete-release" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden" aria-modal="true" role="dialog">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6">
+        <h3 class="text-base font-bold text-slate-900">Hapus Riwayat Rilis?</h3>
+        <p class="mt-1.5 text-xs sm:text-sm text-slate-600">
+            Apakah Anda yakin ingin menghapus catatan rilis <strong id="delete-release-label" class="text-slate-900"></strong>?
+        </p>
+        <form id="form-delete-release" method="POST" action="" class="mt-5 flex items-center justify-end gap-3">
+            @csrf
+            @method('DELETE')
+            <button type="button" class="btn-close-modal px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold cursor-pointer">Hapus Rilis</button>
+        </form>
+    </div>
+</div>
+@endif
+
 {{-- Vanilla JS untuk Kontrol Sidebar & Modal Tambah Rilis --}}
 <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -788,18 +897,53 @@
             modalCreate.classList.remove('hidden');
         }
 
+        @if ($user->isAdmin())
+        const modalEditRelease = document.getElementById('modal-edit-release');
+        const formEditRelease = document.getElementById('form-edit-release');
+        document.querySelectorAll('.btn-edit-release').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const d = JSON.parse(btn.dataset.release || '{}');
+                if (!formEditRelease || !d.id) return;
+                formEditRelease.action = `/releases/${d.id}`;
+                document.getElementById('edit-release-project-id').value = d.project_id || '';
+                document.getElementById('edit-release-date').value = d.release_date || '';
+                document.getElementById('edit-release-tags').value = d.release_tags || '';
+                document.getElementById('edit-release-branch').value = d.branch_name || '';
+                document.getElementById('edit-release-commit').value = d.commit_hash || '';
+                document.getElementById('edit-release-summary').value = d.summary_changes || '';
+                modalEditRelease?.classList.remove('hidden');
+            });
+        });
+
+        const modalDeleteRelease = document.getElementById('modal-delete-release');
+        const formDeleteRelease = document.getElementById('form-delete-release');
+        const deleteReleaseLabel = document.getElementById('delete-release-label');
+        document.querySelectorAll('.btn-delete-release').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!formDeleteRelease) return;
+                formDeleteRelease.action = `/releases/${btn.dataset.id}`;
+                if (deleteReleaseLabel) deleteReleaseLabel.textContent = btn.dataset.label || '';
+                modalDeleteRelease?.classList.remove('hidden');
+            });
+        });
+        @endif
+
         // 3. TUTUP MODAL
         document.querySelectorAll('.btn-close-modal').forEach(btn => {
             btn.addEventListener('click', () => {
                 modalCreate?.classList.add('hidden');
+                document.getElementById('modal-edit-release')?.classList.add('hidden');
+                document.getElementById('modal-delete-release')?.classList.add('hidden');
             });
         });
 
         // Tutup modal jika klik di luar box modal
-        modalCreate?.addEventListener('click', (e) => {
-            if (e.target === modalCreate) {
-                modalCreate.classList.add('hidden');
-            }
+        [modalCreate, document.getElementById('modal-edit-release'), document.getElementById('modal-delete-release')].forEach(m => {
+            m?.addEventListener('click', (e) => {
+                if (e.target === m) {
+                    m.classList.add('hidden');
+                }
+            });
         });
     });
 </script>

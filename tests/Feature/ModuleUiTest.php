@@ -29,32 +29,34 @@ class ModuleUiTest extends TestCase
         $response->assertSee('Master Modul');
     }
 
-    public function test_developer_can_create_update_or_delete_module(): void
+    public function test_developer_has_readonly_access_to_modules_and_cannot_mutate(): void
     {
         $developer = User::factory()->create(['role' => 'developer']);
         $project = Project::factory()->create();
         $module = Module::factory()->create(['project_id' => $project->id, 'name' => 'Modul Awal']);
 
-        // Attempt POST
-        $this->actingAs($developer)->post('/modules', [
+        // Developer dapat melihat daftar modul secara Read-Only
+        $this->actingAs($developer)->get('/modules')
+            ->assertOk()
+            ->assertSee('Modul Awal')
+            ->assertSee('Mode Baca (Kelola Modul Khusus Admin)')
+            ->assertDontSee('id="btn-open-create-module"', false)
+            ->assertDontSee('class="btn-edit-module', false)
+            ->assertDontSee('class="btn-delete-module', false);
+
+        // Developer ditolak 403 untuk seluruh mutasi modul
+        $this->actingAs($developer)->postJson('/modules', [
             'project_id' => $project->id,
             'name' => 'Modul Baru Dev',
-        ])->assertRedirect(route('modules.index'));
+        ])->assertStatus(403);
 
-        $this->assertDatabaseHas('modules', ['name' => 'Modul Baru Dev']);
-
-        // Attempt PUT
-        $this->actingAs($developer)->put("/modules/{$module->id}", [
+        $this->actingAs($developer)->putJson("/modules/{$module->id}", [
             'project_id' => $project->id,
             'name' => 'Modul Diubah Dev',
-        ])->assertRedirect(route('modules.index'));
+        ])->assertStatus(403);
 
-        $this->assertDatabaseHas('modules', ['id' => $module->id, 'name' => 'Modul Diubah Dev']);
-
-        // Attempt DELETE
-        $this->actingAs($developer)->delete("/modules/{$module->id}")->assertRedirect(route('modules.index'));
-
-        $this->assertSoftDeleted('modules', ['id' => $module->id]);
+        $this->actingAs($developer)->deleteJson("/modules/{$module->id}")->assertStatus(403);
+        $this->actingAs($developer)->postJson("/modules/{$module->id}/restore")->assertStatus(403);
     }
 
     public function test_admin_user_can_view_modules_page(): void
