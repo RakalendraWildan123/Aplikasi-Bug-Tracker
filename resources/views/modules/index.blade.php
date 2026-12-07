@@ -384,9 +384,7 @@
                                 <th scope="col" class="py-3.5 pl-5 pr-3">Modul & Deskripsi</th>
                                 <th scope="col" class="py-3.5 px-3">Proyek Induk</th>
                                 <th scope="col" class="py-3.5 px-3">Cakupan Terkait</th>
-                                @if ($user->isAdmin())
-                                    <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
-                                @endif
+                                <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -440,56 +438,72 @@
                                         </div>
                                     </td>
 
-                                    {{-- 4. Aksi: Edit & Arsipkan / Pulihkan (Khusus Admin) --}}
-                                    @if ($user->isAdmin())
+                                    {{-- 4. Aksi: Lihat Deskripsi (Semua) & Edit / Arsipkan / Pulihkan (Khusus Admin) --}}
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
-                                            @if ($module->trashed())
-                                                <form method="POST" action="{{ route('modules.restore', $module->id) }}">
-                                                    @csrf
-                                                    <button
-                                                        type="submit"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
-                                                        title="Pulihkan modul dari arsip"
-                                                    >
-                                                        <span>Pulihkan</span>
-                                                    </button>
-                                                </form>
-                                            @else
-                                            {{-- Tombol Edit Modul --}}
-                                            <button
-                                                type="button"
-                                                class="btn-edit-module inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs"
-                                                data-module="{{ json_encode($moduleData) }}"
-                                                title="Edit data modul"
-                                            >
-                                                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                                                </svg>
-                                                <span>Edit</span>
-                                            </button>
+                                            @if (! $user->isAdmin())
+                                                {{-- Tombol Lihat Deskripsi Modul (Khusus Developer) --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn-view-module-desc inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-900 transition cursor-pointer shadow-2xs"
+                                                    data-module="{{ json_encode($moduleData) }}"
+                                                    title="Lihat deskripsi lengkap modul"
+                                                >
+                                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                    </svg>
+                                                    <span>Lihat Deskripsi</span>
+                                                </button>
+                                            @endif
 
-                                            {{-- Tombol Hapus Modul --}}
-                                            <button
-                                                type="button"
-                                                class="btn-delete-module p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                                data-id="{{ $module->id }}"
-                                                data-name="{{ $module->name }}"
-                                                data-project="{{ $module->project?->name ?? 'Umum' }}"
-                                                title="Arsipkan modul"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
-                                                </svg>
-                                            </button>
+                                            @if ($user->isAdmin())
+                                                @if ($module->trashed())
+                                                    <form method="POST" action="{{ route('modules.restore', $module->id) }}">
+                                                        @csrf
+                                                        <button
+                                                            type="submit"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
+                                                            title="Pulihkan modul dari arsip"
+                                                        >
+                                                            <span>Pulihkan</span>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                {{-- Tombol Edit Modul --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn-edit-module inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs"
+                                                    data-module="{{ json_encode($moduleData) }}"
+                                                    title="Edit data modul"
+                                                >
+                                                    <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                                                    </svg>
+                                                    <span>Edit</span>
+                                                </button>
+
+                                                {{-- Tombol Hapus Modul --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn-delete-module p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                    data-id="{{ $module->id }}"
+                                                    data-name="{{ $module->name }}"
+                                                    data-project="{{ $module->project?->name ?? 'Umum' }}"
+                                                    title="Arsipkan modul"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                                    </svg>
+                                                </button>
+                                                @endif
                                             @endif
                                         </div>
                                     </td>
-                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $user->isAdmin() ? 4 : 3 }}" class="py-12 text-center">
+                                    <td colspan="4" class="py-12 text-center">
                                         <div class="max-w-xs mx-auto text-center">
                                             <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto mb-3">
                                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -799,16 +813,36 @@
         });
 
         // 5. TUTUP SEMUA MODAL
+        const modalDesc = document.getElementById('modal-module-description');
+        const descModProject = document.getElementById('desc-module-project');
+        const descModName = document.getElementById('desc-module-name');
+        const descModBody = document.getElementById('desc-module-body');
+
+        document.querySelectorAll('.btn-view-module-desc').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const data = JSON.parse(btn.dataset.module || '{}');
+                if (descModProject) descModProject.textContent = `[${data.project_code || '-'}] ${data.project_name || 'Tanpa Proyek'}`;
+                if (descModName) descModName.textContent = data.name || 'Detail Modul';
+                if (descModBody) {
+                    descModBody.textContent = (data.description && String(data.description).trim() !== '')
+                        ? data.description
+                        : 'Belum ada deskripsi untuk modul ini.';
+                }
+                modalDesc?.classList.remove('hidden');
+            });
+        });
+
         document.querySelectorAll('.btn-close-modal').forEach(btn => {
             btn.addEventListener('click', () => {
                 modalCreate?.classList.add('hidden');
                 modalEdit?.classList.add('hidden');
                 modalDelete?.classList.add('hidden');
+                modalDesc?.classList.add('hidden');
             });
         });
 
         // Tutup modal jika klik di luar box modal
-        [modalCreate, modalEdit, modalDelete].forEach(modal => {
+        [modalCreate, modalEdit, modalDelete, modalDesc].forEach(modal => {
             modal?.addEventListener('click', (e) => {
                 if (e.target === modal) {
                     modal.classList.add('hidden');
@@ -817,6 +851,30 @@
         });
     });
 </script>
+
+{{-- MODAL LIHAT DESKRIPSI MODUL --}}
+<div id="modal-module-description" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="desc-module-name">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+            <div class="min-w-0">
+                <span id="desc-module-project" class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded mb-1">[CODE] Proyek</span>
+                <h3 id="desc-module-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Detail Modul</h3>
+            </div>
+            <button type="button" class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="p-6">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Deskripsi Modul</p>
+            <p id="desc-module-body" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5"></p>
+        </div>
+        <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50/70 flex justify-end">
+            <button type="button" class="btn-close-modal px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

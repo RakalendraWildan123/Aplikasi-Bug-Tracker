@@ -750,9 +750,10 @@
                                                         Menunggu Persetujuan
                                                     </div>
                                                 @endif
-                                            @elseif ($task->assigned_to && (int)$task->assigned_to !== (int)$user->id)
+                                            @elseif ($task->status !== 'done' && $task->assigned_to && ! $task->isTeamCollaborator($user))
                                                 <button
                                                     type="button"
+                                                    draggable="false"
                                                     class="btn-takeover-task w-full justify-center text-[11px] font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-lg px-2.5 py-1.5 transition flex items-center gap-1.5 cursor-pointer"
                                                     data-task-id="{{ $task->id }}"
                                                     data-task-title="{{ $task->title }}"
@@ -796,9 +797,15 @@
                                                         <span>Alihkan ke Rekan</span>
                                                     </button>
                                                 </div>
-                                            @else
+                                            @elseif ($task->assigned_to && $task->isTeamCollaborator($user))
+                                                <div class="w-full flex items-center justify-center gap-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 px-2">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                    <span>Tim Anda</span>
+                                                </div>
+                                            @elseif ($task->status !== 'done' && ! $task->assigned_to)
                                                 <button
                                                     type="button"
+                                                    draggable="false"
                                                     class="btn-takeover-task w-full justify-center text-[11px] font-semibold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg px-2.5 py-1.5 transition flex items-center gap-1.5 cursor-pointer"
                                                     data-task-id="{{ $task->id }}"
                                                     data-task-title="{{ $task->title }}"
@@ -2041,10 +2048,15 @@
                 modalKanbanComments?.classList.remove('hidden');
             });
 
-            // Cegah mousedown pada kontrol kartu memicu dragstart HTML5 pada parent card
+            // Cegah mousedown & dragstart pada kontrol kartu memicu dragstart HTML5 pada parent card
             document.addEventListener('mousedown', (e) => {
                 if (e.target.closest('.btn-move-prev, .btn-move-next, .task-status-select, .btn-edit-task, .btn-open-comments, .btn-takeover-task, .btn-quick-reassign, .quick-reassign-menu')) {
                     e.stopPropagation();
+                }
+            });
+            document.addEventListener('dragstart', (e) => {
+                if (e.target && e.target.closest && e.target.closest('button, select, a, input, textarea')) {
+                    e.preventDefault();
                 }
             });
 

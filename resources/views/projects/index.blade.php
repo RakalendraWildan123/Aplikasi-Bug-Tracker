@@ -397,9 +397,7 @@
                                 <th scope="col" class="py-3.5 px-3">Status Siklus</th>
                                 <th scope="col" class="py-3.5 px-3 hidden md:table-cell">Repositori Git</th>
                                 <th scope="col" class="py-3.5 px-3">Cakupan Data</th>
-                                @if ($user->isAdmin())
-                                    <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
-                                @endif
+                                <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -501,56 +499,72 @@
                                         </div>
                                     </td>
 
-                                    {{-- 5. Aksi: Edit & Arsipkan / Pulihkan (Khusus Admin) --}}
-                                    @if ($user->isAdmin())
+                                    {{-- 5. Aksi: Lihat Deskripsi (Semua) & Edit / Arsipkan / Pulihkan (Khusus Admin) --}}
                                     <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-1.5">
-                                            @if ($project->trashed() || $project->status === 'archived')
-                                                <form method="POST" action="{{ route('projects.restore', $project->id) }}">
-                                                    @csrf
-                                                    <button
-                                                        type="submit"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
-                                                        title="Pulihkan proyek dari arsip"
-                                                    >
-                                                        <span>Pulihkan</span>
-                                                    </button>
-                                                </form>
-                                            @else
-                                            {{-- Tombol Edit Proyek --}}
-                                            <button
-                                                type="button"
-                                                class="btn-edit-project inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs"
-                                                data-project="{{ json_encode($projectData) }}"
-                                                title="Edit data proyek"
-                                            >
-                                                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                                                </svg>
-                                                <span>Edit</span>
-                                            </button>
+                                            @if (! $user->isAdmin())
+                                                {{-- Tombol Lihat Deskripsi Proyek (Khusus Developer) --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn-view-project-desc inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 hover:text-indigo-900 transition cursor-pointer shadow-2xs"
+                                                    data-project="{{ json_encode($projectData) }}"
+                                                    title="Lihat deskripsi lengkap proyek"
+                                                >
+                                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                    </svg>
+                                                    <span>Lihat Deskripsi</span>
+                                                </button>
+                                            @endif
 
-                                            {{-- Tombol Hapus Proyek --}}
-                                            <button
-                                                type="button"
-                                                class="btn-delete-project p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-900 transition cursor-pointer shadow-2xs"
-                                                data-id="{{ $project->id }}"
-                                                data-name="{{ $project->name }}"
-                                                data-code="{{ $project->code }}"
-                                                title="Arsipkan proyek"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
-                                                </svg>
-                                            </button>
+                                            @if ($user->isAdmin())
+                                                @if ($project->trashed() || $project->status === 'archived')
+                                                    <form method="POST" action="{{ route('projects.restore', $project->id) }}">
+                                                        @csrf
+                                                        <button
+                                                            type="submit"
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer shadow-2xs"
+                                                            title="Pulihkan proyek dari arsip"
+                                                        >
+                                                            <span>Pulihkan</span>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                {{-- Tombol Edit Proyek --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn-edit-project inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs"
+                                                    data-project="{{ json_encode($projectData) }}"
+                                                    title="Edit data proyek"
+                                                >
+                                                    <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                                                    </svg>
+                                                    <span>Edit</span>
+                                                </button>
+
+                                                {{-- Tombol Hapus Proyek --}}
+                                                <button
+                                                    type="button"
+                                                    class="btn-delete-project p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-900 transition cursor-pointer shadow-2xs"
+                                                    data-id="{{ $project->id }}"
+                                                    data-name="{{ $project->name }}"
+                                                    data-code="{{ $project->code }}"
+                                                    title="Arsipkan proyek"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                                    </svg>
+                                                </button>
+                                                @endif
                                             @endif
                                         </div>
                                     </td>
-                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $user->isAdmin() ? 5 : 4 }}" class="py-12 text-center">
+                                    <td colspan="5" class="py-12 text-center">
                                         <div class="flex flex-col items-center justify-center text-slate-400">
                                             <svg class="w-12 h-12 stroke-1 text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
@@ -1152,11 +1166,45 @@
                 modalEdit?.classList.add('hidden');
                 modalDelete?.classList.add('hidden');
                 popupModal?.classList.add('hidden');
+                modalDesc?.classList.add('hidden');
+            });
+        });
+
+        const modalDesc = document.getElementById('modal-project-description');
+        const descCodeEl = document.getElementById('desc-project-code');
+        const descNameEl = document.getElementById('desc-project-name');
+        const descTextEl = document.getElementById('desc-project-body');
+        const descRepoWrap = document.getElementById('desc-project-repo-wrap');
+        const descRepoLink = document.getElementById('desc-project-repo');
+
+        document.querySelectorAll('.btn-view-project-desc').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const data = JSON.parse(btn.dataset.project || '{}');
+                if (descCodeEl) {
+                    descCodeEl.textContent = `[${data.code || '-'}]`;
+                    descCodeEl.style.backgroundColor = data.color || '#4F46E5';
+                }
+                if (descNameEl) descNameEl.textContent = data.name || 'Detail Proyek';
+                if (descTextEl) {
+                    descTextEl.textContent = (data.description && String(data.description).trim() !== '')
+                        ? data.description
+                        : 'Belum ada deskripsi untuk proyek ini.';
+                }
+                if (descRepoWrap && descRepoLink) {
+                    if (data.repo_url) {
+                        descRepoLink.href = data.repo_url;
+                        descRepoLink.textContent = data.repo_url;
+                        descRepoWrap.classList.remove('hidden');
+                    } else {
+                        descRepoWrap.classList.add('hidden');
+                    }
+                }
+                modalDesc?.classList.remove('hidden');
             });
         });
 
         // Tutup modal jika klik di luar box modal
-        [modalCreate, modalEdit, modalDelete, popupModal].forEach(modal => {
+        [modalCreate, modalEdit, modalDelete, popupModal, modalDesc].forEach(modal => {
             modal?.addEventListener('click', (e) => {
                 if (e.target === modal) {
                     modal.classList.add('hidden');
@@ -1180,6 +1228,36 @@
         @endif
     });
 </script>
+
+{{-- MODAL LIHAT DESKRIPSI PROYEK --}}
+<div id="modal-project-description" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="desc-project-name">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="desc-project-code" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-bold text-white shrink-0">[CODE]</span>
+                <h3 id="desc-project-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Detail Proyek</h3>
+            </div>
+            <button type="button" class="btn-close-modal p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Deskripsi Proyek</p>
+                <p id="desc-project-body" class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5"></p>
+            </div>
+            <div id="desc-project-repo-wrap" class="hidden">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Repositori Git</p>
+                <a id="desc-project-repo" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-indigo-600 hover:underline break-all"></a>
+            </div>
+        </div>
+        <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50/70 flex justify-end">
+            <button type="button" class="btn-close-modal px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

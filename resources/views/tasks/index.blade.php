@@ -687,7 +687,7 @@
                                                 Menunggu Persetujuan
                                             </span>
                                         @endif
-                                    @elseif ($task->assigned_to && (int)$task->assigned_to !== (int)$user->id)
+                                    @elseif ($task->status !== 'done' && $task->assigned_to && ! $task->isTeamCollaborator($user))
                                         <button
                                             type="button"
                                             class="btn-takeover-task px-3 py-1.5 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -735,7 +735,12 @@
                                                 <span>Alihkan ke Rekan</span>
                                             </button>
                                         </div>
-                                    @else
+                                    @elseif ($task->assigned_to && $task->isTeamCollaborator($user))
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            <span>Tim Anda</span>
+                                        </span>
+                                    @elseif ($task->status !== 'done' && ! $task->assigned_to)
                                         <button
                                             type="button"
                                             class="btn-takeover-task px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -783,34 +788,36 @@
                                     @endif
                                 @endif
 
-                                {{-- Tombol Edit --}}
-                                <button
-                                    type="button"
-                                    class="btn-edit-task inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs"
-                                    title="Edit Tugas: {{ $task->title }}"
-                                    aria-label="Edit Tugas {{ $task->title }}"
-                                    data-task-id="{{ $task->id }}"
-                                    data-project-id="{{ $task->project_id }}"
-                                    data-module-id="{{ $task->module_id }}"
-                                    data-title="{{ $task->title }}"
-                                    data-description="{{ $task->description }}"
-                                    data-task-type="{{ $task->task_type }}"
-                                    data-status="{{ $task->status }}"
-                                    data-start-date="{{ $task->start_date ? \Carbon\Carbon::parse($task->start_date)->format('Y-m-d') : '' }}"
-                                    data-target-date="{{ $task->target_date ? \Carbon\Carbon::parse($task->target_date)->format('Y-m-d') : '' }}"
-                                    data-blocker-notes="{{ $task->blocker_notes }}"
-                                    data-assigned-to="{{ $task->assigned_to }}"
-                                    data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
-                                    data-attachment-url="{{ $task->attachment_url ?? '' }}"
-                                    data-attachment-name="{{ $task->attachment_name ?? '' }}"
-                                    data-team-count="{{ $task->teamMembers->where('status', 'accepted')->count() }}"
-                                    data-team-member-ids="{{ $task->teamMembers->where('status', 'accepted')->pluck('user_id')->implode(',') }}"
-                                >
-                                    <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                                    </svg>
-                                    <span>Edit</span>
-                                </button>
+                                {{-- Tombol Edit (Untuk Admin, PIC, atau anggota tim yang bergabung) --}}
+                                @if ($user->isAdmin() || $task->isTeamCollaborator($user))
+                                    <button
+                                        type="button"
+                                        class="btn-edit-task inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs"
+                                        title="Edit Tugas: {{ $task->title }}"
+                                        aria-label="Edit Tugas {{ $task->title }}"
+                                        data-task-id="{{ $task->id }}"
+                                        data-project-id="{{ $task->project_id }}"
+                                        data-module-id="{{ $task->module_id }}"
+                                        data-title="{{ $task->title }}"
+                                        data-description="{{ $task->description }}"
+                                        data-task-type="{{ $task->task_type }}"
+                                        data-status="{{ $task->status }}"
+                                        data-start-date="{{ $task->start_date ? \Carbon\Carbon::parse($task->start_date)->format('Y-m-d') : '' }}"
+                                        data-target-date="{{ $task->target_date ? \Carbon\Carbon::parse($task->target_date)->format('Y-m-d') : '' }}"
+                                        data-blocker-notes="{{ $task->blocker_notes }}"
+                                        data-assigned-to="{{ $task->assigned_to }}"
+                                        data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
+                                        data-attachment-url="{{ $task->attachment_url ?? '' }}"
+                                        data-attachment-name="{{ $task->attachment_name ?? '' }}"
+                                        data-team-count="{{ $task->teamMembers->where('status', 'accepted')->count() }}"
+                                        data-team-member-ids="{{ $task->teamMembers->where('status', 'accepted')->pluck('user_id')->implode(',') }}"
+                                    >
+                                        <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                                        </svg>
+                                        <span>Edit</span>
+                                    </button>
+                                @endif
 
                                 {{-- Tombol Hapus (Untuk pemilik tugas atau Admin) --}}
                                 @if ($user->isAdmin() || (int) $task->assigned_to === (int) $user->id)
@@ -1022,7 +1029,7 @@
                                                             Menunggu Persetujuan
                                                         </span>
                                                     @endif
-                                                @elseif ($task->assigned_to && (int)$task->assigned_to !== (int)$user->id)
+                                                @elseif ($task->status !== 'done' && $task->assigned_to && ! $task->isTeamCollaborator($user))
                                                     <button
                                                         type="button"
                                                         class="btn-takeover-task px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-md transition flex items-center gap-1 cursor-pointer"
@@ -1070,7 +1077,12 @@
                                                             <span>Alihkan</span>
                                                         </button>
                                                     </div>
-                                                @else
+                                                @elseif ($task->assigned_to && $task->isTeamCollaborator($user))
+                                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                        <span>Tim Anda</span>
+                                                    </span>
+                                                @elseif ($task->status !== 'done' && ! $task->assigned_to)
                                                     <button
                                                         type="button"
                                                         class="btn-takeover-task px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-md transition flex items-center gap-1 cursor-pointer"
@@ -1118,33 +1130,35 @@
                                     @endif
                                 @endif
 
-                                {{-- Tombol Edit --}}
-                                            <button
-                                                type="button"
-                                                class="btn-edit-task p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
-                                                title="Edit Tugas: {{ $task->title }}"
-                                                aria-label="Edit Tugas {{ $task->title }}"
-                                                data-task-id="{{ $task->id }}"
-                                                data-project-id="{{ $task->project_id }}"
-                                                data-module-id="{{ $task->module_id }}"
-                                                data-title="{{ $task->title }}"
-                                                data-description="{{ $task->description }}"
-                                                data-task-type="{{ $task->task_type }}"
-                                                data-status="{{ $task->status }}"
-                                                data-start-date="{{ $task->start_date ? \Carbon\Carbon::parse($task->start_date)->format('Y-m-d') : '' }}"
-                                                data-target-date="{{ $task->target_date ? \Carbon\Carbon::parse($task->target_date)->format('Y-m-d') : '' }}"
-                                                data-blocker-notes="{{ $task->blocker_notes }}"
-                                                data-assigned-to="{{ $task->assigned_to }}"
-                                                data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
-                                                data-attachment-url="{{ $task->attachment_url ?? '' }}"
-                                                data-attachment-name="{{ $task->attachment_name ?? '' }}"
-                                                data-team-count="{{ $task->teamMembers->where('status', 'accepted')->count() }}"
-                                                data-team-member-ids="{{ $task->teamMembers->where('status', 'accepted')->pluck('user_id')->implode(',') }}"
-                                            >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                                                </svg>
-                                            </button>
+                                            {{-- Tombol Edit (Untuk Admin, PIC, atau anggota tim yang bergabung) --}}
+                                            @if ($user->isAdmin() || $task->isTeamCollaborator($user))
+                                                <button
+                                                    type="button"
+                                                    class="btn-edit-task p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                                                    title="Edit Tugas: {{ $task->title }}"
+                                                    aria-label="Edit Tugas {{ $task->title }}"
+                                                    data-task-id="{{ $task->id }}"
+                                                    data-project-id="{{ $task->project_id }}"
+                                                    data-module-id="{{ $task->module_id }}"
+                                                    data-title="{{ $task->title }}"
+                                                    data-description="{{ $task->description }}"
+                                                    data-task-type="{{ $task->task_type }}"
+                                                    data-status="{{ $task->status }}"
+                                                    data-start-date="{{ $task->start_date ? \Carbon\Carbon::parse($task->start_date)->format('Y-m-d') : '' }}"
+                                                    data-target-date="{{ $task->target_date ? \Carbon\Carbon::parse($task->target_date)->format('Y-m-d') : '' }}"
+                                                    data-blocker-notes="{{ $task->blocker_notes }}"
+                                                    data-assigned-to="{{ $task->assigned_to }}"
+                                                    data-assignee-name="{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}"
+                                                    data-attachment-url="{{ $task->attachment_url ?? '' }}"
+                                                    data-attachment-name="{{ $task->attachment_name ?? '' }}"
+                                                    data-team-count="{{ $task->teamMembers->where('status', 'accepted')->count() }}"
+                                                    data-team-member-ids="{{ $task->teamMembers->where('status', 'accepted')->pluck('user_id')->implode(',') }}"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                                                    </svg>
+                                                </button>
+                                            @endif
 
                                             {{-- Tombol Hapus (Untuk pemilik tugas atau Admin) --}}
                                             @if ($user->isAdmin() || (int) $task->assigned_to === (int) $user->id)
@@ -2371,23 +2385,25 @@
                 const devAvatarBg = btn.getAttribute('data-developer-avatar-bg') || '#1E293B';
                 const takeoverDevPhoto = document.getElementById('takeover-dev-photo');
 
-                takeoverTaskTitle.textContent = title;
-                takeoverProjectName.textContent = projCode ? `[${projCode}] ${projName}` : projName;
-                takeoverDevName.textContent = devName;
-                takeoverDevRole.textContent = devRole;
+                if (takeoverTaskTitle) takeoverTaskTitle.textContent = title;
+                if (takeoverProjectName) takeoverProjectName.textContent = projCode ? `[${projCode}] ${projName}` : projName;
+                if (takeoverDevName) takeoverDevName.textContent = devName;
+                if (takeoverDevRole) takeoverDevRole.textContent = devRole;
 
                 if (devPhoto && takeoverDevPhoto) {
                     takeoverDevPhoto.src = devPhoto;
                     takeoverDevPhoto.classList.remove('hidden');
-                    takeoverDevAvatar.classList.add('hidden');
+                    takeoverDevAvatar?.classList.add('hidden');
                 } else {
                     if (takeoverDevPhoto) {
                         takeoverDevPhoto.src = '';
                         takeoverDevPhoto.classList.add('hidden');
                     }
-                    takeoverDevAvatar.classList.remove('hidden');
-                    takeoverDevAvatar.textContent = devAvatar;
-                    takeoverDevAvatar.style.backgroundColor = devAvatarBg;
+                    if (takeoverDevAvatar) {
+                        takeoverDevAvatar.classList.remove('hidden');
+                        takeoverDevAvatar.textContent = devAvatar;
+                        takeoverDevAvatar.style.backgroundColor = devAvatarBg;
+                    }
                 }
 
                 modalTakeover?.classList.remove('hidden');
@@ -2417,6 +2433,7 @@
                     const data = await response.json();
 
                     if (response.ok && data.success) {
+                        const targetTaskId = activeTakeoverTaskId;
                         closeTakeoverModal();
                         showToast(data.message || 'Permintaan ambil alih tugas berhasil dikirim.');
 
@@ -2426,7 +2443,7 @@
                         }
 
                         // Update tampilan baris tabel secara instan (jika tugas terbuka langsung diambil)
-                        const row = document.getElementById(`row-task-${activeTakeoverTaskId}`);
+                        const row = document.getElementById(`row-task-${targetTaskId}`);
                         if (row) {
                             const assigneeCell = row.querySelector('.cell-assignee');
                             if (assigneeCell) {
@@ -2458,7 +2475,7 @@
                         }
 
                         // Update tampilan kartu mobile secara instan (Mobile / Setengah Layar)
-                        const card = document.getElementById(`card-task-list-${activeTakeoverTaskId}`);
+                        const card = document.getElementById(`card-task-list-${targetTaskId}`);
                         if (card) {
                             const assigneeCell = card.querySelector('.cell-assignee');
                             if (assigneeCell) {

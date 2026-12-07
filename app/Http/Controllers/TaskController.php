@@ -414,6 +414,10 @@ class TaskController extends Controller
             return $this->handoverError($request, 'Tugas ini sudah menjadi tanggung jawab Anda.');
         }
 
+        if ($task->isTeamCollaborator($currentUser)) {
+            return $this->handoverError($request, 'Anda sudah tergabung dalam tim pengerjaan tugas ini.');
+        }
+
         $previousAssignee = $task->assignee;
         $note = trim((string) $request->input('note', '')) ?: 'Diambil alih oleh ' . $currentUser->name;
 
