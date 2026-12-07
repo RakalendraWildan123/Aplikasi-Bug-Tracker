@@ -48,7 +48,7 @@ class TaskController extends Controller
 
         // 3. Query Koleksi Tasks (Pencatatan bug tidak otomatis menambahkan task baru)
         $tasksQuery = Task::query()
-            ->with(['project', 'module', 'creator', 'assignee', 'repoHistories', 'teamMembers.user:id,name,avatar,avatar_bg', 'teamMembers.inviter:id,name'])
+            ->with(['project', 'module', 'creator', 'assignee', 'repoHistories', 'teamMembers.user:id,name,avatar,avatar_bg,foto_profil', 'teamMembers.inviter:id,name'])
             ->withCount('comments')
             ->when($activeTab === 'my_tasks', function ($q) use ($currentUser) {
                 $q->where(function ($sub) use ($currentUser) {

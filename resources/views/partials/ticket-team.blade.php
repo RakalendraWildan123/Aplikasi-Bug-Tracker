@@ -112,7 +112,31 @@ window.TicketTeamManager = window.TicketTeamManager || (() => {
         }
 
         const manageBox = document.getElementById(`${prefix}-team-manage-box`);
-        if (manageBox) {
+        const selectEl = document.getElementById(`${prefix}-team-select`);
+        if (selectEl) {
+            const excludedIds = new Set(
+                members
+                    .filter(m => m.status === 'accepted' || m.status === 'pending')
+                    .map(m => Number(m.user_id))
+            );
+            if (data.assigned_to) {
+                excludedIds.add(Number(data.assigned_to));
+            }
+            let availableCount = 0;
+            Array.from(selectEl.options).forEach((opt) => {
+                if (!opt.value) return;
+                const isExcluded = excludedIds.has(Number(opt.value));
+                opt.hidden = isExcluded;
+                opt.disabled = isExcluded;
+                if (!isExcluded) availableCount++;
+            });
+            if (selectEl.value && excludedIds.has(Number(selectEl.value))) {
+                selectEl.value = '';
+            }
+            if (manageBox) {
+                manageBox.classList.toggle('hidden', !canManage || availableCount === 0);
+            }
+        } else if (manageBox) {
             manageBox.classList.toggle('hidden', !canManage);
         }
 

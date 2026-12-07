@@ -121,6 +121,7 @@ class CommentController extends Controller
             'user_foto_profil' => $author?->foto_profil_url ?? null,
             'created_at_human' => $comment->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '',
             'created_at_iso' => $comment->created_at?->toIso8601String(),
+            'is_mine' => $currentUser !== null && (int) $currentUser->id === (int) $comment->user_id,
             'can_delete' => $currentUser !== null && ($currentUser->isAdmin() || $currentUser->id === $comment->user_id),
         ];
     }

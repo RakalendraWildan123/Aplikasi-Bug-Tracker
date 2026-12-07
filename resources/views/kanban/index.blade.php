@@ -632,12 +632,18 @@
                                             ->values();
                                     @endphp
                                     @if ($kanbanTeamMembers->isNotEmpty())
-                                        <div class="mt-2 flex items-center gap-1 flex-wrap text-[10px] text-slate-500">
-                                            <span class="font-semibold text-slate-400">Tim:</span>
+                                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center flex-wrap text-[11px] text-slate-700" style="column-gap: 0.875rem; row-gap: 0.4rem;">
                                             @foreach ($kanbanTeamMembers as $tm)
-                                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-full font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                                    {{ $tm->user->name }}@if ((int) $tm->user_id === (int) $user->id) (Anda)@endif
-                                                </span>
+                                                <div class="inline-flex items-center font-semibold" style="gap: 0.4rem;">
+                                                    @if ($tm->user->foto_profil_url)
+                                                        <img src="{{ $tm->user->foto_profil_url }}" alt="{{ $tm->user->name }}" class="w-5 h-5 rounded-full object-cover border border-slate-200 shrink-0">
+                                                    @else
+                                                        <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-2xs shrink-0" style="background-color: {{ $tm->user->avatar_bg ?? '#1E293B' }}">
+                                                            {{ $tm->user->avatar ?? 'DV' }}
+                                                        </div>
+                                                    @endif
+                                                    <span>{{ $tm->user->name }}@if ((int) $tm->user_id === (int) $user->id) (Anda)@endif</span>
+                                                </div>
                                             @endforeach
                                         </div>
                                     @endif
@@ -1032,7 +1038,7 @@
         role="dialog"
         aria-modal="true"
     >
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden" style="max-width: 48rem; min-height: 70vh;">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
                 <div class="min-w-0">
                     <span id="kanban-comments-project" class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded mb-1">Tugas</span>

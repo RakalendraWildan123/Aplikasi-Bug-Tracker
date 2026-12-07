@@ -105,6 +105,7 @@ class TicketTeamController extends Controller
 
         return response()->json([
             'members' => $members,
+            'assigned_to' => $ticket->assigned_to,
             'can_manage' => $user ? $this->canManageTeam($user, $ticket) : false,
             'is_admin' => $user ? $user->isAdmin() : false,
         ]);

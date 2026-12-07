@@ -349,16 +349,20 @@ class PeriodicReportUiTest extends TestCase
         $response = $this->actingAs($user)->get('/reports/export/excel');
 
         $response->assertOk();
-        $this->assertTrue(str_contains($response->headers->get('content-type'), 'application/vnd.ms-excel'));
-        $this->assertTrue(str_contains($response->headers->get('content-disposition'), '.xls'));
+        $this->assertTrue(str_contains(
+            $response->headers->get('content-type'),
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        ));
+        $this->assertTrue(str_contains($response->headers->get('content-disposition'), '.xlsx'));
 
-        $content = $response->streamedContent();
-        $this->assertStringContainsString('<Workbook', $content);
-        $this->assertStringContainsString('[INV] Sistem Inventori', $content);
-        $this->assertStringContainsString('Jumlah Bug: 1', $content);
-        $this->assertStringContainsString('Stok Barang Minus', $content);
-        $this->assertStringContainsString('Race condition saat checkout bersamaan', $content);
-        $this->assertStringContainsString('Tambahkan lockForUpdate pada query stok', $content);
+        $binary = $response->streamedContent();
+        $extractedXml = $this->extractXlsxXml($binary);
+
+        $this->assertStringContainsString('[INV] Sistem Inventori', $extractedXml);
+        $this->assertStringContainsString('Jumlah Bug: 1', $extractedXml);
+        $this->assertStringContainsString('Stok Barang Minus', $extractedXml);
+        $this->assertStringContainsString('Race condition saat checkout bersamaan', $extractedXml);
+        $this->assertStringContainsString('Tambahkan lockForUpdate pada query stok', $extractedXml);
     }
 
     public function test_developer_reports_and_exports_are_scoped_to_own_activity(): void
@@ -391,8 +395,30 @@ class PeriodicReportUiTest extends TestCase
         $this->assertStringContainsString('Tugas Pribadi Dev A', $csv);
         $this->assertStringNotContainsString('Tugas Rahasia Dev B', $csv);
 
-        $xls = $this->actingAs($devA)->get('/reports/export/excel')->assertOk()->streamedContent();
+        $xlsBinary = $this->actingAs($devA)->get('/reports/export/excel')->assertOk()->streamedContent();
+        $xls = $this->extractXlsxXml($xlsBinary);
         $this->assertStringContainsString('Tugas Pribadi Dev A', $xls);
         $this->assertStringNotContainsString('Tugas Rahasia Dev B', $xls);
+    }
+
+    private function extractXlsxXml(string $binary): string
+    {
+        $tmpPath = tempnam(sys_get_temp_dir(), 'xlsx_test_');
+        file_put_contents($tmpPath, $binary);
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($tmpPath) === true);
+
+        $extractedXml = '';
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if ($name && str_ends_with($name, '.xml')) {
+                $extractedXml .= (string) $zip->getFromIndex($i);
+            }
+        }
+        $zip->close();
+        @unlink($tmpPath);
+
+        return $extractedXml;
     }
 }

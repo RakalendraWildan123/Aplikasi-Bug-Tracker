@@ -20,7 +20,7 @@ class KanbanController extends Controller
         $typeFilter = $request->query('task_type');
 
         $query = Task::query()
-            ->with(['project', 'module', 'assignee', 'teamMembers.user:id,name,avatar,avatar_bg', 'teamMembers.inviter:id,name'])
+            ->with(['project', 'module', 'assignee', 'teamMembers.user:id,name,avatar,avatar_bg,foto_profil', 'teamMembers.inviter:id,name'])
             ->withCount('comments')
             ->when($projectFilter, function ($q, $projectId) {
                 $q->where('project_id', $projectId);

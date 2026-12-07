@@ -13,8 +13,8 @@
         </span>
     </div>
 
-    <div id="{{ $prefix }}-comments-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1 mb-3">
-        <p class="text-xs text-slate-400 italic py-2">Memuat diskusi...</p>
+    <div id="{{ $prefix }}-comments-list" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-3 overflow-y-auto mb-3" style="max-height: 22rem; min-height: 10rem;">
+        <p class="text-xs text-slate-400 italic py-2 text-center">Memuat diskusi...</p>
     </div>
 
     <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2">
@@ -55,34 +55,52 @@ window.CommentsManager = (function () {
     }
 
     function createCommentElement(prefix, comment) {
-        const card = document.createElement('div');
-        card.className = 'rounded-xl border border-slate-200 bg-white p-3 space-y-1.5 shadow-2xs';
-        card.dataset.commentId = String(comment.id);
+        const isMine = Boolean(comment.is_mine);
+        const isDark = document.documentElement.classList.contains('dark');
 
-        const header = document.createElement('div');
-        header.className = 'flex items-center justify-between gap-2';
+        const row = document.createElement('div');
+        row.className = `flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}`;
+        row.dataset.commentId = String(comment.id);
 
-        const authorWrap = document.createElement('div');
-        authorWrap.className = 'flex items-center gap-2 min-w-0';
-
-        if (comment.user_foto_profil) {
-            const img = document.createElement('img');
-            img.src = comment.user_foto_profil;
-            img.alt = comment.user_name || 'User';
-            img.className = 'w-6 h-6 rounded-full object-cover border border-slate-200 shrink-0';
-            authorWrap.appendChild(img);
-        } else {
+        const buildAvatar = () => {
+            if (comment.user_foto_profil) {
+                const img = document.createElement('img');
+                img.src = comment.user_foto_profil;
+                img.alt = comment.user_name || 'User';
+                img.className = 'w-7 h-7 rounded-full object-cover border border-slate-200 shrink-0';
+                return img;
+            }
             const avatar = document.createElement('span');
-            avatar.className = 'w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0';
+            avatar.className = 'w-7 h-7 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 shadow-2xs';
             avatar.style.backgroundColor = comment.user_avatar_bg || '#475569';
             avatar.textContent = comment.user_avatar || 'U';
-            authorWrap.appendChild(avatar);
+            return avatar;
+        };
+
+        if (!isMine) {
+            row.appendChild(buildAvatar());
         }
 
+        const bubble = document.createElement('div');
+        bubble.className = `rounded-2xl border px-3.5 py-2.5 shadow-2xs space-y-1 ${isMine ? 'rounded-br-sm' : 'rounded-bl-sm'}`;
+        bubble.style.maxWidth = '82%';
+        if (isMine) {
+            bubble.style.backgroundColor = isDark ? '#312e81' : '#eef2ff';
+            bubble.style.borderColor = isDark ? '#4338ca' : '#c7d2fe';
+            bubble.style.color = isDark ? '#e0e7ff' : '#0f172a';
+        } else {
+            bubble.style.backgroundColor = isDark ? '#1e293b' : '#ffffff';
+            bubble.style.borderColor = isDark ? '#334155' : '#e2e8f0';
+            bubble.style.color = isDark ? '#f1f5f9' : '#0f172a';
+        }
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center gap-2 flex-wrap';
+
         const nameEl = document.createElement('span');
-        nameEl.className = 'text-xs font-bold text-slate-900 truncate';
-        nameEl.textContent = comment.user_name || 'Pengguna';
-        authorWrap.appendChild(nameEl);
+        nameEl.className = 'text-xs font-bold truncate';
+        nameEl.textContent = isMine ? `${comment.user_name || 'Anda'} (Anda)` : (comment.user_name || 'Pengguna');
+        header.appendChild(nameEl);
 
         const roleBadge = document.createElement('span');
         const isAdmin = comment.user_role === 'admin';
@@ -90,15 +108,19 @@ window.CommentsManager = (function () {
             ? 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0'
             : 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0';
         roleBadge.textContent = comment.user_role_label || (isAdmin ? 'Admin' : 'Developer');
-        authorWrap.appendChild(roleBadge);
+        header.appendChild(roleBadge);
 
-        const rightWrap = document.createElement('div');
-        rightWrap.className = 'flex items-center gap-2 shrink-0';
+        const bodyEl = document.createElement('p');
+        bodyEl.className = 'text-xs sm:text-sm whitespace-pre-line break-words leading-relaxed';
+        bodyEl.textContent = comment.body || '';
+
+        const footer = document.createElement('div');
+        footer.className = 'flex items-center justify-end gap-2 pt-0.5';
 
         const timeEl = document.createElement('span');
-        timeEl.className = 'text-[10px] text-slate-400';
+        timeEl.className = 'text-[10px] opacity-70';
         timeEl.textContent = comment.created_at_human || '';
-        rightWrap.appendChild(timeEl);
+        footer.appendChild(timeEl);
 
         if (comment.can_delete) {
             const delBtn = document.createElement('button');
@@ -107,19 +129,19 @@ window.CommentsManager = (function () {
             delBtn.title = 'Hapus komentar';
             delBtn.textContent = 'Hapus';
             delBtn.addEventListener('click', () => deleteComment(prefix, comment.id));
-            rightWrap.appendChild(delBtn);
+            footer.appendChild(delBtn);
         }
 
-        header.appendChild(authorWrap);
-        header.appendChild(rightWrap);
+        bubble.appendChild(header);
+        bubble.appendChild(bodyEl);
+        bubble.appendChild(footer);
+        row.appendChild(bubble);
 
-        const bodyEl = document.createElement('p');
-        bodyEl.className = 'text-xs sm:text-sm text-slate-700 whitespace-pre-line break-words pl-8 leading-relaxed';
-        bodyEl.textContent = comment.body || '';
+        if (isMine) {
+            row.appendChild(buildAvatar());
+        }
 
-        card.appendChild(header);
-        card.appendChild(bodyEl);
-        return card;
+        return row;
     }
 
     function render(prefix) {

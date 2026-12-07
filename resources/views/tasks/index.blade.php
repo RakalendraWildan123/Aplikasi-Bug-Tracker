@@ -602,36 +602,36 @@
 
                             {{-- Info Target Selesai & Ditugaskan --}}
                             <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div class="cell-assignee flex items-center gap-1.5 flex-wrap text-slate-600">
+                                <div class="cell-assignee flex items-center flex-wrap text-slate-600" style="column-gap: 1rem; row-gap: 0.5rem;">
                                     <span class="text-[11px] text-slate-400">Ditugaskan:</span>
-                                    @if ($task->assignee)
-                                        <div class="flex items-center gap-1.5 font-semibold text-slate-800">
-                                            @if ($task->assignee->foto_profil_url)
-                                                <img src="{{ $task->assignee->foto_profil_url }}" alt="{{ $task->assignee->name }}" class="w-5 h-5 rounded-full object-cover border border-slate-200">
+                                    @php
+                                        $allCardAssignees = collect();
+                                        if ($task->assignee) {
+                                            $allCardAssignees->push($task->assignee);
+                                        }
+                                        foreach ($task->teamMembers->where('status', 'accepted') as $tm) {
+                                            if ($tm->user && (int) $tm->user_id !== (int) $task->assigned_to) {
+                                                $allCardAssignees->push($tm->user);
+                                            }
+                                        }
+                                    @endphp
+                                    @forelse ($allCardAssignees as $member)
+                                        <div class="flex items-center font-semibold text-slate-800" style="gap: 0.4rem;">
+                                            @if ($member->foto_profil_url)
+                                                <img src="{{ $member->foto_profil_url }}" alt="{{ $member->name }}" class="w-5 h-5 rounded-full object-cover border border-slate-200 shrink-0">
                                             @else
-                                                <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-2xs" style="background-color: {{ $task->assignee->avatar_bg ?? '#1E293B' }}">
-                                                    {{ $task->assignee->avatar ?? 'DV' }}
+                                                <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-2xs shrink-0" style="background-color: {{ $member->avatar_bg ?? '#1E293B' }}">
+                                                    {{ $member->avatar ?? 'DV' }}
                                                 </div>
                                             @endif
-                                            <span>{{ $task->assignee->name }}</span>
-                                            @if ((int)$task->assigned_to === (int)$user->id)
-                                                <span class="text-[10px] font-bold text-indigo-600">(Anda)</span>
+                                            <span>{{ $member->name }}</span>
+                                            @if ((int)$member->id === (int)$user->id)
+                                                <span class="text-[10px] font-semibold text-slate-500">(Anda)</span>
                                             @endif
                                         </div>
-                                    @else
+                                    @empty
                                         <span class="text-xs text-slate-400 italic">Belum ditugaskan</span>
-                                    @endif
-                                    @php
-                                        $acceptedMembers = $task->teamMembers
-                                            ->where('status', 'accepted')
-                                            ->filter(fn ($tm) => $tm->user && (int) $tm->user_id !== (int) $task->assigned_to)
-                                            ->values();
-                                    @endphp
-                                    @foreach ($acceptedMembers as $tm)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            {{ $tm->user->name }}@if ((int) $tm->user_id === (int) $user->id) (Anda)@endif
-                                        </span>
-                                    @endforeach
+                                    @endforelse
                                 </div>
                                 <div class="text-[11px] {{ $isTaskOverdue ? 'text-rose-600 font-bold' : ($isTaskDueToday ? 'text-amber-700 font-semibold' : 'text-slate-500') }} flex items-center gap-1.5 flex-wrap">
                                     <svg class="w-3.5 h-3.5 {{ $isTaskOverdue ? 'text-rose-500' : ($isTaskDueToday ? 'text-amber-500' : 'text-slate-400') }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -958,34 +958,34 @@
 
                                     {{-- 6. Ditugaskan Kepada --}}
                                     <td class="cell-assignee py-4 px-3 whitespace-nowrap">
-                                        @if ($task->assignee)
-                                            <div class="flex items-center gap-2">
-                                                @if ($task->assignee->foto_profil_url)
-                                                    <img src="{{ $task->assignee->foto_profil_url }}" alt="{{ $task->assignee->name }}" class="w-6 h-6 rounded-full object-cover border border-slate-200">
-                                                @else
-                                                    <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs" style="background-color: {{ $task->assignee->avatar_bg ?? '#1E293B' }}">
-                                                        {{ $task->assignee->avatar ?? 'DV' }}
+                                        @php
+                                            $allRowAssignees = collect();
+                                            if ($task->assignee) {
+                                                $allRowAssignees->push($task->assignee);
+                                            }
+                                            foreach ($task->teamMembers->where('status', 'accepted') as $tm) {
+                                                if ($tm->user && (int) $tm->user_id !== (int) $task->assigned_to) {
+                                                    $allRowAssignees->push($tm->user);
+                                                }
+                                            }
+                                        @endphp
+                                        @if ($allRowAssignees->isNotEmpty())
+                                            <div class="flex flex-col gap-1.5">
+                                                @foreach ($allRowAssignees as $member)
+                                                    <div class="flex items-center gap-2">
+                                                        @if ($member->foto_profil_url)
+                                                            <img src="{{ $member->foto_profil_url }}" alt="{{ $member->name }}" class="w-6 h-6 rounded-full object-cover border border-slate-200">
+                                                        @else
+                                                            <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-2xs" style="background-color: {{ $member->avatar_bg ?? '#1E293B' }}">
+                                                                {{ $member->avatar ?? 'DV' }}
+                                                            </div>
+                                                        @endif
+                                                        <span class="text-xs font-semibold text-slate-800">{{ $member->name }}</span>
                                                     </div>
-                                                @endif
-                                                <span class="text-xs font-semibold text-slate-800">{{ $task->assignee->name }}</span>
+                                                @endforeach
                                             </div>
                                         @else
                                             <span class="text-xs text-slate-400 italic">Belum ditugaskan</span>
-                                        @endif
-                                        @php
-                                            $acceptedMembersRow = $task->teamMembers
-                                                ->where('status', 'accepted')
-                                                ->filter(fn ($tm) => $tm->user && (int) $tm->user_id !== (int) $task->assigned_to)
-                                                ->values();
-                                        @endphp
-                                        @if ($acceptedMembersRow->isNotEmpty())
-                                            <div class="mt-1 flex flex-wrap gap-1">
-                                                @foreach ($acceptedMembersRow as $tm)
-                                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                                        {{ $tm->user->name }}
-                                                    </span>
-                                                @endforeach
-                                            </div>
                                         @endif
                                     </td>
 
