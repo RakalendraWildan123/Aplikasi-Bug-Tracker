@@ -445,6 +445,9 @@
                         <tbody class="divide-y divide-slate-200 text-sm">
                             @forelse ($evaluations as $eval)
                                 @php
+                                    $activeActionItems = $eval->actionItems
+                                        ->filter(fn ($item) => $item->status !== 'completed' && $item->convertedTask?->status !== 'done')
+                                        ->values();
                                     $evalData = [
                                         'id' => $eval->id,
                                         'project_id' => $eval->project_id,
@@ -455,7 +458,7 @@
                                         'period_review' => $eval->period_review,
                                         'operational_issues' => $eval->operational_issues,
                                         'user_feedback' => $eval->user_feedback,
-                                        'action_items' => $eval->actionItems->map(function ($item) {
+                                        'action_items' => $activeActionItems->map(function ($item) {
                                             return [
                                                 'id' => $item->id,
                                                 'action_plan' => $item->action_plan,
@@ -533,10 +536,7 @@
                                     {{-- 5. Rencana Tindak Lanjut (Action Items) --}}
                                     <td class="py-3.5 px-3 text-center whitespace-nowrap">
                                         @php
-                                            $totalItems = $eval->actionItems->count();
-                                            $plannedCount = $eval->actionItems->where('status', 'planned')->count();
-                                            $convertedCount = $eval->actionItems->where('status', 'converted_to_task')->count();
-                                            $completedCount = $eval->actionItems->where('status', 'completed')->count();
+                                            $totalItems = $activeActionItems->count();
                                         @endphp
                                         @if ($totalItems > 0)
                                             <button

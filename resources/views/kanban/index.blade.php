@@ -625,6 +625,23 @@
                                         </div>
                                     </div>
 
+                                    @php
+                                        $kanbanTeamMembers = $task->teamMembers
+                                            ->where('status', 'accepted')
+                                            ->filter(fn ($tm) => $tm->user && (int) $tm->user_id !== (int) $task->assigned_to)
+                                            ->values();
+                                    @endphp
+                                    @if ($kanbanTeamMembers->isNotEmpty())
+                                        <div class="mt-2 flex items-center gap-1 flex-wrap text-[10px] text-slate-500">
+                                            <span class="font-semibold text-slate-400">Tim:</span>
+                                            @foreach ($kanbanTeamMembers as $tm)
+                                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-full font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                    {{ $tm->user->name }}@if ((int) $tm->user_id === (int) $user->id) (Anda)@endif
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
                                     {{-- Quick Move Status Selector, Tanda Panah Navigasi & Ambil Alih Tugas (Ramah Tablet & Fullscreen Desktop) --}}
                                     <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-2">
                                         {{-- Baris Navigasi Status (Panah Kiri, Dropdown Status Responsif, Panah Kanan) --}}

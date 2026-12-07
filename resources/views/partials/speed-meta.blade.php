@@ -225,7 +225,7 @@
 
             const root = document.createElement('div');
             root.id = 'app-notification-root';
-            root.className = 'fixed bottom-4 right-4 sm:bottom-5 sm:right-5 flex flex-col items-end';
+            root.className = 'no-print fixed bottom-4 right-4 sm:bottom-5 sm:right-5 flex flex-col items-end';
             root.style.position = 'fixed';
             root.style.bottom = '1rem';
             root.style.right = '1rem';

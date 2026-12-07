@@ -8,104 +8,135 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.speed-meta')
     <style>
+        .print-document {
+            display: none;
+        }
         @page {
             size: A4 portrait;
-            margin: 12mm;
+            margin: 12mm 14mm;
         }
         @media print {
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            html, body {
+            html, html.dark, body, html.dark body {
                 height: auto !important;
                 min-height: 0 !important;
-                background: white !important;
+                background: #ffffff !important;
                 color: #0f172a !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 display: block !important;
-                font-size: 11px !important;
+                font-size: 10.5px !important;
             }
-            body > div,
-            body > div > div,
-            main {
-                display: block !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                height: auto !important;
-                min-height: 0 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
-            }
+            .no-print,
             #app-sidebar,
             #sidebar-backdrop,
-            header,
-            .no-print {
+            #app-notification-root,
+            #app-notification-bell-btn,
+            header {
                 display: none !important;
             }
-            .print-header {
+            .print-document {
                 display: block !important;
-                padding: 0 0 12px 0 !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            }
+            .print-doc-header {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important;
+                border-bottom: 2px solid #0f172a !important;
+                padding-bottom: 8px !important;
                 margin-bottom: 14px !important;
             }
-            .metrics-grid {
+            .print-doc-title {
+                font-size: 16px !important;
+                font-weight: 800 !important;
+                letter-spacing: 0.015em !important;
+                text-transform: uppercase !important;
+                color: #0f172a !important;
+                line-height: 1.2 !important;
+                margin: 0 !important;
+            }
+            .print-doc-subtitle {
+                font-size: 10.5px !important;
+                color: #475569 !important;
+                margin: 3px 0 0 0 !important;
+            }
+            .print-doc-meta {
+                text-align: right !important;
+                font-size: 9.5px !important;
+                color: #64748b !important;
+                line-height: 1.45 !important;
+            }
+            .print-kpi-box {
                 display: grid !important;
                 grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-                gap: 10px !important;
-                margin-bottom: 14px !important;
-                break-inside: avoid !important;
-            }
-            .card-report {
-                break-inside: auto !important;
-                box-shadow: none !important;
+                gap: 12px !important;
+                background: #f8fafc !important;
                 border: 1px solid #cbd5e1 !important;
-                overflow: visible !important;
-                margin-bottom: 14px !important;
-            }
-            .card-report-metric {
+                border-radius: 6px !important;
+                padding: 10px 14px !important;
+                margin-bottom: 16px !important;
                 break-inside: avoid !important;
-                padding: 10px !important;
             }
-            .card-report .overflow-x-auto {
-                overflow: visible !important;
+            .print-kpi-label {
+                font-size: 9.5px !important;
+                color: #64748b !important;
+                margin-bottom: 2px !important;
             }
-            .card-report table {
+            .print-kpi-val {
+                font-size: 15px !important;
+                font-weight: 800 !important;
+                color: #0f172a !important;
+            }
+            .print-section-title {
+                font-size: 11px !important;
+                font-weight: 800 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.03em !important;
+                color: #0f172a !important;
+                margin: 14px 0 6px 0 !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+            .print-table {
                 width: 100% !important;
-                table-layout: auto !important;
                 border-collapse: collapse !important;
+                margin-bottom: 16px !important;
+                font-size: 9.5px !important;
             }
-            .card-report thead {
+            .print-table thead {
                 display: table-header-group !important;
             }
-            .card-report tr {
+            .print-table tr {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
-            .card-report th,
-            .card-report td {
-                padding: 6px 8px !important;
-                font-size: 10px !important;
-                white-space: normal !important;
-                word-break: break-word !important;
+            .print-table th,
+            .print-table td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 5.5px 7px !important;
+                vertical-align: top !important;
+                text-align: left !important;
+                color: #0f172a !important;
+                background: #ffffff !important;
             }
-            .card-report .line-clamp-1 {
-                display: block !important;
-                -webkit-line-clamp: unset !important;
-                -webkit-box-orient: unset !important;
-                overflow: visible !important;
-                white-space: normal !important;
-            }
-            .card-report .print-progress-bar {
-                width: 56px !important;
+            .print-table thead th {
+                background: #f1f5f9 !important;
+                color: #334155 !important;
+                font-weight: 700 !important;
             }
         }
     </style>
 </head>
 <body class="min-h-full flex flex-col font-sans antialiased text-slate-800 bg-slate-50">
 
-<div class="min-h-screen flex flex-col lg:flex-row w-full">
+<div class="min-h-screen flex flex-col lg:flex-row w-full no-print">
 
     {{-- Backdrop Layar Mobile/Tablet saat Sidebar Terbuka --}}
     <div
@@ -945,6 +976,144 @@
 
         </main>
     </div>
+</div>
+
+{{-- Dokumen Formal Khusus Cetak / Simpan PDF --}}
+<div class="print-document" aria-hidden="true">
+    <div class="print-doc-header">
+        <div>
+            <h1 class="print-doc-title">LAPORAN KINERJA IT DEVELOPER &amp; MONITORING SISTEM</h1>
+            <p class="print-doc-subtitle">
+                Periode:
+                @if ($startDate && $endDate)
+                    <strong>{{ $startDate->format('Y-m-d') }}</strong> s/d <strong>{{ $endDate->format('Y-m-d') }}</strong>
+                @else
+                    <strong>Semua Data Terdaftar</strong>
+                @endif
+            </p>
+        </div>
+        <div class="print-doc-meta">
+            <div>{{ config('app.name', 'Aplikasi Bug Tracker') }}</div>
+            <div>Dicetak: {{ now('Asia/Jakarta')->isoFormat('D MMMM Y') }}</div>
+        </div>
+    </div>
+
+    @php
+        $outstandingTasks = max(0, ($metrics['total_tasks'] ?? 0) - ($metrics['done_tasks'] ?? 0));
+    @endphp
+    <div class="print-kpi-box">
+        <div>
+            <div class="print-kpi-label">Total Task:</div>
+            <div class="print-kpi-val">{{ $metrics['total_tasks'] }}</div>
+        </div>
+        <div>
+            <div class="print-kpi-label">Task Selesai:</div>
+            <div class="print-kpi-val" style="color: #059669 !important;">{{ $metrics['done_tasks'] }}</div>
+        </div>
+        <div>
+            <div class="print-kpi-label">Task Outstanding:</div>
+            <div class="print-kpi-val" style="color: #e11d48 !important;">{{ $outstandingTasks }}</div>
+        </div>
+        <div>
+            <div class="print-kpi-label">Bug Solved / Masuk:</div>
+            <div class="print-kpi-val">{{ $metrics['resolved_bugs'] }} / {{ $metrics['total_bugs'] }}</div>
+        </div>
+    </div>
+
+    <h2 class="print-section-title">1. REKAPITULASI TASK DEVELOPER</h2>
+    <table class="print-table">
+        <thead>
+            <tr>
+                <th style="width: 24%;">Project &amp; Modul</th>
+                <th style="width: 36%;">Judul Task</th>
+                <th style="width: 15%;">PIC</th>
+                <th style="width: 12%;">Target</th>
+                <th style="width: 13%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($tasks as $task)
+                @php
+                    $tStatusColor = match ($task->status) {
+                        'done' => '#059669',
+                        'in_progress' => '#2563eb',
+                        'review' => '#d97706',
+                        default => '#475569',
+                    };
+                @endphp
+                <tr>
+                    <td>
+                        <strong>{{ $task->project?->name ?? '-' }}</strong>@if ($task->module) - {{ $task->module->name }}@endif
+                    </td>
+                    <td>{{ $task->title }}</td>
+                    <td>{{ $task->assignee?->name ?? 'Belum Ditugaskan' }}</td>
+                    <td style="white-space: nowrap;">{{ $task->target_date ? $task->target_date->format('Y-m-d') : '-' }}</td>
+                    <td style="font-weight: 700; color: {{ $tStatusColor }} !important; text-transform: uppercase;">
+                        {{ strtoupper($task->status) }}
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #64748b; font-style: italic;">
+                        Tidak ada data task pada periode ini.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <h2 class="print-section-title">2. REKAPITULASI BUG &amp; SOLUSI PER MODUL</h2>
+    <table class="print-table">
+        <thead>
+            <tr>
+                <th style="width: 11%;">Tgl</th>
+                <th style="width: 18%;">Modul</th>
+                <th style="width: 24%;">Error / Issue</th>
+                <th style="width: 35%;">Akar Masalah &amp; Solusi</th>
+                <th style="width: 12%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($bugs as $bug)
+                @php
+                    $bDate = $bug->reported_date ?? $bug->created_at;
+                    $bStatusColor = match ($bug->status) {
+                        'resolved', 'closed' => '#059669',
+                        'in_progress' => '#2563eb',
+                        'reopened' => '#d97706',
+                        default => '#dc2626',
+                    };
+                @endphp
+                <tr>
+                    <td style="white-space: nowrap;">{{ $bDate ? $bDate->format('Y-m-d') : '-' }}</td>
+                    <td>
+                        <strong>{{ $bug->module?->name ?? ($bug->project?->name ?? '-') }}</strong>
+                        @if ($bug->project && $bug->module)
+                            <div style="font-size: 8.5px; color: #64748b;">{{ $bug->project->name }}</div>
+                        @endif
+                    </td>
+                    <td>{{ $bug->title }}</td>
+                    <td>
+                        <div><strong>Penyebab:</strong> {{ $bug->root_cause ?: 'Belum diidentifikasi.' }}</div>
+                        @if ($bug->solution_notes)
+                            <div style="margin-top: 3px; color: #047857 !important;">
+                                <strong>Solusi:</strong> {{ $bug->solution_notes }}
+                            </div>
+                        @endif
+                    </td>
+                    <td style="font-weight: 700; color: {{ $bStatusColor }} !important; text-transform: uppercase;">
+                        {{ strtoupper($bug->status) }}
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #64748b; font-style: italic;">
+                        Tidak ada temuan bug pada periode ini.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 </div>
 
 {{-- JAVASCRIPT LOGIC (Sidebar Drawer Toggle) --}}

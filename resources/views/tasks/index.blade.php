@@ -602,7 +602,7 @@
 
                             {{-- Info Target Selesai & Ditugaskan --}}
                             <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div class="cell-assignee flex items-center gap-1.5 text-slate-600">
+                                <div class="cell-assignee flex items-center gap-1.5 flex-wrap text-slate-600">
                                     <span class="text-[11px] text-slate-400">Ditugaskan:</span>
                                     @if ($task->assignee)
                                         <div class="flex items-center gap-1.5 font-semibold text-slate-800">
@@ -621,12 +621,17 @@
                                     @else
                                         <span class="text-xs text-slate-400 italic">Belum ditugaskan</span>
                                     @endif
-                                    @php $acceptedTeamCount = $task->teamMembers->where('status', 'accepted')->count(); @endphp
-                                    @if ($acceptedTeamCount > 0)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            Tim (+{{ $acceptedTeamCount }})
+                                    @php
+                                        $acceptedMembers = $task->teamMembers
+                                            ->where('status', 'accepted')
+                                            ->filter(fn ($tm) => $tm->user && (int) $tm->user_id !== (int) $task->assigned_to)
+                                            ->values();
+                                    @endphp
+                                    @foreach ($acceptedMembers as $tm)
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            {{ $tm->user->name }}@if ((int) $tm->user_id === (int) $user->id) (Anda)@endif
                                         </span>
-                                    @endif
+                                    @endforeach
                                 </div>
                                 <div class="text-[11px] {{ $isTaskOverdue ? 'text-rose-600 font-bold' : ($isTaskDueToday ? 'text-amber-700 font-semibold' : 'text-slate-500') }} flex items-center gap-1.5 flex-wrap">
                                     <svg class="w-3.5 h-3.5 {{ $isTaskOverdue ? 'text-rose-500' : ($isTaskDueToday ? 'text-amber-500' : 'text-slate-400') }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -967,11 +972,20 @@
                                         @else
                                             <span class="text-xs text-slate-400 italic">Belum ditugaskan</span>
                                         @endif
-                                        @php $acceptedTeamCountRow = $task->teamMembers->where('status', 'accepted')->count(); @endphp
-                                        @if ($acceptedTeamCountRow > 0)
-                                            <span class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                                Tim (+{{ $acceptedTeamCountRow }})
-                                            </span>
+                                        @php
+                                            $acceptedMembersRow = $task->teamMembers
+                                                ->where('status', 'accepted')
+                                                ->filter(fn ($tm) => $tm->user && (int) $tm->user_id !== (int) $task->assigned_to)
+                                                ->values();
+                                        @endphp
+                                        @if ($acceptedMembersRow->isNotEmpty())
+                                            <div class="mt-1 flex flex-wrap gap-1">
+                                                @foreach ($acceptedMembersRow as $tm)
+                                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                        {{ $tm->user->name }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
                                         @endif
                                     </td>
 

@@ -77,7 +77,10 @@ class AppEvaluationController extends Controller
         $metrics = [
             'total' => AppEvaluation::query()->distinct('project_id')->count('project_id'),
             'projects_evaluated' => AppEvaluation::query()->distinct('project_id')->count('project_id'),
-            'total_action_items' => ActionItem::query()->count(),
+            'total_action_items' => ActionItem::query()
+                ->where('status', '!=', 'completed')
+                ->whereDoesntHave('convertedTask', fn ($q) => $q->where('status', 'done'))
+                ->count(),
             'issues_recorded' => AppEvaluation::query()
                 ->whereIn('id', AppEvaluation::query()->selectRaw('MAX(id)')->groupBy('project_id'))
                 ->whereNotNull('operational_issues')

@@ -166,6 +166,11 @@ class ProjectUiTest extends TestCase
             'status' => 'archived',
         ]);
 
+        // Default tab Aktif tidak menampilkan proyek berstatus archived
+        $resDefault = $this->actingAs($admin)->get('/projects');
+        $resDefault->assertSee('Aplikasi Logistik Express');
+        $resDefault->assertDontSee('Portal Vendor Lama');
+
         // Search test
         $resSearch = $this->actingAs($admin)->get('/projects?search=Logistik');
         $resSearch->assertSee('Aplikasi Logistik Express');
@@ -175,6 +180,11 @@ class ProjectUiTest extends TestCase
         $resStatus = $this->actingAs($admin)->get('/projects?status=archived');
         $resStatus->assertSee('Portal Vendor Lama');
         $resStatus->assertDontSee('Aplikasi Logistik Express');
+
+        // Tab Arsip menampilkan proyek archived
+        $resTrashed = $this->actingAs($admin)->get('/projects?trashed=1');
+        $resTrashed->assertSee('Portal Vendor Lama');
+        $resTrashed->assertDontSee('Aplikasi Logistik Express');
     }
 
     public function test_user_can_create_new_project_via_post(): void

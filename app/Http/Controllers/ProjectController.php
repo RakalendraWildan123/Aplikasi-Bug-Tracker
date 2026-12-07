@@ -32,7 +32,11 @@ class ProjectController extends Controller
                         ->orWhere('repo_url', 'like', "%{$search}%");
                 });
             })
-            ->when(in_array($statusFilter, Project::STATUSES, true), fn ($q) => $q->where('status', $statusFilter))
+            ->when(
+                in_array($statusFilter, Project::STATUSES, true),
+                fn ($q) => $q->where('status', $statusFilter),
+                fn ($q) => ! $showTrashed ? $q->where('status', '!=', 'archived') : $q
+            )
             ->orderByRaw("CASE WHEN status = 'active' THEN 0 WHEN status = 'maintenance' THEN 1 ELSE 2 END")
             ->orderBy('name');
 

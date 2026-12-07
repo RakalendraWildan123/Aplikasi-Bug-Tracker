@@ -536,4 +536,58 @@ class AppEvaluationUiTest extends TestCase
             'message' => 'Action item ini sudah dikonversi menjadi tugas sebelumnya.',
         ]);
     }
+
+    public function test_completed_action_items_are_hidden_and_synced_when_converted_task_is_done(): void
+    {
+        $user = User::factory()->create();
+        $project = Project::factory()->create(['name' => 'Proyek Tindak Lanjut Selesai']);
+
+        $evaluation = AppEvaluation::create([
+            'project_id' => $project->id,
+            'evaluation_date' => '2026-11-20',
+            'period_review' => 'Periode Selesai',
+        ]);
+
+        $task = Task::factory()->create([
+            'project_id' => $project->id,
+            'title' => 'Tugas Konversi Aktif',
+            'status' => 'in_progress',
+        ]);
+
+        $activeItem = ActionItem::create([
+            'evaluation_id' => $evaluation->id,
+            'action_plan' => 'Tindak lanjut masih berjalan',
+            'status' => 'converted_to_task',
+            'converted_task_id' => $task->id,
+        ]);
+
+        $completedItem = ActionItem::create([
+            'evaluation_id' => $evaluation->id,
+            'action_plan' => 'Tindak lanjut sudah selesai',
+            'status' => 'completed',
+        ]);
+
+        $beforeResponse = $this->actingAs($user)->get('/evaluations');
+        $beforeResponse->assertOk();
+        $beforeResponse->assertSee('1 Tindak Lanjut');
+        $beforeResponse->assertSee('Tindak lanjut masih berjalan');
+        $beforeResponse->assertDontSee('Tindak lanjut sudah selesai');
+
+        // Tandai task terkait selesai -> action item ikut menjadi completed & hilang dari tampilan
+        $task->update(['status' => 'done']);
+
+        $this->assertDatabaseHas('action_items', [
+            'id' => $activeItem->id,
+            'status' => 'completed',
+        ]);
+        $this->assertDatabaseHas('action_items', [
+            'id' => $completedItem->id,
+            'status' => 'completed',
+        ]);
+
+        $afterResponse = $this->actingAs($user)->get('/evaluations');
+        $afterResponse->assertOk();
+        $afterResponse->assertDontSee('Tindak lanjut masih berjalan');
+        $afterResponse->assertDontSee('1 Tindak Lanjut');
+    }
 }

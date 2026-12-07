@@ -188,5 +188,24 @@ class Task extends Model
         return \App\Support\MediaStorage::url($this->attachment_path);
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (Task $task): void {
+            if (! $task->wasChanged('status')) {
+                return;
+            }
 
+            if ($task->status === 'done') {
+                ActionItem::query()
+                    ->where('converted_task_id', $task->id)
+                    ->where('status', '!=', 'completed')
+                    ->update(['status' => 'completed']);
+            } elseif ($task->getOriginal('status') === 'done') {
+                ActionItem::query()
+                    ->where('converted_task_id', $task->id)
+                    ->where('status', 'completed')
+                    ->update(['status' => 'converted_to_task']);
+            }
+        });
+    }
 }
