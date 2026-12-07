@@ -72,6 +72,11 @@ return [
             'endpoint' => env('MINIO_ENDPOINT', env('AWS_ENDPOINT', 'http://127.0.0.1:9000')),
             'use_path_style_endpoint' => env('MINIO_USE_PATH_STYLE_ENDPOINT', true),
             'visibility' => 'public',
+            'retries' => 0,
+            'http' => [
+                'connect_timeout' => 0.5,
+                'timeout' => 5,
+            ],
             'throw' => false,
             'report' => false,
         ],

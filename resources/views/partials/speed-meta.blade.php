@@ -1,16 +1,23 @@
 {{-- Optimasi Kecepatan Navigasi & Perpindahan Halaman (< 0.8 Detik) + Dark Mode --}}
 <script>
     (function () {
-        // Terapkan Dark Mode seketika sebelum render agar tidak berkedip
+        // Terapkan Dark Mode per akun pengguna seketika sebelum render agar tidak berkedip
+        const currentDarkUserId = {{ auth()->check() ? (int) auth()->id() : 'null' }};
+        const darkStorageKey = currentDarkUserId ? `bt_dark_mode:${currentDarkUserId}` : null;
+        if (localStorage.getItem('bt_dark_mode') !== null) {
+            localStorage.removeItem('bt_dark_mode');
+        }
         const applyDarkClass = (enabled) => {
             document.documentElement.classList.toggle('dark', Boolean(enabled));
         };
-        applyDarkClass(localStorage.getItem('bt_dark_mode') === '1');
+        applyDarkClass(darkStorageKey ? localStorage.getItem(darkStorageKey) === '1' : false);
 
-        window.isDarkModeEnabled = () => localStorage.getItem('bt_dark_mode') === '1';
+        window.isDarkModeEnabled = () => (darkStorageKey ? localStorage.getItem(darkStorageKey) === '1' : false);
         window.toggleDarkMode = (force) => {
             const next = typeof force === 'boolean' ? force : !window.isDarkModeEnabled();
-            localStorage.setItem('bt_dark_mode', next ? '1' : '0');
+            if (darkStorageKey) {
+                localStorage.setItem(darkStorageKey, next ? '1' : '0');
+            }
             applyDarkClass(next);
             window.dispatchEvent(new CustomEvent('bt-dark-mode-changed', { detail: { dark: next } }));
             return next;
