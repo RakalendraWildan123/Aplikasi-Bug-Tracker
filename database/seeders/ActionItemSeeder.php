@@ -20,7 +20,7 @@ class ActionItemSeeder extends Seeder
             $this->call(DeveloperSeeder::class);
         }
 
-        if (AppEvaluation::query()->count() < 6) {
+        if (AppEvaluation::query()->count() === 0) {
             $this->call(AppEvaluationSeeder::class);
         }
 
@@ -35,10 +35,14 @@ class ActionItemSeeder extends Seeder
         $backend = $developers->get('dina.kusuma@bugtracker.test') ?? $lead;
         $mobile = $developers->get('siti.rahma@bugtracker.test') ?? $lead;
 
-        $intraQ3 = $projects->get('INTRA')?->appEvaluations->firstWhere('period_review', 'Q3 2026');
-        $keuQ3 = $projects->get('KEU')?->appEvaluations->firstWhere('period_review', 'Q3 2026');
-        $keuQ4 = $projects->get('KEU')?->appEvaluations->firstWhere('period_review', 'Q4 2026');
-        $hrisQ3 = $projects->get('HRIS')?->appEvaluations->firstWhere('period_review', 'Q3 2026');
+        $intraEval = $projects->get('INTRA')?->appEvaluations->firstWhere('period_review', 'Q3 2026')
+            ?? $projects->get('INTRA')?->appEvaluations->sortByDesc('id')->first();
+        $keuQ3 = $projects->get('KEU')?->appEvaluations->firstWhere('period_review', 'Q3 2026')
+            ?? $projects->get('KEU')?->appEvaluations->sortByDesc('id')->first();
+        $keuQ4 = $projects->get('KEU')?->appEvaluations->firstWhere('period_review', 'Q4 2026')
+            ?? $projects->get('KEU')?->appEvaluations->sortByDesc('id')->first();
+        $hrisEval = $projects->get('HRIS')?->appEvaluations->firstWhere('period_review', 'Q3 2026')
+            ?? $projects->get('HRIS')?->appEvaluations->sortByDesc('id')->first();
 
         $ssoTask = Task::query()
             ->where('title', 'Implementasi OAuth2 SSO untuk Portal Intranet')
@@ -48,13 +52,13 @@ class ActionItemSeeder extends Seeder
             ->where('title', 'Refactor Query Rekapitulasi Transaksi Bulanan')
             ->first();
 
-        if (! $intraQ3 || ! $keuQ3 || ! $keuQ4 || ! $hrisQ3) {
+        if (! $intraEval || ! $keuQ3 || ! $keuQ4 || ! $hrisEval) {
             return;
         }
 
         $items = [
             [
-                'evaluation_id' => $intraQ3->id,
+                'evaluation_id' => $intraEval->id,
                 'action_plan' => 'Implementasi autentikasi terpusat OAuth2 SSO untuk mempercepat login jam sibuk.',
                 'assigned_to' => $backend->id,
                 'target_date' => '2026-11-24',
@@ -78,7 +82,7 @@ class ActionItemSeeder extends Seeder
                 'converted_task_id' => null,
             ],
             [
-                'evaluation_id' => $hrisQ3->id,
+                'evaluation_id' => $hrisEval->id,
                 'action_plan' => 'Perbarui mekanisme izin GPS dan tambah indikator notifikasi approval cuti di aplikasi.',
                 'assigned_to' => $mobile->id,
                 'target_date' => '2026-11-30',

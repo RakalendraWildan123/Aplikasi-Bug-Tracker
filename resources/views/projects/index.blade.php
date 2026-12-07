@@ -805,36 +805,28 @@
                 ></textarea>
             </div>
 
-            {{-- API Key & Integrasi Webhook --}}
-            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <label for="edit-api-key" class="block text-xs font-bold text-slate-700">API Key &amp; Webhook Proyek</label>
-                    <button
-                        type="button"
-                        id="btn-regenerate-api-key"
-                        class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
-                    >
-                        Buat Ulang Key
-                    </button>
-                </div>
+            {{-- API Key Proyek (Ringkas Berupa Tombol) --}}
+            <input type="hidden" id="edit-api-key" />
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-bold text-slate-700">API Key Proyek</span>
                 <div class="flex items-center gap-2">
-                    <input
-                        type="text"
-                        id="edit-api-key"
-                        readonly
-                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono text-slate-700 select-all focus:outline-none"
-                    />
                     <button
                         type="button"
                         id="btn-copy-api-key"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer shrink-0"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer"
                     >
-                        Salin
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/>
+                        </svg>
+                        <span>Salin API Key</span>
                     </button>
-                </div>
-                <div class="text-[11px] text-slate-500 space-y-0.5">
-                    <p>Git Webhook: <code class="font-mono text-slate-700">POST {{ url('/api/webhooks/git') }}</code></p>
-                    <p>Error Receiver: <code class="font-mono text-slate-700">POST {{ url('/api/errors') }}</code> (header <code class="font-mono text-slate-700">X-API-Key</code>)</p>
+                    <button
+                        type="button"
+                        id="btn-regenerate-api-key"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition cursor-pointer"
+                    >
+                        <span>Buat Ulang Key</span>
+                    </button>
                 </div>
             </div>
 
@@ -1100,12 +1092,11 @@
             if (!editApiKeyInput?.value) return;
             try {
                 await navigator.clipboard.writeText(editApiKeyInput.value);
-                const oldText = btnCopyApiKey.textContent;
-                btnCopyApiKey.textContent = 'Tersalin!';
-                setTimeout(() => { btnCopyApiKey.textContent = oldText; }, 1500);
-            } catch (_) {
-                editApiKeyInput.select();
-            }
+                const labelEl = btnCopyApiKey.querySelector('span') || btnCopyApiKey;
+                const oldText = labelEl.textContent;
+                labelEl.textContent = '✓ Tersalin!';
+                setTimeout(() => { labelEl.textContent = oldText; }, 1500);
+            } catch (_) {}
         });
 
         btnRegenerateApiKey?.addEventListener('click', async () => {
@@ -1125,6 +1116,10 @@
                     editApiKeyInput.value = json.api_key;
                     data.api_key = json.api_key;
                     activeEditBtn.dataset.project = JSON.stringify(data);
+                    const labelEl = btnRegenerateApiKey.querySelector('span') || btnRegenerateApiKey;
+                    const oldText = labelEl.textContent;
+                    labelEl.textContent = '✓ Diperbarui!';
+                    setTimeout(() => { labelEl.textContent = oldText; }, 1500);
                 }
             } finally {
                 btnRegenerateApiKey.disabled = false;

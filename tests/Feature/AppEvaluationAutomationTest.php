@@ -77,12 +77,10 @@ class AppEvaluationAutomationTest extends TestCase
         $this->assertStringContainsString('v1.0.0', $evaluation->user_feedback);
         $this->assertStringContainsString('Perlu Tindakan Cepat', $evaluation->user_feedback);
 
-        // Pastikan action items otomatis terbuat untuk bug kritis dan blocker
-        $this->assertDatabaseHas('action_items', [
+        // Pastikan bug dari Pelacak Bug tidak diduplikasi ke action_items, sementara blocker tetap terbuat
+        $this->assertDatabaseMissing('action_items', [
             'evaluation_id' => $evaluation->id,
             'action_plan' => 'Perbaiki bug [critical]: Perhitungan PPh21 Selisih Pembulatan',
-            'assigned_to' => $dev->id,
-            'status' => 'planned',
         ]);
         $this->assertDatabaseHas('action_items', [
             'evaluation_id' => $evaluation->id,

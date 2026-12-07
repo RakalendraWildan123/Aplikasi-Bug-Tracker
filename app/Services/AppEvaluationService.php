@@ -173,7 +173,7 @@ class AppEvaluationService
         );
 
         // 7. Otomatisasi Rencana Tindak Lanjut (Action Items)
-        $this->syncActionItems($evaluation, $severeBugs, $blockedTasks, $project);
+        $this->syncActionItems($evaluation, $blockedTasks, $project);
 
         // 8. Satukan evaluasi lama pada proyek induk ini agar tidak ada duplikasi proyek
         $this->consolidateProjectEvaluations($project->id, $evaluation->id);
@@ -205,32 +205,16 @@ class AppEvaluationService
     }
 
     /**
-     * Sinkronkan Action Items otomatis dari bug prioritas tinggi dan tugas blocker.
+     * Sinkronkan Action Items otomatis dari tugas blocker (bug dikelola langsung di Pelacak Bug).
      *
-     * @param  \Illuminate\Support\Collection<int, \App\Models\Bug>  $severeBugs
      * @param  \Illuminate\Support\Collection<int, \App\Models\Task>  $blockedTasks
      */
-    protected function syncActionItems(AppEvaluation $evaluation, $severeBugs, $blockedTasks, Project $project): void
+    protected function syncActionItems(AppEvaluation $evaluation, $blockedTasks, Project $project): void
     {
         $existingPlans = ActionItem::query()
             ->where('evaluation_id', $evaluation->id)
             ->pluck('action_plan')
             ->all();
-
-        // Action items untuk bug prioritas tinggi / kritis
-        foreach ($severeBugs as $bug) {
-            $plan = "Perbaiki bug [{$bug->severity}]: {$bug->title}";
-            if (! in_array($plan, $existingPlans, true)) {
-                ActionItem::query()->create([
-                    'evaluation_id' => $evaluation->id,
-                    'action_plan' => $plan,
-                    'assigned_to' => $bug->assigned_to,
-                    'target_date' => now()->addDays(3)->toDateString(),
-                    'status' => $bug->status === 'resolved' ? 'completed' : 'planned',
-                ]);
-                $existingPlans[] = $plan;
-            }
-        }
 
         // Action items untuk blocker tugas
         foreach ($blockedTasks as $task) {
