@@ -15,10 +15,14 @@ class MinioInitCommand extends Command
     public function handle(): int
     {
         $config = config('filesystems.disks.minio');
-        $bucket = (string) ($config['bucket'] ?? 'bug-tracker');
+        $profileConfig = config('filesystems.disks.minio_profile');
+        $buckets = array_values(array_unique([
+            (string) ($config['bucket'] ?? 'bugs-report'),
+            (string) ($profileConfig['bucket'] ?? 'account-profile'),
+        ]));
         $endpoint = (string) ($config['endpoint'] ?? 'http://127.0.0.1:9000');
 
-        $this->info("Menghubungkan ke MinIO di {$endpoint} (bucket: {$bucket})...");
+        $this->info("Menghubungkan ke MinIO di {$endpoint} (bucket: " . implode(', ', $buckets) . ')...');
 
         try {
             $client = new S3Client([
@@ -32,29 +36,31 @@ class MinioInitCommand extends Command
                 ],
             ]);
 
-            if (! $client->doesBucketExistV2($bucket)) {
-                $client->createBucket(['Bucket' => $bucket]);
-                $this->info("Bucket '{$bucket}' berhasil dibuat.");
-            } else {
-                $this->line("Bucket '{$bucket}' sudah tersedia.");
+            foreach ($buckets as $bucket) {
+                if (! $client->doesBucketExistV2($bucket)) {
+                    $client->createBucket(['Bucket' => $bucket]);
+                    $this->info("Bucket '{$bucket}' berhasil dibuat.");
+                } else {
+                    $this->line("Bucket '{$bucket}' sudah tersedia.");
+                }
+
+                $policy = json_encode([
+                    'Version' => '2012-10-17',
+                    'Statement' => [[
+                        'Effect' => 'Allow',
+                        'Principal' => ['AWS' => ['*']],
+                        'Action' => ['s3:GetObject'],
+                        'Resource' => ["arn:aws:s3:::{$bucket}/*"],
+                    ]],
+                ], JSON_THROW_ON_ERROR);
+
+                $client->putBucketPolicy([
+                    'Bucket' => $bucket,
+                    'Policy' => $policy,
+                ]);
+
+                $this->info("Policy public-read untuk bucket '{$bucket}' berhasil diterapkan.");
             }
-
-            $policy = json_encode([
-                'Version' => '2012-10-17',
-                'Statement' => [[
-                    'Effect' => 'Allow',
-                    'Principal' => ['AWS' => ['*']],
-                    'Action' => ['s3:GetObject'],
-                    'Resource' => ["arn:aws:s3:::{$bucket}/*"],
-                ]],
-            ], JSON_THROW_ON_ERROR);
-
-            $client->putBucketPolicy([
-                'Bucket' => $bucket,
-                'Policy' => $policy,
-            ]);
-
-            $this->info("Policy public-read untuk bucket '{$bucket}' berhasil diterapkan.");
 
             return self::SUCCESS;
         } catch (Throwable $e) {

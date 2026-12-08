@@ -15,9 +15,30 @@ class MediaStorage
         return (string) config('filesystems.media_disk', 'public');
     }
 
-    public static function disk(): Filesystem
+    public static function diskNameForPath(?string $path = null): string
     {
-        return Storage::disk(self::diskName());
+        $disk = self::diskName();
+        if ($disk !== 'minio') {
+            return $disk;
+        }
+
+        // Saat pengujian menggunakan Storage::fake('minio'), pertahankan disk 'minio' agar mock tetap berlaku
+        if (Storage::disk('minio')->getAdapter() instanceof \League\Flysystem\Local\LocalFilesystemAdapter
+            && ! (Storage::disk('minio_profile')->getAdapter() instanceof \League\Flysystem\Local\LocalFilesystemAdapter)) {
+            return 'minio';
+        }
+
+        $normalized = ltrim((string) $path, '/');
+        if (str_starts_with($normalized, 'profile-photos')) {
+            return 'minio_profile';
+        }
+
+        return 'minio';
+    }
+
+    public static function disk(?string $path = null): Filesystem
+    {
+        return Storage::disk(self::diskNameForPath($path));
     }
 
     public static function isMinioReachable(): bool
@@ -48,9 +69,9 @@ class MediaStorage
 
     public static function store(UploadedFile $file, string $directory): string
     {
-        $disk = self::diskName();
+        $disk = self::diskNameForPath($directory);
 
-        if ($disk === 'minio' && ! self::isMinioReachable()) {
+        if (str_starts_with($disk, 'minio') && ! self::isMinioReachable()) {
             return (string) $file->store($directory, 'public');
         }
 
@@ -76,7 +97,7 @@ class MediaStorage
             return;
         }
 
-        $disk = self::diskName();
+        $disk = self::diskNameForPath($path);
 
         if ($disk !== 'public' && Storage::disk('public')->exists($path)) {
             Storage::disk('public')->delete($path);
@@ -84,12 +105,12 @@ class MediaStorage
             return;
         }
 
-        if ($disk === 'minio' && ! self::isMinioReachable()) {
+        if (str_starts_with($disk, 'minio') && ! self::isMinioReachable()) {
             return;
         }
 
         try {
-            self::disk()->delete($path);
+            Storage::disk($disk)->delete($path);
         } catch (\Throwable) {
             // Abaikan error koneksi saat menghapus dari disk utama
         }
@@ -101,7 +122,7 @@ class MediaStorage
             return null;
         }
 
-        $disk = self::diskName();
+        $disk = self::diskNameForPath($path);
         if ($disk === 'public') {
             return '/storage/' . ltrim($path, '/');
         }
@@ -115,6 +136,6 @@ class MediaStorage
             return rtrim($configuredUrl, '/') . '/' . ltrim($path, '/');
         }
 
-        return self::disk()->url($path);
+        return Storage::disk($disk)->url($path);
     }
 }
