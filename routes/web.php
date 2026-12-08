@@ -98,6 +98,12 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::get('/reports/export/csv', [\App\Http\Controllers\ReportController::class, 'exportCsv'])->name('reports.export.csv');
     Route::get('/reports/export/excel', [\App\Http\Controllers\ReportController::class, 'exportExcel'])->name('reports.export.excel');
 
+    // Tentang Aplikasi (Informasi Versi, Panduan Fitur & Komplain Masalah Aplikasi)
+    Route::get('/about', [\App\Http\Controllers\AboutController::class, 'index'])->name('about.index');
+    Route::post('/about/complaints', [\App\Http\Controllers\AboutController::class, 'storeComplaint'])->name('about.complaints.store');
+    Route::patch('/about/complaints/{complaint}', [\App\Http\Controllers\AboutController::class, 'updateComplaint'])->name('about.complaints.update');
+    Route::delete('/about/complaints/{complaint}', [\App\Http\Controllers\AboutController::class, 'destroyComplaint'])->name('about.complaints.destroy');
+
     // Fitur Master Data (Developer Read-Only; Mutasi khusus Admin)
     Route::get('/projects', [\App\Http\Controllers\ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');

@@ -1,4 +1,6 @@
 {{-- Optimasi Kecepatan Navigasi & Perpindahan Halaman (< 0.8 Detik) + Dark Mode --}}
+<link rel="icon" type="image/png" href="{{ asset('images/app-icon.png') }}">
+<link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 <script>
     (function () {
         // Terapkan Dark Mode per akun pengguna seketika sebelum render agar tidak berkedip

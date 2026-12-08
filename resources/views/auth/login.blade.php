@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login &mdash; {{ config('app.name', 'Aplikasi Bug Tracker') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/app-icon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-100 flex items-center justify-center p-4 sm:p-6 lg:p-8 text-slate-900 antialiased">
@@ -11,6 +13,7 @@
     <div class="w-full max-w-sm sm:max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8">
         {{-- Header Form --}}
         <div class="mb-6 text-center">
+            <img src="{{ asset('images/app-icon.png') }}" alt="Logo Aplikasi Bug Tracker" class="mx-auto mb-3 h-14 w-14 rounded-full object-contain bg-white p-1 border border-slate-200 shadow-2xs">
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Login</h1>
         </div>
 

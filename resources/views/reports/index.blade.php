@@ -154,11 +154,7 @@
             {{-- Brand Header Sidebar --}}
             <div class="flex h-16 items-center justify-between border-b border-slate-800 px-5">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm shrink-0">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.516 0c.85.493 1.508 1.333 1.508 2.316V18" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/app-icon.png') }}" alt="Logo Bug Tracker" class="h-9 w-9 rounded-full object-contain bg-white p-0.5 shadow-sm shrink-0">
                     <div class="leading-tight min-w-0">
                         <span class="block text-sm font-bold tracking-tight text-white truncate">{{ config('app.name', 'Aplikasi Bug Tracker') }}</span>
                         <span class="block text-[11px] font-medium text-slate-400">IT Dev Workspace</span>
@@ -306,6 +302,7 @@
                     @endif
                 </div>
 
+                @include('partials.sidebar-about-link')
             </nav>
 
             {{-- Profil Pengguna di Bawah Sidebar (Klik untuk Masuk ke Akun Saya) --}}

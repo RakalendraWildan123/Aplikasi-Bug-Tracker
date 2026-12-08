@@ -28,9 +28,7 @@
             {{-- Brand Header Sidebar --}}
             <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800 shrink-0 bg-slate-950/40">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-xs">
-                        BT
-                    </div>
+                    <img src="{{ asset('images/app-icon.png') }}" alt="Logo Bug Tracker" class="h-9 w-9 rounded-full object-contain bg-white p-0.5 shadow-xs shrink-0">
                     <div class="leading-tight min-w-0">
                         <span class="block text-sm font-bold tracking-tight text-white truncate">{{ config('app.name', 'Aplikasi Bug Tracker') }}</span>
                         <span class="block text-[11px] font-medium text-slate-400">IT Dev Workspace</span>
@@ -178,6 +176,7 @@
                     @endif
                 </div>
 
+                @include('partials.sidebar-about-link')
             </nav>
 
             {{-- Profil Pengguna di Bawah Sidebar (Klik untuk Masuk ke Akun Saya) --}}
