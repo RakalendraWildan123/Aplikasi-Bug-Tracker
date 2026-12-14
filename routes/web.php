@@ -111,6 +111,8 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::get('/modules', [\App\Http\Controllers\ModuleController::class, 'index'])->name('modules.index');
     Route::get('/modules/{module}', [\App\Http\Controllers\ModuleController::class, 'show'])->name('modules.show');
 
+    Route::get('/accounts', [\App\Http\Controllers\Admin\AccountController::class, 'index'])->name('accounts.index');
+
     // Fitur Master Data Khusus Atasan / Admin
     Route::middleware('role:admin')->group(function () {
         Route::post('/projects', [\App\Http\Controllers\ProjectController::class, 'store'])->name('projects.store');

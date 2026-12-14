@@ -293,4 +293,41 @@ class AdminAccountUiTest extends TestCase
         $response->assertOk();
         $response->assertJsonStructure(['accounts', 'role_labels', 'role_filter', 'status_filter', 'metrics']);
     }
+
+    public function test_developer_can_view_daftar_akun_read_only_without_mutation_controls(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Admin Utama']);
+        $dev = User::factory()->create(['role' => 'developer', 'name' => 'Dev Pembaca']);
+
+        $response = $this->actingAs($dev)->get('/accounts');
+
+        $response->assertOk();
+        $response->assertSee('Daftar Akun');
+        $response->assertSee('Mode Baca');
+        $response->assertSee('Daftar Proyek');
+        $response->assertSee('Daftar Modul');
+        $response->assertSee('Admin Utama');
+        $response->assertDontSee('Tambah Akun Baru');
+        $response->assertDontSee('btn-edit-account');
+        $response->assertDontSee('btn-delete-account');
+        $response->assertDontSee('Master Proyek');
+        $response->assertDontSee('Master Modul');
+    }
+
+    public function test_developer_sees_daftar_proyek_and_daftar_modul_labels(): void
+    {
+        $dev = User::factory()->create(['role' => 'developer']);
+
+        $projectsRes = $this->actingAs($dev)->get('/projects');
+        $projectsRes->assertOk();
+        $projectsRes->assertSee('Daftar Proyek');
+        $projectsRes->assertSee('Mode Baca');
+        $projectsRes->assertDontSee('Master Proyek');
+
+        $modulesRes = $this->actingAs($dev)->get('/modules');
+        $modulesRes->assertOk();
+        $modulesRes->assertSee('Daftar Modul');
+        $modulesRes->assertSee('Mode Baca');
+        $modulesRes->assertDontSee('Master Modul');
+    }
 }
