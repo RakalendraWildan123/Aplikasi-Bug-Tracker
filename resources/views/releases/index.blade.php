@@ -50,91 +50,7 @@
 
             {{-- Menu Navigasi Sidebar (Dipisahkan Berdasarkan Kategori Fitur) --}}
             <nav class="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Navigasi Sidebar">
-                {{-- KATEGORI 1: FITUR OPERASIONAL --}}
-                <div class="space-y-1">
-                    <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        <span>Fitur Operasional</span>
-                        <span class="sr-only">Menu Utama</span>
-                    </p>
-
-                    {{-- Fitur Dashboard --}}
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-
-                    {{-- Fitur Papan Kanban --}}
-                    <a
-                        href="{{ route('kanban.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>
-                        </svg>
-                        <span>Papan Kanban</span>
-                    </a>
-
-                    {{-- Fitur Daftar Tugas --}}
-                    <a
-                        href="{{ route('tasks.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
-                        </svg>
-                        <span>Daftar Tugas</span>
-                    </a>
-
-                    {{-- Fitur Pelacak Bug --}}
-                    <a
-                        href="{{ route('bugs.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.002A11.959 11.959 0 0112 2.714zm0 13.036a.75.75 0 100-1.5.75.75 0 000 1.5z" />
-                        </svg>
-                        <span>Pelacak Bug</span>
-                    </a>
-
-                    {{-- Fitur Riwayat Rilis & Repo Modul (Active State) --}}
-                    <a
-                        href="{{ route('releases.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition bg-slate-800 text-white border border-slate-700/70 shadow-xs"
-                    >
-                        <svg class="w-5 h-5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.386a10.96 10.96 0 003.882-3.882c.486-.827.313-1.908-.386-2.607L9.762 3.659A2.25 2.25 0 009.568 3z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
-                        </svg>
-                        <span>Riwayat Rilis</span>
-                    </a>
-
-                    {{-- Fitur Evaluasi Aplikasi --}}
-                    <a
-                        href="{{ route('evaluations.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Evaluasi Aplikasi</span>
-                    </a>
-
-                    {{-- Fitur Laporan Periodik --}}
-                    <a
-                        href="{{ route('reports.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                        </svg>
-                        <span>Laporan Periodik</span>
-                    </a>
-                </div>
+                @include('partials.sidebar-operational')
 
                 @include('partials.sidebar-master-data')
 
@@ -225,8 +141,8 @@
             {{-- Header Halaman Riwayat Rilis & Repo Modul --}}
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Riwayat Rilis & Repo Modul</h1>
-                    <p class="mt-1 text-sm text-slate-600">Pantau rilis versi, branch, commit Git, tautan repositori, serta cakupan modul proyek.</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{{ __('Riwayat Rilis & Repo Modul') }}</h1>
+                    <p class="mt-1 text-sm text-slate-600">{{ __('Pantau rilis versi, branch, commit Git, tautan repositori, serta cakupan modul proyek.') }}</p>
                 </div>
 
                 {{-- Tombol Buka Modal Tambah Rilis --}}
@@ -238,7 +154,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                     </svg>
-                    <span>Catat Rilis Baru</span>
+                    <span>{{ __('Catat Rilis Baru') }}</span>
                 </button>
             </div>
 
@@ -246,30 +162,30 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 {{-- Total Rilis --}}
                 <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Rilis</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ __('Total Rilis') }}</div>
                     <div class="mt-2 text-2xl font-extrabold text-slate-900">{{ $metrics['total'] }}</div>
-                    <div class="mt-1 text-xs text-slate-500">Seluruh pencatatan rilis</div>
+                    <div class="mt-1 text-xs text-slate-500">{{ __('Seluruh pencatatan rilis') }}</div>
                 </div>
 
                 {{-- Rilis Ber-Tag / Versi --}}
                 <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-2xs">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Rilis Ber-Tag</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">{{ __('Rilis Ber-Tag') }}</div>
                     <div class="mt-2 text-2xl font-extrabold text-emerald-900">{{ $metrics['tagged'] }}</div>
-                    <div class="mt-1 text-xs text-emerald-700/80">Rilis berlabel versi resmi</div>
+                    <div class="mt-1 text-xs text-emerald-700/80">{{ __('Rilis berlabel versi resmi') }}</div>
                 </div>
 
                 {{-- Proyek Dirilis --}}
                 <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 shadow-2xs">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Proyek Dirilis</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">{{ __('Proyek Dirilis') }}</div>
                     <div class="mt-2 text-2xl font-extrabold text-indigo-900">{{ $metrics['projects_released'] }}</div>
-                    <div class="mt-1 text-xs text-indigo-700/80">Proyek memiliki riwayat rilis</div>
+                    <div class="mt-1 text-xs text-indigo-700/80">{{ __('Proyek memiliki riwayat rilis') }}</div>
                 </div>
 
                 {{-- Branch Aktif --}}
                 <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-2xs">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Branch Terpantau</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">{{ __('Branch Terpantau') }}</div>
                     <div class="mt-2 text-2xl font-extrabold text-amber-900">{{ $metrics['branches_count'] }}</div>
-                    <div class="mt-1 text-xs text-amber-700/80">Cabang Git rilis terdaftar</div>
+                    <div class="mt-1 text-xs text-amber-700/80">{{ __('Cabang Git rilis terdaftar') }}</div>
                 </div>
             </div>
 

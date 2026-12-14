@@ -1,14 +1,14 @@
 {{-- Metrik Performa Teknis: MTTR, Re-open/Regression Rate, dan Bug Density per Modul --}}
 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Metrik Performa Teknis</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('Metrik Performa Teknis') }}</h3>
         @if (auth()->user()?->isAdmin())
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                Pemantauan Kinerja Tim (Admin)
+                {{ __('Pemantauan Kinerja Tim (Admin)') }}
             </span>
         @else
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Read-Only &bull; Transparansi Kualitas Kode
+                Read-Only &bull; {{ __('Transparansi Kualitas Kode') }}
             </span>
         @endif
     </div>
@@ -17,13 +17,13 @@
     {{-- 1. MTTR (Mean Time to Resolution) --}}
     <div class="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
         <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">MTTR (Rata-rata Penyelesaian)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ __('MTTR (Rata-rata Penyelesaian)') }}</span>
             <p class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">
-                {{ $technicalMetrics['mttr_label'] ?? 'Belum ada data' }}
+                {{ $technicalMetrics['mttr_label'] ?? __('Belum ada data') }}
             </p>
         </div>
         <p class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
-            Dari <strong class="text-slate-800">{{ $technicalMetrics['resolved_bugs_count'] ?? 0 }}</strong> bug berstatus Resolved
+            {{ __('Dari :count bug berstatus Resolved', ['count' => $technicalMetrics['resolved_bugs_count'] ?? 0]) }}
         </p>
     </div>
 
@@ -35,19 +35,19 @@
                 <p class="text-xl sm:text-2xl font-extrabold {{ ($technicalMetrics['reopen_rate_percent'] ?? 0) > 20 ? 'text-rose-600' : 'text-slate-900' }} tabular-nums">
                     {{ $technicalMetrics['reopen_rate_percent'] ?? 0 }}%
                 </p>
-                <span class="text-xs font-semibold text-slate-500">({{ $technicalMetrics['regression_count'] ?? 0 }} tiket)</span>
+                <span class="text-xs font-semibold text-slate-500">({{ $technicalMetrics['regression_count'] ?? 0 }} {{ __('tiket') }})</span>
             </div>
         </div>
         <p class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
-            {{ $technicalMetrics['reopened_count'] ?? 0 }} dibuka ulang &bull; {{ $technicalMetrics['post_release_regression_count'] ?? 0 }} pasca rilis/done
+            {{ $technicalMetrics['reopened_count'] ?? 0 }} {{ __('dibuka ulang') }} &bull; {{ $technicalMetrics['post_release_regression_count'] ?? 0 }} {{ __('pasca rilis/done') }}
         </p>
     </div>
 
     {{-- 3. Bug Density per Modul --}}
     <div class="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Bug Density per Modul</span>
-            <span class="text-[11px] text-slate-500 font-medium">Total {{ $technicalMetrics['total_module_bugs'] ?? 0 }} bug bermodul</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ __('Bug Density per Modul') }}</span>
+            <span class="text-[11px] text-slate-500 font-medium">{{ __('Total :count bug bermodul', ['count' => $technicalMetrics['total_module_bugs'] ?? 0]) }}</span>
         </div>
 
         @if (!empty($technicalMetrics['bug_density']))
@@ -70,7 +70,7 @@
                 @endforeach
             </div>
         @else
-            <p class="text-xs text-slate-400 italic py-4 text-center">Belum ada bug yang terhubung ke Master Modul.</p>
+            <p class="text-xs text-slate-400 italic py-4 text-center">{{ __('Belum ada bug yang terhubung ke Master Modul.') }}</p>
         @endif
     </div>
 </div>

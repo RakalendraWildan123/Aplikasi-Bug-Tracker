@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\KanbanBoardUpdated;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
@@ -171,6 +172,8 @@ class KanbanController extends Controller
             \App\Services\NotificationService::notifyTaskStatusChanged($request->user(), $task, $oldStatus, (string) $task->status);
         }
 
+        self::broadcastBoardUpdate('updated', $task, $oldStatus, $request->user());
+
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -204,6 +207,8 @@ class KanbanController extends Controller
         if ($newAssignedTo && $newAssignedTo !== $oldAssignedTo) {
             \App\Services\NotificationService::notifyPicAssigned($user, $newAssignedTo, $task);
         }
+
+        self::broadcastBoardUpdate('reassigned', $task, (string) $task->status, $user);
 
         return response()->json([
             'success' => true,
@@ -255,6 +260,7 @@ class KanbanController extends Controller
 
         if ($newStatus !== $oldStatus) {
             \App\Services\NotificationService::notifyTaskStatusChanged($user, $task, $oldStatus, $newStatus);
+            self::broadcastBoardUpdate('status_changed', $task, $oldStatus, $user);
         }
 
         if ($request->wantsJson()) {
@@ -266,5 +272,22 @@ class KanbanController extends Controller
         }
 
         return redirect()->route('kanban.index')->with('status_message', 'Status tugas berhasil diperbarui.');
+    }
+
+    public static function broadcastBoardUpdate(string $action, Task $task, ?string $oldStatus, User $actor): void
+    {
+        try {
+            event(new KanbanBoardUpdated(
+                action: $action,
+                taskId: (int) $task->id,
+                status: (string) $task->status,
+                oldStatus: $oldStatus,
+                title: (string) $task->title,
+                actorId: (int) $actor->id,
+                actorName: (string) $actor->name,
+            ));
+        } catch (\Throwable) {
+            // Abaikan jika server Reverb sedang offline
+        }
     }
 }

@@ -29,3 +29,7 @@ Broadcast::channel('ticket-comments.{type}.{id}', function ($user, string $type,
 
     return in_array($type, ['Task', 'Bug'], true) && $id > 0;
 });
+
+Broadcast::channel('kanban-board', function ($user) {
+    return (bool) ($user && $user->is_active);
+});

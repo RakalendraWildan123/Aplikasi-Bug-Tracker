@@ -50,91 +50,7 @@
 
             {{-- Menu Navigasi Sidebar (Dipisahkan Berdasarkan Kategori Fitur) --}}
             <nav class="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Navigasi Sidebar">
-                {{-- KATEGORI 1: FITUR OPERASIONAL --}}
-                <div class="space-y-1">
-                    <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        <span>Fitur Operasional</span>
-                        <span class="sr-only">Menu Utama</span>
-                    </p>
-
-                    {{-- Fitur Dashboard (Active State) --}}
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition bg-slate-800 text-white border border-slate-700/70 shadow-xs"
-                    >
-                        <svg class="w-5 h-5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-
-                    {{-- Fitur Papan Kanban --}}
-                    <a
-                        href="{{ route('kanban.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>
-                        </svg>
-                        <span>Papan Kanban</span>
-                    </a>
-
-                    {{-- Fitur Daftar Tugas --}}
-                    <a
-                        href="{{ route('tasks.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
-                        </svg>
-                        <span>Daftar Tugas</span>
-                    </a>
-
-                    {{-- Fitur Pelacak Bug --}}
-                    <a
-                        href="{{ route('bugs.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.002A11.959 11.959 0 0112 2.714zm0 13.036a.75.75 0 100-1.5.75.75 0 000 1.5z" />
-                        </svg>
-                        <span>Pelacak Bug</span>
-                    </a>
-
-                    {{-- Fitur Riwayat Rilis & Repo Modul --}}
-                    <a
-                        href="{{ route('releases.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.386a10.96 10.96 0 003.882-3.882c.486-.827.313-1.908-.386-2.607L9.762 3.659A2.25 2.25 0 009.568 3z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
-                        </svg>
-                        <span>Riwayat Rilis</span>
-                    </a>
-
-                    {{-- Fitur Evaluasi Aplikasi --}}
-                    <a
-                        href="{{ route('evaluations.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Evaluasi Aplikasi</span>
-                    </a>
-
-                    {{-- Fitur Laporan Periodik --}}
-                    <a
-                        href="{{ route('reports.index') }}"
-                        class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white"
-                    >
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                        </svg>
-                        <span>Laporan Periodik</span>
-                    </a>
-                </div>
+                @include('partials.sidebar-operational')
 
                 @include('partials.sidebar-master-data')
 
@@ -199,11 +115,11 @@
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Dashboard</h1>
                     <p class="mt-1 text-sm text-slate-600">
-                        Selamat datang kembali, <span class="font-semibold text-slate-800">{{ $user->name }}</span>
+                        {{ __('Selamat datang kembali,') }} <span class="font-semibold text-slate-800">{{ $user->name }}</span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold {{ $user->isAdmin() ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-700 border border-slate-200' }} ml-1">
                             {{ ucfirst($user->role) }}
                         </span>.
-                        Pantau progres pengerjaan proyek dan temuan isu secara terpadu.
+                        {{ __('Pantau progres pengerjaan proyek dan temuan isu secara terpadu.') }}
                     </p>
                 </div>
 
@@ -239,19 +155,19 @@
             {{-- Indikator Cakupan Statistik (Admin Global vs Developer Personal/Tim) --}}
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">
                 <div class="flex items-center gap-2 text-xs">
-                    <span class="font-bold text-slate-800">Ringkasan Statistik Tugas &amp; Bug</span>
+                    <span class="font-bold text-slate-800">{{ __('Ringkasan Statistik Tugas & Bug') }}</span>
                     @if ($user->isAdmin())
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                            Global (Seluruh Proyek &amp; Tim)
+                            {{ __('Global (Seluruh Proyek & Tim)') }}
                         </span>
                     @else
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                            Personal &amp; Tim (Fokus Pekerjaan Pribadi &amp; Proyek Terkait)
+                            {{ __('Personal & Tim (Fokus Pekerjaan Pribadi & Proyek Terkait)') }}
                         </span>
                     @endif
                 </div>
                 <span class="text-[11px] text-slate-500">
-                    {{ $user->isAdmin() ? 'Admin melihat agregat seluruh proyek & tim.' : 'Developer fokus pada pekerjaan pribadi & proyek terkait.' }}
+                    {{ $user->isAdmin() ? __('Admin melihat agregat seluruh proyek & tim.') : __('Developer fokus pada pekerjaan pribadi & proyek terkait.') }}
                 </span>
             </div>
 
@@ -260,22 +176,22 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                     <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Tugas Pribadi Saya</p>
-                            <p class="text-lg font-extrabold text-indigo-950 mt-0.5">{{ $personalMetrics['my_tasks_in_progress'] }} Berjalan &bull; {{ $personalMetrics['my_tasks_done'] }} Selesai</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">{{ __('Tugas Pribadi Saya') }}</p>
+                            <p class="text-lg font-extrabold text-indigo-950 mt-0.5">{{ $personalMetrics['my_tasks_in_progress'] }} {{ __('Berjalan') }} &bull; {{ $personalMetrics['my_tasks_done'] }} {{ __('Selesai') }}</p>
                         </div>
-                        <a href="{{ route('tasks.index', ['tab' => 'my_tasks']) }}" class="text-xs font-semibold text-indigo-700 hover:underline shrink-0">Lihat &rarr;</a>
+                        <a href="{{ route('tasks.index', ['tab' => 'my_tasks']) }}" class="text-xs font-semibold text-indigo-700 hover:underline shrink-0">{{ __('Lihat') }} &rarr;</a>
                     </div>
                     <div class="rounded-xl border border-rose-200 bg-rose-50/60 px-4 py-3 flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Bug Terkait Saya</p>
-                            <p class="text-lg font-extrabold text-rose-950 mt-0.5">{{ $personalMetrics['my_open_bugs'] }} Terbuka ({{ $personalMetrics['my_critical_bugs'] }} Kritis)</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">{{ __('Bug Terkait Saya') }}</p>
+                            <p class="text-lg font-extrabold text-rose-950 mt-0.5">{{ $personalMetrics['my_open_bugs'] }} {{ __('Terbuka') }} ({{ $personalMetrics['my_critical_bugs'] }} {{ __('Kritis') }})</p>
                         </div>
-                        <a href="{{ route('bugs.index', ['assigned_to' => $user->id]) }}" class="text-xs font-semibold text-rose-700 hover:underline shrink-0">Lihat &rarr;</a>
+                        <a href="{{ route('bugs.index', ['assigned_to' => $user->id]) }}" class="text-xs font-semibold text-rose-700 hover:underline shrink-0">{{ __('Lihat') }} &rarr;</a>
                     </div>
                     <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Proyek Terkait Saya</p>
-                            <p class="text-lg font-extrabold text-slate-900 mt-0.5">{{ $personalMetrics['related_projects_count'] }} Proyek</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ __('Proyek Terkait Saya') }}</p>
+                            <p class="text-lg font-extrabold text-slate-900 mt-0.5">{{ $personalMetrics['related_projects_count'] }} {{ __('Proyek') }}</p>
                         </div>
                         <a href="{{ route('kanban.index', ['developer_id' => $user->id]) }}" class="text-xs font-semibold text-slate-700 hover:underline shrink-0">Kanban &rarr;</a>
                     </div>
@@ -287,7 +203,7 @@
                 {{-- 1. Proyek Aktif --}}
                 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Proyek Aktif</span>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ __('Proyek Aktif') }}</span>
                         <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
@@ -296,11 +212,11 @@
                     </div>
                     <div class="mt-3">
                         <span class="block text-2xl sm:text-3xl font-extrabold text-slate-900">{{ $metrics['active_projects'] }}</span>
-                        <span class="text-xs text-slate-500 mt-0.5 block">dari {{ $metrics['total_projects'] }} total proyek terdaftar</span>
+                        <span class="text-xs text-slate-500 mt-0.5 block">{{ __('dari :total total proyek terdaftar', ['total' => $metrics['total_projects']]) }}</span>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-slate-100">
                         <a href="{{ route('projects.index') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
-                            Kelola Proyek
+                            {{ __('Kelola Proyek') }}
                         </a>
                     </div>
                 </div>
@@ -308,7 +224,7 @@
                 {{-- 2. Tugas yang Telah Diselesaikan --}}
                 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tugas Telah Diselesaikan</span>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ __('Tugas Telah Diselesaikan') }}</span>
                         <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -317,11 +233,11 @@
                     </div>
                     <div class="mt-3">
                         <span class="block text-2xl sm:text-3xl font-extrabold text-slate-900">{{ $metrics['tasks_done'] }}</span>
-                        <span class="text-xs text-slate-500 mt-0.5 block">{{ $metrics['tasks_in_progress'] }} Sedang Berjalan &bull; {{ $metrics['tasks_todo'] }} To Do</span>
+                        <span class="text-xs text-slate-500 mt-0.5 block">{{ $metrics['tasks_in_progress'] }} {{ __('Sedang Berjalan') }} &bull; {{ $metrics['tasks_todo'] }} To Do</span>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-slate-100">
                         <a href="{{ route('kanban.index') }}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 transition">
-                            Buka Papan Kanban
+                            {{ __('Buka Papan Kanban') }}
                         </a>
                     </div>
                 </div>
@@ -329,7 +245,7 @@
                 {{-- 3. Akun Aktif & Nonaktif (Klik untuk Melihat Daftar Akun) --}}
                 <div id="card-active-accounts" class="bg-white border border-slate-200 hover:border-sky-300 rounded-xl p-4 shadow-2xs flex flex-col justify-between transition group cursor-pointer" title="Klik untuk melihat daftar akun yang aktif maupun nonaktif">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-400 group-hover:text-sky-600 uppercase tracking-wider transition-colors">Akun Aktif</span>
+                        <span class="text-xs font-bold text-slate-400 group-hover:text-sky-600 uppercase tracking-wider transition-colors">{{ __('Akun Aktif') }}</span>
                         <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 group-hover:bg-sky-100 flex items-center justify-center transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -339,12 +255,12 @@
                     <div class="mt-3">
                         <span class="block text-2xl sm:text-3xl font-extrabold text-slate-900 group-hover:text-sky-600 transition-colors">{{ $metrics['active_accounts_count'] }}</span>
                         <span class="text-xs text-slate-500 mt-0.5 block">
-                            {{ $metrics['active_developers_count'] }} Dev &bull; {{ $metrics['active_admins_count'] }} Admin &bull; {{ $metrics['inactive_accounts_count'] }} Nonaktif
+                            {{ $metrics['active_developers_count'] }} Dev &bull; {{ $metrics['active_admins_count'] }} Admin &bull; {{ $metrics['inactive_accounts_count'] }} {{ __('Nonaktif') }}
                         </span>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
                         <button type="button" id="btn-open-active-accounts" class="text-xs font-semibold text-sky-600 group-hover:text-sky-800 transition inline-flex items-center gap-1 cursor-pointer">
-                            <span>Lihat Akun Aktif &amp; Nonaktif</span>
+                            <span>{{ __('Lihat Akun Aktif & Nonaktif') }}</span>
                             <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
                             </svg>
@@ -355,7 +271,7 @@
                 {{-- 4. Jumlah Bug & Ancaman Bug --}}
                 <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Jumlah Bug</span>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">{{ __('Jumlah Bug') }}</span>
                         <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
@@ -365,14 +281,14 @@
                     <div class="mt-3">
                         <span class="block text-2xl sm:text-3xl font-extrabold text-slate-900">{{ $metrics['total_bugs'] }}</span>
                         <span class="text-xs mt-0.5 block truncate" title="Ancaman Bug: {{ $metrics['critical_bugs'] }} Kritis, {{ $metrics['high_bugs'] }} Tinggi, {{ $metrics['medium_bugs'] }} Sedang">
-                            <span class="font-bold text-rose-600">{{ $metrics['critical_bugs'] }} Kritis</span> &bull;
-                            <span class="font-semibold text-amber-600">{{ $metrics['high_bugs'] }} Tinggi</span> &bull;
-                            <span class="text-slate-500">{{ $metrics['medium_bugs'] }} Sedang</span>
+                            <span class="font-bold text-rose-600">{{ $metrics['critical_bugs'] }} {{ __('Kritis') }}</span> &bull;
+                            <span class="font-semibold text-amber-600">{{ $metrics['high_bugs'] }} {{ __('Tinggi') }}</span> &bull;
+                            <span class="text-slate-500">{{ $metrics['medium_bugs'] }} {{ __('Sedang') }}</span>
                         </span>
                     </div>
                     <div class="mt-3 pt-2.5 border-t border-slate-100">
                         <a href="{{ route('bugs.index') }}" class="text-xs font-semibold text-rose-600 hover:text-rose-800 transition">
-                            Lihat Detail Bug
+                            {{ __('Lihat Detail Bug') }}
                         </a>
                     </div>
                 </div>
@@ -391,7 +307,7 @@
                             </svg>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-bold text-amber-900">Perhatian: Terdapat {{ $blockerTasks->count() }} Tugas Mengalami Kendala (Blocker)</h3>
+                            <h3 class="text-sm font-bold text-amber-900">{{ __('Perhatian: Terdapat :count Tugas Mengalami Kendala (Blocker)', ['count' => $blockerTasks->count()]) }}</h3>
                             <div class="mt-1.5 space-y-1">
                                 @foreach ($blockerTasks as $bt)
                                     <div class="text-xs text-amber-800 flex flex-wrap items-center gap-1.5">
@@ -407,7 +323,7 @@
                             href="{{ route('kanban.index') }}"
                             class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-200/90 text-xs font-bold text-amber-900 hover:bg-amber-300 transition"
                         >
-                            Tinjau di Kanban
+                            {{ __('Tinjau di Kanban') }}
                         </a>
                     </div>
                 </div>
@@ -424,13 +340,13 @@
                         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
                             <div class="flex items-center gap-2">
                                 <div class="w-2.5 h-2.5 rounded-full bg-sky-500"></div>
-                                <h2 class="text-sm font-bold text-slate-900">Aktivitas Tugas Terkini</h2>
+                                <h2 class="text-sm font-bold text-slate-900">{{ __('Aktivitas Tugas Terkini') }}</h2>
                                 <span class="px-2 py-0.2 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                                    {{ $metrics['tasks_in_progress'] + $metrics['tasks_todo'] }} Aktif
+                                    {{ $metrics['tasks_in_progress'] + $metrics['tasks_todo'] }} {{ __('Aktif') }}
                                 </span>
                             </div>
                             <a href="{{ route('kanban.index') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
-                                Buka Papan Kanban
+                                {{ __('Buka Papan Kanban') }}
                             </a>
                         </div>
 
@@ -484,7 +400,7 @@
                                             <span>&bull;</span>
 
                                             {{-- Waktu Update --}}
-                                            <span>Diperbarui {{ $task->updated_at ? $task->updated_at->diffForHumans() : '-' }}</span>
+                                            <span>{{ __('Diperbarui') }} {{ $task->updated_at ? $task->updated_at->diffForHumans() : '-' }}</span>
 
                                             @if ($task->blocker_notes && $task->status !== 'done')
                                                 <span>&bull;</span>
@@ -517,7 +433,7 @@
 
                     {{-- Card: Pintasan Navigasi Cepat (Quick Actions) --}}
                     <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
-                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Pintasan Cepat Operasional</h2>
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">{{ __('Pintasan Cepat Operasional') }}</h2>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {{-- Pintasan Papan Kanban --}}
@@ -530,8 +446,8 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>
                                     </svg>
                                 </div>
-                                <span class="text-xs font-bold text-slate-800">Papan Kanban</span>
-                                <span class="text-[10px] text-slate-500 mt-0.5">Alur Tugas 4 Kolom</span>
+                                <span class="text-xs font-bold text-slate-800">{{ __('Papan Kanban') }}</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">{{ __('Alur Tugas 4 Kolom') }}</span>
                             </a>
 
                             {{-- Pintasan Daftar Tugas --}}
@@ -544,8 +460,8 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
                                     </svg>
                                 </div>
-                                <span class="text-xs font-bold text-slate-800">Daftar Tugas</span>
-                                <span class="text-[10px] text-slate-500 mt-0.5">Tabel & Penugasan</span>
+                                <span class="text-xs font-bold text-slate-800">{{ __('Daftar Tugas') }}</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">{{ __('Tabel & Penugasan') }}</span>
                             </a>
 
                             {{-- Pintasan Pelacak Bug --}}
@@ -588,13 +504,13 @@
                         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
                             <div class="flex items-center gap-2">
                                 <div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
-                                <h2 class="text-sm font-bold text-slate-900">Temuan Bug Mendesak</h2>
+                                <h2 class="text-sm font-bold text-slate-900">{{ __('Temuan Bug Mendesak') }}</h2>
                                 <span class="px-2 py-0.2 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                    {{ $metrics['open_bugs'] }} Terbuka
+                                    {{ $metrics['open_bugs'] }} {{ __('Terbuka') }}
                                 </span>
                             </div>
                             <a href="{{ route('bugs.index') }}" class="text-xs font-semibold text-rose-600 hover:text-rose-800 transition">
-                                Pelacak Bug
+                                {{ __('Pelacak Bug') }}
                             </a>
                         </div>
 
@@ -619,7 +535,7 @@
                                     </div>
 
                                     <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-2">
-                                        <span class="font-medium text-slate-600">Modul: {{ $bug->module?->name ?? 'Sistem' }}</span>
+                                        <span class="font-medium text-slate-600">{{ __('Modul:') }} {{ $bug->module?->name ?? __('Sistem') }}</span>
                                         <span>&bull;</span>
                                         <span>{{ $bug->project?->code ?? 'BUG' }}</span>
                                         <span>&bull;</span>
@@ -638,9 +554,9 @@
                     {{-- Card: Ringkasan Rilis & Tindak Lanjut Evaluasi --}}
                     <div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
                         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-                            <h2 class="text-sm font-bold text-slate-900">Rilis & Evaluasi Sistem</h2>
+                            <h2 class="text-sm font-bold text-slate-900">{{ __('Rilis & Evaluasi Sistem') }}</h2>
                             <a href="{{ route('evaluations.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-                                Evaluasi
+                                {{ __('Evaluasi') }}
                             </a>
                         </div>
 

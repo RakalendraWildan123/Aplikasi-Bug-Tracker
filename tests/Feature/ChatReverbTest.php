@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Events\AppNotificationCreated;
 use App\Events\ChatMessageDeleted;
 use App\Events\ChatMessageSent;
 use App\Events\ChatMessageUpdated;
+use App\Events\KanbanBoardUpdated;
 use App\Events\TicketCommentDeleted;
 use App\Events\TicketCommentSent;
+use App\Models\AppNotification;
 use App\Models\ChatMessage;
 use App\Models\Project;
 use App\Models\Task;
@@ -190,6 +193,48 @@ class ChatReverbTest extends TestCase
             return $event->commentableType === 'Task'
                 && $event->commentableId === (int) $task->id
                 && $event->commentId === (int) $commentId;
+        });
+    }
+
+    public function test_notification_and_kanban_status_dispatch_reverb_events(): void
+    {
+        Event::fake([AppNotificationCreated::class, KanbanBoardUpdated::class]);
+
+        $admin = User::factory()->admin()->create(['name' => 'Admin Kanban']);
+        $project = Project::query()->create([
+            'name' => 'Proyek Kanban Reverb',
+            'code' => 'PKR',
+            'color' => '#4F46E5',
+            'status' => 'active',
+        ]);
+        $task = Task::query()->create([
+            'project_id' => $project->id,
+            'title' => 'Kartu Real-Time',
+            'type' => 'feature',
+            'status' => 'todo',
+            'assigned_to' => $admin->id,
+        ]);
+
+        AppNotification::query()->create([
+            'user_id' => $admin->id,
+            'type' => 'info',
+            'title' => 'Uji Notif Reverb',
+            'message' => 'Notifikasi masuk real-time.',
+        ]);
+
+        Event::assertDispatched(AppNotificationCreated::class, function (AppNotificationCreated $event) use ($admin) {
+            return (int) $event->notification->user_id === (int) $admin->id;
+        });
+
+        $this->actingAs($admin)->patchJson("/kanban/tasks/{$task->id}/status", [
+            'status' => 'in_progress',
+        ])->assertOk();
+
+        Event::assertDispatched(KanbanBoardUpdated::class, function (KanbanBoardUpdated $event) use ($task, $admin) {
+            return $event->action === 'status_changed'
+                && $event->taskId === (int) $task->id
+                && $event->status === 'in_progress'
+                && $event->actorId === (int) $admin->id;
         });
     }
 }

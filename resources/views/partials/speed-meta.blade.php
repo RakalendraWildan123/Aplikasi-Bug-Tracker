@@ -463,8 +463,27 @@
             });
 
             setTimeout(fetchNotifications, 350);
+            setTimeout(async () => {
+                if (!currentDarkUserId || !window.loadChatEcho) return;
+                try {
+                    const echo = await window.loadChatEcho();
+                    echo?.private(`App.Models.User.${currentDarkUserId}`)
+                        .listen('.notification.created', (payload) => {
+                            if (typeof payload?.unread_count === 'number') {
+                                updateBadge(payload.unread_count);
+                            }
+                            if (!panel.classList.contains('hidden')) {
+                                fetchNotifications();
+                            } else if (payload?.notification) {
+                                fetchNotifications();
+                            }
+                        });
+                } catch (_) {}
+            }, 900);
+
             setInterval(() => {
-                if (document.visibilityState === 'visible') {
+                const reverbConnected = window.Echo?.connector?.pusher?.connection?.state === 'connected';
+                if (!reverbConnected && document.visibilityState === 'visible') {
                     fetchNotifications();
                 }
             }, 15000);

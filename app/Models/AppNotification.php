@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\AppNotificationCreated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -53,5 +54,16 @@ class AppNotification extends Model
     public function scopeUnread(Builder $query): Builder
     {
         return $query->whereNull('read_at');
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (AppNotification $notification): void {
+            try {
+                event(new AppNotificationCreated($notification));
+            } catch (\Throwable) {
+                // Abaikan jika server Reverb sedang offline agar tidak mengganggu request utama
+            }
+        });
     }
 }

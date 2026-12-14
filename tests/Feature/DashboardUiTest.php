@@ -193,15 +193,16 @@ class DashboardUiTest extends TestCase
         $response->assertDontSee('Master Akun');
     }
 
-    public function test_developer_sees_master_proyek_and_master_modul_in_sidebar(): void
+    public function test_developer_sees_daftar_proyek_and_daftar_modul_in_sidebar(): void
     {
         $dev = User::factory()->create(['role' => 'developer']);
 
         $response = $this->actingAs($dev)->get('/dashboard');
 
         $response->assertOk();
-        $response->assertSee('Master Proyek');
-        $response->assertSee('Master Modul');
+        $response->assertSee('Daftar Proyek');
+        $response->assertSee('Daftar Modul');
+        $response->assertSee('Daftar Akun');
     }
 
     public function test_dashboard_displays_active_and_inactive_accounts_in_modal(): void

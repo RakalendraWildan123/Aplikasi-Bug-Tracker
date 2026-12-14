@@ -46,37 +46,7 @@
             </div>
 
             <nav class="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Navigasi Sidebar">
-                <div class="space-y-1">
-                    <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Fitur Operasional</p>
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('kanban.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
-                        <span>Papan Kanban</span>
-                    </a>
-                    <a href="{{ route('tasks.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-                        <span>Daftar Tugas</span>
-                    </a>
-                    <a href="{{ route('bugs.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.25-8.25-3.286zm0 13.036h.008v.008H12v-.008z"/></svg>
-                        <span>Pelacak Bug</span>
-                    </a>
-                    <a href="{{ route('releases.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                        <span>Riwayat Rilis</span>
-                    </a>
-                    <a href="{{ route('evaluations.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
-                        <span>Evaluasi Aplikasi</span>
-                    </a>
-                    <a href="{{ route('reports.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-                        <span>Laporan Periodik</span>
-                    </a>
-                </div>
+                @include('partials.sidebar-operational')
 
                 @include('partials.sidebar-master-data')
 
@@ -107,8 +77,8 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">Chat Tim (Real-Time)</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">Komunikasi instan antar Admin &amp; Developer via Laravel Reverb</p>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">{{ __('Chat Tim (Real-Time)') }}</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">{{ __('Komunikasi instan antar Admin & Developer via Laravel Reverb') }}</p>
                 </div>
             </div>
 
@@ -125,13 +95,13 @@
                 {{-- Panel Kiri: Saluran Obrolan & Daftar Anggota --}}
                 <aside class="w-full max-h-60 lg:max-h-none rounded-2xl border border-slate-200 bg-white shadow-2xs flex flex-col overflow-hidden">
                     <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ruang Obrolan</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ __('Ruang Obrolan') }}</h2>
                         <span id="online-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 Online</span>
                     </div>
 
                     <div class="flex-1 overflow-y-auto p-2.5 space-y-4">
                         <div>
-                            <p class="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Saluran Umum</p>
+                            <p class="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ __('Saluran Umum') }}</p>
                             <a
                                 href="{{ route('chat.index') }}"
                                 class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition {{ $activeRecipient === null ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-700 hover:bg-slate-100' }}"
@@ -139,15 +109,15 @@
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 {{ $activeRecipient === null ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700' }}">#</span>
                                     <div class="min-w-0">
-                                        <span class="block truncate">Obrolan Tim</span>
-                                        <span class="block text-[11px] font-normal {{ $activeRecipient === null ? 'text-indigo-100' : 'text-slate-500' }}">Semua Admin &amp; Dev</span>
+                                        <span class="block truncate">{{ __('Obrolan Tim') }}</span>
+                                        <span class="block text-[11px] font-normal {{ $activeRecipient === null ? 'text-indigo-100' : 'text-slate-500' }}">{{ __('Semua Admin & Dev') }}</span>
                                     </div>
                                 </div>
                             </a>
                         </div>
 
                         <div>
-                            <p class="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pesan Langsung (DM)</p>
+                            <p class="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ __('Pesan Langsung (DM)') }}</p>
                             <div class="space-y-1">
                                 @foreach ($members as $member)
                                     @continue ((int) $member->id === (int) $user->id)
@@ -204,8 +174,8 @@
                             @else
                                 <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">#</div>
                                 <div class="min-w-0">
-                                    <h2 class="text-sm font-bold text-slate-900 truncate">Obrolan Tim (Umum)</h2>
-                                    <p class="text-[11px] text-slate-500 truncate">Saluran diskusi cepat untuk seluruh Admin &amp; Developer</p>
+                                    <h2 class="text-sm font-bold text-slate-900 truncate">{{ __('Obrolan Tim (Umum)') }}</h2>
+                                    <p class="text-[11px] text-slate-500 truncate">{{ __('Saluran diskusi cepat untuk seluruh Admin & Developer') }}</p>
                                 </div>
                             @endif
                         </div>
@@ -217,8 +187,8 @@
                             <svg class="w-12 h-12 mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>
                             </svg>
-                            <p class="text-sm font-semibold text-slate-600">Belum ada pesan di ruang ini</p>
-                            <p class="text-xs text-slate-400 mt-1">Mulai percakapan real-time dengan tim Anda sekarang.</p>
+                            <p class="text-sm font-semibold text-slate-600">{{ __('Belum ada pesan di ruang ini') }}</p>
+                            <p class="text-xs text-slate-400 mt-1">{{ __('Mulai percakapan real-time dengan tim Anda sekarang.') }}</p>
                         </div>
                     </div>
 
@@ -239,7 +209,7 @@
                             id="chat-input"
                             rows="1"
                             maxlength="2000"
-                            placeholder="Tulis pesan..."
+                            placeholder="{{ __('Tulis pesan...') }}"
                             class="flex-1 resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 max-h-32"
                             required
                         ></textarea>
@@ -248,7 +218,7 @@
                             id="chat-submit-btn"
                             class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
                         >
-                            <span>Kirim</span>
+                            <span>{{ __('Kirim') }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
                             </svg>

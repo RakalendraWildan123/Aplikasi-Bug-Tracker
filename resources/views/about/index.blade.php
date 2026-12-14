@@ -58,37 +58,7 @@
             </div>
 
             <nav class="flex-1 px-3 py-5 space-y-5 overflow-y-auto" aria-label="Navigasi Sidebar">
-                <div class="space-y-1">
-                    <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Fitur Operasional</p>
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('kanban.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/></svg>
-                        <span>Papan Kanban</span>
-                    </a>
-                    <a href="{{ route('tasks.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 17.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-                        <span>Daftar Tugas</span>
-                    </a>
-                    <a href="{{ route('bugs.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.002A11.959 11.959 0 0112 2.714zm0 13.036a.75.75 0 100-1.5.75.75 0 000 1.5z"/></svg>
-                        <span>Pelacak Bug</span>
-                    </a>
-                    <a href="{{ route('releases.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
-                        <span>Riwayat Rilis</span>
-                    </a>
-                    <a href="{{ route('evaluations.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
-                        <span>Evaluasi Aplikasi</span>
-                    </a>
-                    <a href="{{ route('reports.index') }}" class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white">
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
-                        <span>Laporan Periodik</span>
-                    </a>
-                </div>
+                @include('partials.sidebar-operational')
 
                 @include('partials.sidebar-master-data')
 
@@ -122,8 +92,8 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                     </button>
                     <div class="min-w-0">
-                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">Tentang Aplikasi</h1>
-                        <p class="text-[11px] sm:text-xs text-slate-500 truncate">Informasi versi, panduan cara kerja setiap fitur, dan pelaporan komplain masalah aplikasi</p>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">{{ __('Tentang Aplikasi') }}</h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500 truncate">{{ __('Informasi versi, panduan cara kerja setiap fitur, dan pelaporan komplain masalah aplikasi') }}</p>
                     </div>
                 </div>
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
@@ -150,26 +120,26 @@
                 <aside class="about-internal-sidebar w-full space-y-4" aria-label="Menu Tentang Aplikasi">
                     <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs space-y-1">
                         <p class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Menu Tentang Aplikasi
+                            {{ __('Menu Tentang Aplikasi') }}
                         </p>
                         <button type="button" data-about-tab="info" class="about-tab-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-slate-900 text-white text-left">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
-                                <span class="truncate">Informasi &amp; Versi</span>
+                                <span class="truncate">{{ __('Informasi & Versi') }}</span>
                             </span>
                             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/15 shrink-0">{{ $appInfo['version'] }}</span>
                         </button>
                         <button type="button" data-about-tab="guides" class="about-tab-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100 text-left">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                                <span class="truncate">Cara Kerja Setiap Fitur</span>
+                                <span class="truncate">{{ __('Cara Kerja Setiap Fitur') }}</span>
                             </span>
                             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">{{ count($featureGuides) }}</span>
                         </button>
                         <button type="button" data-about-tab="complaints" class="about-tab-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100 text-left">
                             <span class="flex items-center gap-2.5 min-w-0">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
-                                <span class="truncate">Komplain Aplikasi</span>
+                                <span class="truncate">{{ __('Komplain Aplikasi') }}</span>
                             </span>
                             @if ($user->isAdmin() && $metrics)
                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 shrink-0">{{ $metrics['open'] + $metrics['in_review'] }}</span>
@@ -180,7 +150,7 @@
                     {{-- Sub-Menu Daftar Fitur (Tampil di Bawah Navigasi saat Tab Cara Kerja Fitur Aktif) --}}
                     <div id="about-guides-sidebar-list" class="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs space-y-1" role="tablist" aria-label="Daftar Fitur">
                         <p class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Pilih Fitur
+                            {{ __('Pilih Fitur') }}
                         </p>
                         @foreach ($featureGuides as $gIdx => $guide)
                             <button
@@ -203,22 +173,22 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
                         <div>
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
-                                Versi Saat Ini: {{ $appInfo['version'] }}
+                                {{ __('Versi Saat Ini') }}: {{ $appInfo['version'] }}
                             </span>
                             <h2 class="text-xl font-extrabold text-slate-900">{{ $appInfo['name'] }}</h2>
                             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                Sistem terpusat untuk monitoring progres developer, pelacakan bug, kolaborasi tim, riwayat rilis, evaluasi, dan laporan periodik.
+                                {{ __('Sistem terpusat untuk monitoring progres developer, pelacakan bug, kolaborasi tim, riwayat rilis, evaluasi, dan laporan periodik.') }}
                             </p>
                         </div>
                         <div class="text-left sm:text-right shrink-0">
-                            <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Tanggal Rilis Versi</p>
+                            <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">{{ __('Tanggal Rilis Versi') }}</p>
                             <p class="text-sm font-bold text-slate-800">{{ $appInfo['release_date'] }}</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
                         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Versi Aplikasi</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('Versi Aplikasi') }}</p>
                             <p class="text-base font-extrabold text-indigo-600 mt-1">{{ $appInfo['version'] }}</p>
                         </div>
                         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
@@ -237,7 +207,7 @@
                 </div>
 
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-                    <h3 class="text-base font-bold text-slate-900">Catatan Pembaruan (Changelog)</h3>
+                    <h3 class="text-base font-bold text-slate-900">{{ __('Catatan Pembaruan (Changelog)') }}</h3>
                     <div class="space-y-4">
                         @foreach ($changelog as $release)
                             <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
@@ -272,12 +242,12 @@
                             </div>
 
                             <div>
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Cara Kerja Fitur</h4>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">{{ __('Cara Kerja Fitur') }}</h4>
                                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">{{ $guide['how_it_works'] }}</p>
                             </div>
 
                             <div>
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Langkah-Langkah Penggunaan</h4>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">{{ __('Langkah-Langkah Penggunaan') }}</h4>
                                 <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-4">
                                     @foreach ($guide['steps'] as $step)
                                         <li class="leading-relaxed">{{ $step }}</li>
@@ -286,7 +256,7 @@
                             </div>
 
                             <div>
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Hak Akses &amp; Perizinan</h4>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">{{ __('Hak Akses & Perizinan') }}</h4>
                                 <div class="overflow-hidden rounded-xl border border-slate-200">
                                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                                         <tbody class="divide-y divide-slate-200">
@@ -310,7 +280,7 @@
                 @if ($user->isAdmin() && $metrics)
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Komplain</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('Total Komplain') }}</p>
                             <p class="text-2xl font-black text-slate-900 mt-1">{{ $metrics['total'] }}</p>
                         </div>
                         <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-4 shadow-2xs">
