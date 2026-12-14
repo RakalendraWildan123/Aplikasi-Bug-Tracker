@@ -462,7 +462,7 @@
                 }
             });
 
-            fetchNotifications();
+            setTimeout(fetchNotifications, 350);
             setInterval(() => {
                 if (document.visibilityState === 'visible') {
                     fetchNotifications();

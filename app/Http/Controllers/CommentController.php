@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TicketCommentDeleted;
+use App\Events\TicketCommentSent;
 use App\Models\Bug;
 use App\Models\Comment;
 use App\Models\Task;
@@ -41,7 +43,15 @@ class CommentController extends Controller
             ], 403);
         }
 
+        $commentId = (int) $comment->id;
+        $commentableType = class_basename((string) $comment->commentable_type);
+        $commentableId = (int) $comment->commentable_id;
+
         $comment->delete();
+
+        if (in_array($commentableType, ['Task', 'Bug'], true) && $commentableId > 0) {
+            event(new TicketCommentDeleted($commentableType, $commentableId, $commentId));
+        }
 
         return response()->json([
             'success' => true,
@@ -92,11 +102,15 @@ class CommentController extends Controller
         ]);
 
         $comment->load('user:id,name,role,role_title,avatar,avatar_bg,foto_profil');
+        $formatted = $this->formatComment($comment, $user);
+
+        $commentableType = $commentable instanceof Task ? 'Task' : 'Bug';
+        event(new TicketCommentSent($commentableType, (int) $commentable->id, $formatted));
 
         return response()->json([
             'success' => true,
             'message' => 'Komentar berhasil ditambahkan.',
-            'comment' => $this->formatComment($comment, $user),
+            'comment' => $formatted,
         ], 201);
     }
 

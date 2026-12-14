@@ -7,6 +7,8 @@
     },
     "dependencies": {
         "fabric": "^7.4.0",
+        "laravel-echo": "^2.6.3",
+        "pusher-js": "^8.6.0",
         "vue": "^3.5.13"
     },
     "devDependencies": {

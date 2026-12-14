@@ -47,8 +47,8 @@ class AboutController extends Controller
 
         $appInfo = [
             'name' => config('app.name', 'Aplikasi Monitoring & Manajemen IT Developer'),
-            'version' => config('app.version', 'v2.4.1'),
-            'release_date' => '8 Desember 2026',
+            'version' => config('app.version', 'v2.5.0'),
+            'release_date' => '14 Desember 2026',
             'environment' => app()->environment(),
             'php_version' => PHP_VERSION,
             'laravel_version' => app()->version(),
@@ -59,6 +59,16 @@ class AboutController extends Controller
         ];
 
         $changelog = [
+            [
+                'version' => 'v2.5.0',
+                'date' => '14 Desember 2026',
+                'highlights' => [
+                    'Penambahan fitur Chat Tim Real-Time menggunakan Laravel Reverb (Obrolan Tim Umum & Pesan Langsung / DM) beserta indikator anggota online.',
+                    'Menu klik kanan ala WhatsApp pada gelembung chat (Balas, Salin, Teruskan, Edit, Hapus) serta notifikasi lonceng otomatis untuk DM pribadi.',
+                    'Integrasi Laravel Reverb pada komentar Papan Kanban, Daftar Tugas, dan Pelacak Bug secara real-time dengan lazy-load Echo agar perpindahan halaman tetap cepat.',
+                    'Penambahan menu Daftar Proyek, Daftar Modul, dan Daftar Akun (Mode Baca) khusus Developer serta ikon lingkaran aplikasi BT dan optimalisasi Dark Mode.',
+                ],
+            ],
             [
                 'version' => 'v2.4.1',
                 'date' => '8 Desember 2026',
@@ -239,6 +249,23 @@ class AboutController extends Controller
                 'permissions' => [
                     'Admin' => 'Melihat dan mengekspor laporan seluruh tim dan semua proyek.',
                     'Developer' => 'Melihat dan mengekspor laporan rekap pribadi (aktivitas tugas & bug miliknya sendiri).',
+                ],
+            ],
+            [
+                'slug' => 'chat',
+                'name' => 'Chat Tim & Komentar Real-Time',
+                'role' => 'Admin & Developer',
+                'summary' => 'Komunikasi instan antar anggota tim melalui Obrolan Tim (Umum), Pesan Langsung (DM), serta komentar tiket real-time berbasis Laravel Reverb.',
+                'how_it_works' => 'Pesan chat dan komentar tiket dikirim lewat HTTP lalu disiarkan seketika oleh Laravel Reverb ke browser penerima melalui WebSocket (Presence Channel team-chat untuk status online & obrolan umum, serta Private Channel untuk DM dan komentar tiket).',
+                'steps' => [
+                    'Buka menu Chat Tim pada sidebar di bawah kategori Komunikasi & Informasi.',
+                    'Pilih Obrolan Tim (Umum) untuk diskusi semua anggota, atau klik nama anggota tim di daftar Pesan Langsung (DM) untuk obrolan pribadi.',
+                    'Ketik pesan lalu tekan Enter atau klik Kirim; penerima DM akan mendapat notifikasi lonceng yang langsung mengarah ke obrolan terkait.',
+                    'Klik kanan pada gelembung pesan mana saja untuk Balas (Reply), Salin (Copy), Teruskan (Forward), Edit (pesan sendiri), atau Hapus.',
+                ],
+                'permissions' => [
+                    'Admin' => 'Mengirim pesan di Obrolan Tim & DM, melihat status online anggota, membalas/meneruskan/mengedit pesan sendiri, dan menghapus pesan mana saja.',
+                    'Developer' => 'Mengirim pesan di Obrolan Tim & DM, melihat status online anggota, membalas/meneruskan/mengedit pesan sendiri, dan menghapus pesan miliknya sendiri.',
                 ],
             ],
         ];

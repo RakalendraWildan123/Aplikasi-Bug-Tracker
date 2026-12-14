@@ -104,6 +104,14 @@ Route::middleware(['auth', 'role', 'prevent-back-history'])->group(function () {
     Route::patch('/about/complaints/{complaint}', [\App\Http\Controllers\AboutController::class, 'updateComplaint'])->name('about.complaints.update');
     Route::delete('/about/complaints/{complaint}', [\App\Http\Controllers\AboutController::class, 'destroyComplaint'])->name('about.complaints.destroy');
 
+    // Chat Real-Time Tim (Laravel Reverb)
+    Route::get('/chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/messages', [\App\Http\Controllers\ChatController::class, 'messages'])->name('chat.messages');
+    Route::post('/chat/messages', [\App\Http\Controllers\ChatController::class, 'store'])->name('chat.messages.store');
+    Route::put('/chat/messages/{chatMessage}', [\App\Http\Controllers\ChatController::class, 'update'])->name('chat.messages.update');
+    Route::post('/chat/messages/{chatMessage}/forward', [\App\Http\Controllers\ChatController::class, 'forward'])->name('chat.messages.forward');
+    Route::delete('/chat/messages/{chatMessage}', [\App\Http\Controllers\ChatController::class, 'destroy'])->name('chat.messages.destroy');
+
     // Fitur Master Data (Developer Read-Only; Mutasi khusus Admin)
     Route::get('/projects', [\App\Http\Controllers\ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/{project}', [\App\Http\Controllers\ProjectController::class, 'show'])->name('projects.show');

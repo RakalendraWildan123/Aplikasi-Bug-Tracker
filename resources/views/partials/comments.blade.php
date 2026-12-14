@@ -46,6 +46,71 @@
 <script>
 window.CommentsManager = (function () {
     const state = {};
+    const authUserId = {{ auth()->check() ? (int) auth()->id() : 'null' }};
+    const authIsAdmin = {{ auth()->user()?->isAdmin() ? 'true' : 'false' }};
+
+    function parseCommentTarget(url) {
+        const match = String(url || '').match(/\/(tasks|bugs)\/(\d+)\/comments/i);
+        if (!match) return null;
+        return {
+            type: match[1].toLowerCase() === 'tasks' ? 'Task' : 'Bug',
+            id: Number(match[2]),
+        };
+    }
+
+    function leaveRealtime(prefix) {
+        const st = state[prefix];
+        if (st?.channelName && window.Echo) {
+            try {
+                window.Echo.leave(st.channelName);
+            } catch (_) {}
+            st.channelName = null;
+        }
+    }
+
+    async function subscribeRealtime(prefix, url) {
+        const st = state[prefix];
+        if (!st) return;
+
+        const target = parseCommentTarget(url);
+        const nextChannel = target ? `ticket-comments.${target.type}.${target.id}` : null;
+        if (st.channelName === nextChannel) return;
+
+        leaveRealtime(prefix);
+        if (!nextChannel) return;
+
+        const echo = window.loadChatEcho ? await window.loadChatEcho() : window.Echo;
+        if (!echo || st.postUrl !== url) return;
+
+        st.channelName = nextChannel;
+        echo.private(nextChannel)
+            .listen('.comment.sent', (payload) => {
+                if (!payload || !payload.id || st.postUrl !== url) return;
+                if ((st.comments || []).some((c) => Number(c.id) === Number(payload.id))) return;
+
+                const isMine = authUserId !== null && Number(payload.user_id) === authUserId;
+                const normalized = {
+                    ...payload,
+                    is_mine: isMine,
+                    can_delete: isMine || authIsAdmin,
+                };
+                st.comments = [...(st.comments || []), normalized];
+                render(prefix);
+                if (typeof st.onCountChange === 'function') {
+                    st.onCountChange(st.comments.length);
+                }
+            })
+            .listen('.comment.deleted', (payload) => {
+                if (!payload || !payload.id || st.postUrl !== url) return;
+                const nextList = (st.comments || []).filter((c) => Number(c.id) !== Number(payload.id));
+                if (nextList.length === (st.comments || []).length) return;
+                st.comments = nextList;
+                render(prefix);
+                if (typeof st.onCountChange === 'function') {
+                    st.onCountChange(st.comments.length);
+                }
+            });
+    }
 
     function getCsrfToken() {
         const meta = document.querySelector('meta[name="csrf-token"]');
@@ -241,10 +306,12 @@ window.CommentsManager = (function () {
             }
 
             input.value = '';
-            st.comments = [...(st.comments || []), data.comment];
-            render(prefix);
-            if (typeof st.onCountChange === 'function') {
-                st.onCountChange(st.comments.length);
+            if (!(st.comments || []).some((c) => Number(c.id) === Number(data.comment.id))) {
+                st.comments = [...(st.comments || []), data.comment];
+                render(prefix);
+                if (typeof st.onCountChange === 'function') {
+                    st.onCountChange(st.comments.length);
+                }
             }
         } catch (e) {
             showError(prefix, 'Terjadi kesalahan jaringan saat mengirim komentar.');
@@ -297,6 +364,7 @@ window.CommentsManager = (function () {
                 const data = await res.json();
                 state[prefix].comments = Array.isArray(data.comments) ? data.comments : [];
                 render(prefix);
+                subscribeRealtime(prefix, url);
             } catch (e) {
                 if (listEl) {
                     listEl.innerHTML = '<p class="text-xs text-rose-500 italic py-2 text-center">Gagal memuat diskusi.</p>';
@@ -304,6 +372,7 @@ window.CommentsManager = (function () {
             }
         },
         hide(prefix) {
+            leaveRealtime(prefix);
             const section = document.getElementById(`${prefix}-comments-section`);
             if (section) section.classList.add('hidden');
             if (state[prefix]) {
