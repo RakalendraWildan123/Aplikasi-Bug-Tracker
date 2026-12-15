@@ -47,8 +47,8 @@ class AboutController extends Controller
 
         $appInfo = [
             'name' => config('app.name', 'Aplikasi Monitoring & Manajemen IT Developer'),
-            'version' => config('app.version', 'v2.5.0'),
-            'release_date' => '14 Desember 2026',
+            'version' => config('app.version', 'v2.5.1'),
+            'release_date' => '15 Desember 2026',
             'environment' => app()->environment(),
             'php_version' => PHP_VERSION,
             'laravel_version' => app()->version(),
@@ -59,6 +59,15 @@ class AboutController extends Controller
         ];
 
         $changelog = [
+            [
+                'version' => 'v2.5.1',
+                'date' => '15 Desember 2026',
+                'highlights' => [
+                    'Penerapan Laravel Reverb real-time pada Notifikasi Lonceng di seluruh halaman dan pembaruan kartu Papan Kanban antar pengguna.',
+                    'Penambahan sidebar geser Ruang Obrolan ala WhatsApp khusus mode setengah layar / mobile pada halaman Chat Tim tanpa mengubah tampilan fullscreen PC.',
+                    'Penyederhanaan navigasi sidebar operasional ke komponen bersama dan perbaikan UI responsif.',
+                ],
+            ],
             [
                 'version' => 'v2.5.0',
                 'date' => '14 Desember 2026',

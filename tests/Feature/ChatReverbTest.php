@@ -34,7 +34,7 @@ class ChatReverbTest extends TestCase
         $response = $this->actingAs($dev)->get('/chat');
 
         $response->assertOk();
-        $response->assertSee('Chat Tim (Real-Time)');
+        $response->assertSee('Chat Tim');
         $response->assertSee('Obrolan Tim (Umum)');
         $response->assertSee('Laravel Reverb');
     }

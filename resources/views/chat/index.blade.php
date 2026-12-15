@@ -13,10 +13,33 @@
             grid-template-columns: minmax(0, 1fr);
             gap: 1rem;
         }
+        .chat-rooms-drawer {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            width: 18rem;
+            max-width: 85vw;
+            transform: translateX(-100%);
+            transition: transform 0.2s ease-in-out;
+        }
+        .chat-rooms-drawer.is-open {
+            transform: translateX(0);
+        }
         @media (min-width: 1024px) {
             .chat-layout-grid {
                 grid-template-columns: 280px minmax(0, 1fr);
                 gap: 1.25rem;
+            }
+            .chat-rooms-drawer {
+                position: static;
+                inset: auto;
+                z-index: auto;
+                width: 100%;
+                max-width: none;
+                transform: none;
+                border-radius: 1rem;
             }
         }
     </style>
@@ -77,7 +100,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">{{ __('Chat Tim (Real-Time)') }}</h1>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">{{ __('Chat Tim') }}</h1>
                     <p class="text-xs text-slate-500 hidden sm:block">{{ __('Komunikasi instan antar Admin & Developer via Laravel Reverb') }}</p>
                 </div>
             </div>
@@ -91,12 +114,18 @@
         </header>
 
         <main class="flex-1 p-4 sm:p-6 w-full">
+            <div id="chat-rooms-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden transition-opacity"></div>
             <div class="chat-layout-grid h-[calc(100vh-7.5rem)] min-h-[520px] w-full">
-                {{-- Panel Kiri: Saluran Obrolan & Daftar Anggota --}}
-                <aside class="w-full max-h-60 lg:max-h-none rounded-2xl border border-slate-200 bg-white shadow-2xs flex flex-col overflow-hidden">
-                    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                {{-- Panel Kiri: Saluran Obrolan & Daftar Anggota (Slide-over Sidebar di Layar Setengah/HP) --}}
+                <aside id="chat-rooms-sidebar" class="chat-rooms-drawer shadow-2xl lg:shadow-2xs border border-slate-200 bg-white flex flex-col overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ __('Ruang Obrolan') }}</h2>
-                        <span id="online-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 Online</span>
+                        <div class="flex items-center gap-2">
+                            <span id="online-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0 Online</span>
+                            <button type="button" id="btn-close-chat-rooms" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 lg:hidden cursor-pointer" aria-label="Tutup daftar obrolan">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="flex-1 overflow-y-auto p-2.5 space-y-4">
@@ -154,8 +183,19 @@
                 {{-- Panel Kanan: Area Percakapan --}}
                 <section class="w-full min-w-0 rounded-2xl border border-slate-200 bg-white shadow-2xs flex flex-col overflow-hidden">
                     {{-- Header Room --}}
-                    <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
+                    <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/70">
                         <div class="flex items-center gap-3 min-w-0">
+                            <button
+                                type="button"
+                                id="btn-open-chat-rooms"
+                                class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-xs font-semibold shrink-0 cursor-pointer"
+                                title="Pilih Ruang Obrolan / DM"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                                </svg>
+                                <span>Obrolan</span>
+                            </button>
                             @if ($activeRecipient)
                                 @if ($activeRecipient->foto_profil_url)
                                     <img src="{{ $activeRecipient->foto_profil_url }}" alt="{{ $activeRecipient->name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
@@ -292,6 +332,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
     document.getElementById('btn-sidebar-close')?.addEventListener('click', closeSidebar);
     backdrop?.addEventListener('click', closeSidebar);
+
+    // Chat rooms sidebar drawer (khusus mode setengah layar / mobile < 1024px)
+    const chatRoomsSidebar = document.getElementById('chat-rooms-sidebar');
+    const chatRoomsBackdrop = document.getElementById('chat-rooms-backdrop');
+    document.getElementById('btn-open-chat-rooms')?.addEventListener('click', () => {
+        chatRoomsSidebar?.classList.add('is-open');
+        chatRoomsBackdrop?.classList.remove('hidden');
+    });
+    const closeChatRooms = () => {
+        chatRoomsSidebar?.classList.remove('is-open');
+        chatRoomsBackdrop?.classList.add('hidden');
+    };
+    document.getElementById('btn-close-chat-rooms')?.addEventListener('click', closeChatRooms);
+    chatRoomsBackdrop?.addEventListener('click', closeChatRooms);
 
     const currentUserId = {{ (int) $user->id }};
     const isAdmin = {{ $user->isAdmin() ? 'true' : 'false' }};
